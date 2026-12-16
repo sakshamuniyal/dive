@@ -1,0 +1,27 @@
+# Keys and secrets: nothing here may ever be committed
+*keypair*.json
+*-key.json
+id.json
+/keys/
+**/.keys/
+*.pem
+*.key
+.env
+.env.*
+!.env.example
+
+# Build output
+/web/
+target/
+node_modules/
+dist/
+.anchor/
+test-ledger/
+/sim/crowd
+*.o
+*.so
+
+# Local noise
+*.log
+.DS_Store
+.claude/settings.local.json

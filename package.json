@@ -1,0 +1,13 @@
+{
+  "name": "dive",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Dive: a 60-second climbing game where every player is a stock and you can short yourself",
+  "scripts": {
+    "build": "node scripts/build.js",
+    "dev": "node scripts/build.js && node scripts/serve.js",
+    "test": "node test/balance.js"
+  },
+  "engines": { "node": ">=18" }
+}

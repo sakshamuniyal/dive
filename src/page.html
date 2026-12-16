@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Dive prototype</title>
+<meta name="claude:search" content="A 60-second party game where six climbers race up a cliff while everyone secretly buys and shorts each other's stock, including their own. Hold to push, let go to fall on purpose, and call out anyone who dived. Play against bots or live with friends. A teal cliff under an orange sky, with six climbers on ropes and a price flag beside each. Also: climbing game, trading game, bluffing game, social deduction.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@500;600&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#062b30;--panel:#0b3a40;--line:#1f5f66;--ink:#f0fbf7;--soft:#a9d0cc;--sun:#ffd23f;--buy:#8fe3d2;--short:#ff8f78;--me:#ffd23f;--gut:clamp(8px,2vw,20px)}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.45 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,b,button,.n{font-family:"Barlow Condensed",Barlow,system-ui,sans-serif;font-weight:700}
+h1,h2,p{margin:0}
+button,input{font-size:17px;color:inherit}
+button{border:0;border-radius:10px;min-height:44px;cursor:pointer;touch-action:manipulation;-webkit-user-select:none;user-select:none}
+button:focus-visible,input:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+button:disabled{cursor:default}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#app{max-width:1080px;margin:0 auto;min-height:100%;display:flex;flex-direction:column}
+#app.on{height:100%}#app main{display:flex;flex-direction:column;flex:1 1 auto}
+#bar{display:flex;align-items:center;gap:14px;padding:8px var(--gut);min-height:56px}
+#bar h1{font-size:30px;font-weight:800;line-height:1}
+#phase{font-size:15px;color:var(--soft);line-height:1.2;flex:1}
+#clock{font-size:38px;line-height:1;font-variant-numeric:tabular-nums;min-width:1.2em;text-align:right}
+#mute{background:none;color:var(--soft);padding:0 8px;font-size:15px}
+#wall{position:relative;flex:none;height:clamp(200px,40vw,320px);background:#ff9e6d}
+#app.on #wall{flex:1 1 0;height:auto;min-height:240px;max-height:600px}
+#wall canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+#say{position:absolute;left:50%;top:10px;transform:translateX(-50%);background:#062b30ee;border-radius:99px;padding:6px 16px;font-size:16px;font-weight:600;text-align:center;width:max-content;max-width:calc(100% - 24px);line-height:1.25}
+</style>
+<div id="app">
+<header id="bar"><h1>Dive</h1><div id="phase" aria-live="polite"></div><button id="mute" aria-pressed="false">Sound on</button><div id="clock" class="n"></div></header>
+<main>
+<div id="wall"><canvas id="cv" aria-label="Six climbers on a cliff, with a price flag beside each rope" role="img"></canvas><div id="say" aria-live="polite" hidden></div></div>
+
+<style>
+#tiles{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;padding:6px var(--gut)}
+.t{background:var(--panel);border-radius:10px;padding:6px 5px;display:flex;flex-direction:column;gap:4px;text-align:center;border:2px solid transparent}
+.t.me{border-color:var(--me)}
+.t .who{font-size:16px;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:flex;align-items:center;justify-content:center;gap:5px}
+.t .who i{width:10px;height:10px;border-radius:50%;flex:none}
+.t .who span{overflow:hidden;text-overflow:ellipsis}
+.t .tag{font-size:13px;color:var(--soft);line-height:1}
+.t .px{font-size:30px;line-height:1;font-variant-numeric:tabular-nums}
+.t .fin{font-size:14px;line-height:1.15;color:var(--soft)}.t .fin b{color:var(--ink);font-size:18px;font-variant-numeric:tabular-nums}.t .fin .brief{display:none}
+.t svg{width:100%;height:26px;display:block}
+.t .pos{font-size:14px;line-height:1.15;min-height:2.3em;color:var(--soft);display:grid;place-items:center}
+.pos .up{color:var(--buy)}.pos .dn{color:var(--short)}
+.pips{display:flex;gap:3px;justify-content:center}.pips u{width:12px;height:5px;border-radius:3px;background:var(--line)}.pips u.on{background:var(--ink)}
+.t button{width:100%;padding:0 2px;font-size:17px;color:#06272b}
+.t .b{background:var(--buy)}.t .s{background:var(--short)}
+.t button:disabled{background:#164a51;color:#7fb0ae}
+.t .c{background:var(--sun);min-height:92px;line-height:1.1;font-size:19px}
+.t.out .px{color:var(--soft)}
+@media(max-width:699px){.t .fin{font-size:13px;line-height:1.1}.t .fin .full{display:none}.t .fin .brief{display:block;font:600 13px/1.1 "Barlow Condensed",Barlow,system-ui,sans-serif;white-space:nowrap}.t .fin b{display:block;line-height:1}.t svg{display:none}.t button{font-size:16px}.t .who{gap:3px;font-size:15px}.t .who i{width:8px;height:8px}.t .c{font-size:17px}}
+@media(min-width:700px){#tiles{gap:8px}.t{padding:8px}.t .px{font-size:36px}.t .who{font-size:19px}.t .pos{font-size:15px}}
+</style>
+<section id="tiles" aria-label="Stocks"></section>
+
+<style>
+#dock{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:8px;padding:2px var(--gut) 6px}
+#push{background:var(--me);color:#06272b;min-height:64px;font-size:25px}
+#push.on{transform:translateY(2px);filter:brightness(1.12)}
+#let{position:relative;overflow:hidden;background:#164a51;min-height:64px;font-size:19px;line-height:1.1}
+#let::before{content:"";position:absolute;inset:0;background:var(--short);transform:scaleX(0);transform-origin:left}
+#let.on::before{transform:scaleX(1);transition:transform .45s linear}
+#let span{position:relative}
+#dock button:disabled{background:#103f45;color:#7fb0ae}
+#purse{display:flex;flex-wrap:wrap;gap:2px 18px;justify-content:center;padding:0 var(--gut) 10px;font-size:15px;color:var(--soft)}
+#purse b{color:var(--ink);font-size:18px;font-variant-numeric:tabular-nums}
+@media(max-width:699px){#purse{gap:2px 10px;font-size:14px}#purse b{font-size:16px}}
+@media(max-width:699px) and (max-height:700px){#app.on #bar{padding-block:4px;min-height:48px}#app.on #wall{min-height:180px}#app.on #dock button{min-height:56px}}
+</style>
+<div id="dock"><button id="let"><span>Hold to let go</span></button><button id="push">Hold to push</button></div>
+<div id="purse"></div>
+
+<style>
+.card{margin:10px var(--gut) 18px;background:var(--panel);border-radius:16px;padding:clamp(16px,3vw,28px)}
+.card h2{font-size:clamp(30px,5vw,42px);line-height:1.05;font-weight:800;text-wrap:balance}
+.lede{margin-top:6px;max-width:60ch;color:var(--soft);font-size:17px}
+.rules{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:14px 24px;margin:18px 0;padding:0;list-style:none}
+.rules b{display:block;font-size:21px;line-height:1.15}
+.rules li{font-size:16px;line-height:1.4}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.go{background:var(--sun);color:#06272b;padding:0 22px;min-height:54px;font-size:21px}
+.alt{background:#1a5860;padding:0 18px;min-height:54px;font-size:19px}
+.card label{font-size:16px;display:inline-flex;gap:8px;align-items:center;min-height:44px}
+input[type=checkbox]{width:22px;height:22px;accent-color:var(--sun)}
+input[type=text]{background:#062b30;border:1.5px solid var(--line);border-radius:10px;min-height:48px;padding:0 12px;width:11em}
+.seats{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0;padding:0;list-style:none}
+.seats li{background:#062b30;border-radius:99px;padding:7px 14px;font-weight:600}
+.seats li.empty{color:var(--soft);background:none;border:1.5px dashed var(--line)}
+.note{font-size:15px;color:var(--soft);margin-top:12px;max-width:68ch}
+</style>
+<section class="card" id="start">
+<h2>Every climber is a stock. You can short yourself.</h2>
+<p class="lede">Six climbers, 60 seconds, secret bets. Make more than the others and take a bigger share of the pot.</p>
+<div class="row" style="margin-top:16px"><button class="go" id="solo">Play against bots</button><button class="alt" id="friends" hidden>Play with friends</button><label><input type="checkbox" id="slow"> Half speed, to learn</label></div>
+<ul class="rules">
+<li><b>Climb</b>Hold to push. You climb faster and slip more, above all near the top.</li>
+<li><b>Bet</b>A share pays the height that climber finishes at, and zero if they fall. Buy the ones you trust, short the rest. Each card shows the price, and where that climber finishes if they don’t fall.</li>
+<li><b>Dive</b>Short yourself, then let go. To everyone else it looks like a slip.</li>
+<li><b>Call it</b>When someone falls, you have 5 seconds to call a dive. A right call wins you up to 100 chips. A wrong call costs you 100.</li>
+</ul>
+</section>
+
+<section class="card" id="lobby" hidden>
+<h2>The table</h2>
+<p class="lede" id="lobbysay"></p>
+<ul class="seats" id="seats"></ul>
+<div class="row"><label for="nick">Your name</label><input type="text" id="nick" maxlength="10" autocomplete="off"><button class="go" id="deal">Start round</button><claude-share hidden><button class="alt" id="invite">Invite friends</button></claude-share><button class="alt" id="leave">Leave table</button></div>
+<p class="note">Friends need to sign in to Claude and be invited to this page by name or email. One player's browser runs the round, so a friend who digs through browser tools could see the bets. Fine for a play-test, not for money.</p>
+</section>
+
+<style>
+#end h2 em{font-style:normal}
+.res{display:grid;gap:8px;margin:16px 0}
+.res>div{display:grid;grid-template-columns:minmax(5.5em,8em) minmax(0,1fr) 4.2em;gap:10px;align-items:center;font-size:16px}
+.res .nm{font-size:20px;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.res .why{line-height:1.25}
+.res .track{height:8px;border-radius:4px;background:#062b30;margin-top:4px;overflow:hidden}.res .track i{display:block;height:100%}
+.res .pay{font-size:27px;text-align:right;font-variant-numeric:tabular-nums}
+@media(max-width:600px){.res>div{grid-template-columns:3.6em minmax(0,1fr) 3.2em;gap:8px}.res .why{font-size:15px}}
+.sums{width:100%;max-width:620px;margin:0 0 18px;border-collapse:collapse;font-size:16px;line-height:1.25}
+.sums caption{text-align:left;font:700 24px/1.1 "Barlow Condensed",Barlow,system-ui,sans-serif;padding:4px 0 6px}
+.sums th,.sums td{padding:7px 0;border-top:1px solid var(--line);vertical-align:top}
+.sums th{text-align:left;font-weight:600;padding-right:12px}.sums th small{display:block;font-size:15px;font-weight:500;color:var(--soft)}
+.sums td{text-align:right;white-space:nowrap;font:700 20px/1.1 "Barlow Condensed",Barlow,system-ui,sans-serif;font-variant-numeric:tabular-nums}
+.sums .sum th,.sums .sum td{border-top:2px solid var(--soft)}.sums .sum th{font-size:17px}.sums .sum td{font-size:24px}
+.sums .up{color:var(--buy)}.sums .dn{color:var(--short)}
+</style>
+<section class="card" id="end" hidden>
+<h2 id="endhead"></h2>
+<div class="res" id="res"></div>
+<table class="sums" id="sums"><caption>How your round added up</caption><tbody></tbody></table>
+<div class="row"><button class="go" id="again">Play again</button><button class="alt" id="home">Back to rules</button><span id="tally" class="note" style="margin:0"></span></div>
+</section>
+</main>
+</div>
+
+<script>
+/*ENGINE*/
+</script>
+<script>
+{
+const $ = id => document.getElementById(id), N = RULES.seats, TICK = 1000 / RULES.tps;
+const COL = ['#ffd23f', '#ff7e66', '#f4f7f2', '#79ccff', '#ffa3da', '#c5ee7c'];
+const CREW = ['Mo', 'Ines', 'Kit', 'Rhea', 'Otto', 'Juno', 'Bex', 'Wren', 'Hal', 'Tess', 'Ravi', 'Lux', 'Noor', 'Finn'];
+const READY = 2700, calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
+const store = { get(k, d) { try { return JSON.parse(localStorage.getItem('dive.' + k)) ?? d; } catch { return d; } }, set(k, v) { try { localStorage.setItem('dive.' + k, JSON.stringify(v)); } catch {} } };
+const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+const and = a => a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + a.at(-1);
+const num = x => Math.round(x).toLocaleString('en-US');
+
+/* ---------- sound ---------- */
+let ac = null, muted = store.get('mute', false);
+const wake = () => { try { ac ??= new AudioContext(); ac.resume(); } catch {} };
+function tone(f, to, len, type = 'sine', vol = .12, at = 0) {
+  if (!ac || muted) return; const t = ac.currentTime + at, o = ac.createOscillator(), g = ac.createGain();
+  o.type = type; o.frequency.setValueAtTime(f, t); o.frequency.exponentialRampToValueAtTime(Math.max(30, to), t + len);
+  g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.001, t + len); o.connect(g).connect(ac.destination); o.start(t); o.stop(t + len);
+}
+const sfx = { fall() { tone(880, 140, .8, 'triangle', .16); tone(90, 40, .25, 'sine', .3, .78); }, bet() { tone(520, 700, .07, 'square', .04); }, close() { tone(660, 660, .5, 'triangle', .14); tone(660, 660, .5, 'triangle', .14, .25); }, bell() { for (let i = 0; i < 3; i++) tone(988, 980, .6, 'triangle', .16, i * .16); }, stamp() { tone(160, 60, .16, 'square', .1); }, call() { tone(300, 900, .14, 'sawtooth', .06); } };
+const drawMute = () => { $('mute').textContent = muted ? 'Sound off' : 'Sound on'; $('mute').setAttribute('aria-pressed', muted); };
+$('mute').onclick = () => { muted = !muted; store.set('mute', muted); drawMute(); wake(); }; drawMute();
+
+/* ---------- one round, as this browser sees it ----------
+   view: {id, names[], bots[], me, tick, h[], p[], fell[], sum[], push[], mine:{cash,pos[],spent[],done}, calls[], res} */
+let view = null, prev = null, stamp = 0, mode = 'demo', speed = 1, host = null;
+let hist = [], falls = {}, sent = [], mycalls = new Set(), pushing = false, lettingGo = false, shown = 0, revealAt = 0;
+
+/* the browser that runs the round */
+class Host {
+  constructor(seats, onview) {        // seats: [{name, bot, peer}]
+    this.seats = seats; this.g = new Round(); this.id = Math.random().toString(36).slice(2, 8); this.onview = onview;
+    this.bots = seats.map((s, i) => s.bot ? new Bot(i) : null); this.done = Array(N).fill(0); this.last = performance.now() + (mode === 'demo' ? 0 : READY - TICK / speed);
+    this.timer = setInterval(() => this.run(), 40); this.emit();
+  }
+  run() {
+    const gap = TICK / speed; let k = 0;
+    while (performance.now() - this.last >= gap && k++ < 12 && !this.g.over) { this.last += gap; this.tick(); }
+    if (k > 11) this.last = performance.now();
+    if (this.g.over) this.stop();
+  }
+  tick() {
+    const g = this.g;
+    if (g.tick % RULES.tps === 0) this.bots.forEach(b => b?.think(g));
+    this.before?.();
+    const waiting = g.in.map(x => x.orders.length);
+    this.bots.forEach(b => b?.react(g));
+    g.step(); g.in.forEach((x, i) => this.done[i] += waiting[i] - x.orders.length); this.emit();
+  }
+  stop() { clearInterval(this.timer); }
+  pack() {
+    const g = this.g, r3 = x => Math.round(x * 1000) / 1000;
+    return { id: this.id, names: this.seats.map(s => s.name), bots: this.seats.map(s => +!!s.bot), peers: this.seats.map(s => s.peer || ''), tick: g.tick, h: g.h.map(x => Math.round(x * 100) / 100), p: g.h.map((_, j) => r3(g.price(j))),
+      fell: g.fellAt.slice(), sum: g.summit.map(Number), push: g.pushing.map(Number), priv: this.seats.map((s, i) => s.bot ? 0 : [Math.round(g.cash[i]), g.pos[i].map(Math.round), g.spent[i].map(Math.round), this.done[i], g.paid[i].map(r3)]),
+      res: g.result && { v: g.result.v.map(r3), pay: g.result.pay.map(r3), dive: g.result.dive.map(Number), self: g.pos.map((r, i) => Math.round(r[i])), who: g.calls.map(c => c.map(Number).join('')), chips: g.result.chips.map(Math.round), left: g.result.left.map(r3), bets: g.result.bets.map((b, i) => this.seats[i].bot ? 0 : b.map(r3)), before: g.result.bets.map((b, i) => Math.round(b.reduce((a, x) => a + x, g.cash[i]))) } };
+  }
+  emit() { this.onview(this.pack()); }
+}
+
+function take(s, me) {                 // a new picture of the round arrives
+  const fresh = !view || view.id !== s.id;
+  if (!fresh && s.tick < view.tick) return;
+  if (fresh) { hist = []; falls = {}; sent = []; mycalls = new Set(); pushing = lettingGo = false; shown = 0; revealAt = 0; prev = null; paint.key = ''; $('push').classList.remove('on'); }
+  else { prev = { h: view.h, p: view.p }; }
+  const old = fresh ? null : view;
+  view = { ...s, me, mine: me >= 0 && s.priv[me] ? { cash: s.priv[me][0], pos: s.priv[me][1], spent: s.priv[me][2], done: s.priv[me][3], paid: s.priv[me][4] } : null };
+  stamp = performance.now();
+  if (s.tick % RULES.tps === 0 || !hist.length) hist.push(s.p.slice());
+  for (let i = 0; i < N; i++) if (s.fell[i] >= 0 && !(i in falls)) { falls[i] = { at: performance.now() - (s.tick - s.fell[i] > 4 ? 5000 : 0), h: s.h[i] }; if (old && mode !== 'demo') { sfx.fall(); say(i === me ? 'You fell from ' + Math.round(s.h[i]) : s.names[i] + ' fell from ' + Math.round(s.h[i]) + (me >= 0 ? '. Slip or dive?' : '')); } }
+  if (old && mode !== 'demo') {
+    const c = RULES.close * RULES.tps, e = RULES.length * RULES.tps, tip = { 4: 'Hold to push. Buy or short anyone', 56: 'Think someone will fall? Short them', 112: 'Short yourself now and you can dive later' }[s.tick];
+    if (tip && me >= 0 && store.get('tally', { n: 0 }).n < 3 && $('say').hidden) say(tip, 4000);
+    if (old.tick < c && s.tick >= c) { sfx.close(); say('Bets locked. 15 seconds to the bell'); }
+    if (old.tick < e && s.tick >= e && !s.res) { sfx.bell(); say('The bell! Last calls'); }
+    if (!old.res && s.res) { sfx.bell(); revealAt = performance.now() + 500; say('Everyone shows their bets'); }
+  }
+  paint();
+}
+
+let sayTimer = 0;
+function say(t, ms = 3200) { $('say').textContent = t; $('say').hidden = false; clearTimeout(sayTimer); sayTimer = setTimeout(() => $('say').hidden = true, ms); }
+
+/* ---------- what you do ---------- */
+const racing = () => view && mode !== 'demo' && !view.res && view.me >= 0 && view.tick < RULES.length * RULES.tps && view.fell[view.me] < 0 && !view.sum[view.me];
+const openFor = j => view && view.mine && !view.res && view.tick < RULES.close * RULES.tps && view.fell[j] < 0 && !view.sum[j];
+const queued = j => view?.mine && openFor(j) ? sent.slice(view.mine.done).filter(o => o[0] === j).length : 0;
+const canBet = j => openFor(j) && view.mine.spent[j] + queued(j) * RULES.lot < RULES.cap && view.mine.cash - (sent.length - view.mine.done) * RULES.lot >= 1 && sent.length - view.mine.done < 4;
+const callable = j => view && view.mine && !view.res && j !== view.me && view.fell[j] >= 0 && view.tick < view.fell[j] + RULES.callWindow * RULES.tps;
+function bet(j, side) { if (!canBet(j)) return; sent.push([j, side]); sfx.bet(); act(); paint(); }
+function callDive(j) { if (!callable(j) || mycalls.has(j)) return; mycalls.add(j); sfx.call(); act(); paint(); }
+function setPush(on) { on = on && racing(); if (on === pushing) return; pushing = on; $('push').classList.toggle('on', on); act(); }
+let letTimer = 0;
+function holdLet(on) { clearTimeout(letTimer); $('let').classList.toggle('on', on && racing()); if (on && racing()) letTimer = setTimeout(() => { if (racing()) { lettingGo = true; act(); } $('let').classList.remove('on'); }, 450); }
+function act() {
+  if (host) { const me = host.seats.findIndex(s => s.you); if (me >= 0) feed(me, { p: pushing, g: lettingGo, o: sent, c: [...mycalls] }); }
+  else net.tell();
+}
+function feed(i, a) {                   // hand one player's inputs to the round
+  const g = host.g, x = g.in[i]; x.push = !!a.p; if (a.g) x.let = true;
+  host.took ??= Array(N).fill(0);
+  for (; host.took[i] < a.o.length; host.took[i]++) { const [j, s] = a.o[host.took[i]]; if (j >= 0 && j < N && Math.abs(s) === 1 && x.orders.length < 8) x.orders.push([j, s]); else host.done[i]++; }
+  for (const j of a.c) if (j >= 0 && j < N) g.call(i, j);
+}
+
+/* ---------- the stocks ---------- */
+const tiles = [];
+for (let j = 0; j < N; j++) {
+  const t = el('div', 't'), who = el('div', 'who n'), dot = el('i'), nm = el('span'), tag = el('div', 'tag'), px = el('div', 'px n'), fin = el('div', 'fin'), finN = el('b'), finWho = el('span', 'full'), pips = el('div', 'pips'), pos = el('div', 'pos'), b = el('button', 'b', 'Buy'), s = el('button', 's', 'Short'), c = el('button', 'c', 'Call a dive');
+  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); svg.setAttribute('viewBox', '0 0 60 26'); svg.setAttribute('preserveAspectRatio', 'none'); svg.setAttribute('aria-hidden', 'true');
+  const ln = document.createElementNS(svg.namespaceURI, 'polyline'); ln.setAttribute('fill', 'none'); ln.setAttribute('stroke', COL[j]); ln.setAttribute('stroke-width', '2'); ln.setAttribute('vector-effect', 'non-scaling-stroke'); svg.append(ln);
+  dot.style.background = COL[j]; who.append(dot, nm); for (let k = 0; k < 3; k++) pips.append(el('u'));
+  fin.append(el('span', 'full', 'Finishes at '), el('span', 'brief', 'If no fall'), finN, finWho);
+  b.id = 'buy' + j; s.id = 'short' + j; c.id = 'call' + j;
+  b.onclick = () => bet(j, 1); s.onclick = () => bet(j, -1); c.onclick = () => callDive(j);
+  t.append(who, tag, px, fin, svg, pips, pos, b, s, c); $('tiles').append(t); tiles.push({ t, nm, tag, px, fin, finN, finWho, ln, pips, pos, b, s, c });
+}
+function setText(e, v) { if (e.textContent !== v) e.textContent = v; }
+function paint() {
+  if (!view) return; const v = view, m = v.mine, rev = v.res && performance.now() >= revealAt;
+  tiles.forEach((x, j) => {
+    const fell = v.fell[j] >= 0, me = j === v.me;
+    setText(x.nm, v.names[j]); setText(x.tag, me ? (v.names[j] === 'You' ? '\u00a0' : 'you') : v.bots[j] ? 'bot' : 'player');
+    x.t.className = 't' + (me ? ' me' : '') + (fell ? ' out' : '');
+    setText(x.px, fell ? '0' : v.sum[j] ? '100' : v.res ? String(Math.round(v.res.v[j] * 100)) : String(Math.round(v.p[j] * 100)));
+    // height plus seconds left: the least they finish at by just climbing. Pushing adds more, hence the plus
+    const end = Math.min(100, Math.round(v.h[j] + Math.max(0, RULES.length - v.tick / RULES.tps)));
+    setText(x.finN, end + (end < 100 && v.tick < RULES.length * RULES.tps ? '+' : '')); setText(x.finWho, me ? ' if you don’t fall' : ' if they don’t fall'); x.fin.hidden = !!v.res; x.fin.style.visibility = fell || v.sum[j] ? 'hidden' : '';
+    const k = hist.slice(-46); x.ln.setAttribute('points', k.map((r, i) => (k.length < 2 ? 0 : i / 45 * 60).toFixed(1) + ',' + (25 - r[j] * 24).toFixed(1)).join(' '));
+    x.t.querySelector('svg').style.visibility = v.res ? 'hidden' : '';
+    const call = callable(j), showCall = call || (fell && mycalls.has(j) && !v.res);
+    x.c.hidden = !showCall; x.c.disabled = mycalls.has(j); if (showCall) setText(x.c, mycalls.has(j) ? 'Called' : 'Call dive (' + Math.max(1, Math.ceil(RULES.callWindow - (v.tick - v.fell[j]) / RULES.tps)) + ')');
+    x.b.hidden = x.s.hidden = showCall || !!v.res; const ok = !!m && canBet(j); x.b.disabled = x.s.disabled = !ok;
+    x.b.setAttribute('aria-label', 'Buy ' + v.names[j]); x.s.setAttribute('aria-label', 'Short ' + v.names[j]);
+    const used = m ? Math.ceil(m.spent[j] / RULES.lot - .01) + (openFor(j) ? queued(j) : 0) : 0; [...x.pips.children].forEach((u, i) => u.className = i < used ? 'on' : ''); x.pips.style.visibility = m && !v.res ? '' : 'hidden';
+    const q = m ? m.pos[j] : 0, key = [q, queued(j), v.res ? 1 : 0, fell].join(); if (x.key !== key) { x.key = key; x.pos.replaceChildren();
+      if (m && v.res && v.res.bets[v.me]) { const gain = gains(v)[j]; if (m.spent[j]) x.pos.append(el('span', gain >= 0 ? 'up' : 'dn', (gain >= 0 ? '+' : '−') + num(Math.abs(gain)))); else x.pos.append('no bet'); }
+      else if (Math.abs(q) > 1) x.pos.append(el('span', q > 0 ? 'up' : 'dn', (q > 0 ? 'Long ' : 'Short ') + num(Math.abs(q))));
+      else if (queued(j)) x.pos.append('Placing…'); }
+  });
+  const r = racing(); $('push').disabled = $('let').disabled = !r; if (!r && pushing) { pushing = false; $('push').classList.remove('on'); }
+  setText($('push'), v.me < 0 ? 'Watching' : v.fell[v.me] >= 0 ? 'You’re off the wall' : v.sum[v.me] ? 'Safe on the summit' : 'Hold to push');
+  if (m) { const worth = m.pos.reduce((a, q, j) => a + (v.fell[j] >= 0 ? Math.max(0, -q) : q > 0 ? q * v.p[j] : -q * (1 - v.p[j])), 0);
+    const now = [num(m.cash), num(worth), num(m.cash + worth - RULES.loan)].join('|'); if ($('purse').dataset.k !== now) { $('purse').dataset.k = now; const [a, b, c] = now.split('|'); $('purse').replaceChildren(...[['Cash', a], ['Bets worth', b], ['After the 500 loan', c]].map(([k, n]) => { const s = el('span', '', k + ' '); s.append(el('b', '', n)); return s; })); } }
+  else $('purse').replaceChildren();
+  const left = Math.max(0, RULES.length - v.tick / RULES.tps); const idle = mode === 'demo' || screen !== 'play'; setText($('clock'), idle ? '' : v.res ? '0' : String(Math.ceil(left)));
+  setText($('phase'), idle ? '' : v.res ? 'Round over' : left <= 0 ? 'Last calls' : v.tick < RULES.close * RULES.tps ? 'Market open for ' + Math.ceil(RULES.close - v.tick / RULES.tps) + ' s' : 'Bets locked');
+  screens(rev);
+}
+
+// What each of your bets made, in whole chips. Rounded together, so the lines on the results screen add up to the total.
+function gains(v) {
+  const x = v.res.bets[v.me].map((b, j) => b - v.mine.paid[j]), g = x.map(Math.floor); let over = v.res.before[v.me] - RULES.chips - g.reduce((a, b) => a + b, 0);
+  for (const j of x.map((_, j) => j).filter(j => v.mine.spent[j]).sort((a, b) => (x[b] - g[b]) - (x[a] - g[a]))) if (over > 0) { g[j]++; over--; }
+  return g;
+}
+
+/* ---------- screens ---------- */
+let screen = 'start';
+function go(s) { screen = s; paint(); screens(); }
+function screens() {
+  const ended = view?.res && mode !== 'demo' && performance.now() >= revealAt + 700 * Object.keys(falls).length + 300;
+  const s = screen === 'play' && ended ? 'end' : screen;
+  for (const id of ['start', 'lobby', 'end']) $(id).hidden = s !== id;
+  $('app').classList.toggle('on', s === 'play');
+  for (const id of ['tiles']) $(id).hidden = s === 'start' || s === 'lobby';
+  for (const id of ['dock', 'purse']) $(id).hidden = s !== 'play';
+  if (s === 'end' && paint.key !== view.id) { paint.key = view.id; results(); $('end').scrollIntoView({ block: 'nearest', behavior: calm ? 'auto' : 'smooth' }); }
+}
+function results() {
+  const v = view, r = v.res, me = v.me, x = n => n.toFixed(2) + 'x', order = [...Array(N).keys()].sort((a, b) => r.pay[b] - r.pay[a]);
+  const top = Math.max(...r.pay);
+  setText($('endhead'), me < 0 ? v.names[order[0]] + ' takes the round with ' + x(r.pay[order[0]]) : r.pay[me] >= top - .001 ? 'You won the round with ' + x(r.pay[me]) : r.pay[me] >= 1 ? 'You made ' + x(r.pay[me]) : 'You got back ' + x(r.pay[me]));
+  const calls = j => r.who.filter((w, i) => w[j] === '1' && i !== j).length;
+  $('res').replaceChildren(...order.map(i => {
+    const d = el('div'), nm = el('div', 'nm n', i === me ? 'You' : v.names[i]), mid = el('div', 'why'), tr = el('div', 'track'), b = el('i'), h = Math.round(falls[i]?.h ?? v.h[i]), q = r.self[i];
+    const own = (q <= -RULES.diveMin ? 'shorted ' : q > 1 ? 'backed ' : 'no bet on ') + (i === me ? 'yourself' : 'themselves');
+    const c = calls(i); mid.append((v.fell[i] >= 0 ? (r.dive[i] ? 'Dived' : 'Slipped') + ' at ' + h : v.sum[i] ? 'Reached the summit' : 'Finished at ' + h) + ', ' + own + (v.fell[i] < 0 || !c ? '' : r.dive[i] ? '. Called by ' + c : '. Wrongly called by ' + c));
+    b.style.width = Math.min(100, r.pay[i] / Math.max(2, top) * 100) + '%'; b.style.background = COL[i]; tr.append(b); mid.append(tr); d.append(nm, mid, el('div', 'pay n', x(r.pay[i]))); return d;
+  }));
+  $('sums').hidden = me < 0;
+  if (me >= 0) {
+    sums(v);
+    const t = store.get('tally', { n: 0, s: 0 }); if (store.get('last') !== v.id) { t.n++; t.s += r.pay[me]; store.set('tally', t); store.set('last', v.id); }
+    $('tally').textContent = `${t.n} ${t.n === 1 ? 'round' : 'rounds'} played, ${x(t.s / t.n)} on average`;
+  } else $('tally').textContent = '';
+  net.paintEnd();
+}
+
+// the results, line by line: every bet, the calls, the loan, then the share of the pot
+function sums(v) {
+  const r = v.res, me = v.me, m = v.mine, names = j => v.names[j], made = gains(v), rows = [];
+  const signed = n => (n > 0 ? '+' : n < 0 ? '−' : '') + num(Math.abs(n)), line = (what, why, n, cls = '') => rows.push([what, why, n, cls]);
+  line('Starting chips', `${num(RULES.loan)} of them are a loan`, num(RULES.chips));
+  for (let j = 0; j < N; j++) if (m.spent[j]) {
+    const you = j === me, q = m.pos[j], h = Math.round(falls[j]?.h ?? v.h[j]), fell = v.fell[j] >= 0;
+    const did = q > 1 ? 'Backed ' : q < -1 ? 'Shorted ' : 'Bought and shorted ', end = fell ? (r.dive[j] ? 'dived' : 'slipped') + ' at ' + h : v.sum[j] ? 'reached the summit' : 'finished at ' + h;
+    line(did + (you ? 'yourself' : names(j)), `${end[0].toUpperCase() + end.slice(1)}. ${num(m.spent[j])} in, ${num(m.spent[j] + made[j])} back`, signed(made[j]), made[j] < 0 ? 'dn' : 'up');
+  }
+  if (!m.spent.some(Boolean)) line('Bets', 'You made none', '0');
+  const good = [], bad = [], missed = []; for (let j = 0; j < N; j++) if (j !== me && v.fell[j] >= 0) { if (r.who[me][j] === '1') (r.dive[j] ? good : bad).push(names(j)); else if (r.dive[j]) missed.push(names(j)); }
+  const on = r.who.filter((w, i) => i !== me && w[me] === '1').length, calls = r.chips[me] - r.before[me];
+  line('Calls', [good.length && `You caught ${and(good)} diving.`, bad.length && `You wrongly called ${and(bad)}.`, on && r.dive[me] && `${on} called your dive.`, missed.length && `${and(missed)} dived and you didn’t call it.`].filter(Boolean).join(' ') || 'You made none', signed(calls), calls < 0 ? 'dn' : calls ? 'up' : '');
+  line('Chips at the bell', '', num(r.chips[me]), 'sum');
+  const mine = Math.max(0, r.chips[me] - RULES.loan), all = r.left.reduce((a, b) => a + b, 0), back = all < 1;
+  line('Loan repaid', r.chips[me] < RULES.loan ? 'You had less than the loan, so it took everything' : '', signed(-Math.min(RULES.loan, r.chips[me])), 'dn');
+  line('Chips left', '', num(mine), 'sum');
+  line('Your share of the pot', back ? 'Nobody had chips left, so every entry is returned' : `The whole table had ${num(all)} chips left. The pot is ${N} entries, split by chips left`, (r.pay[me] / N * 100).toFixed(1) + '%');
+  line('You get', '1.00x is your entry back', r.pay[me].toFixed(2) + 'x', 'sum');
+  $('sums').tBodies[0].replaceChildren(...rows.map(([what, why, n, cls]) => { const tr = el('tr', cls === 'sum' ? 'sum' : ''), th = el('th', '', what), td = el('td', cls === 'sum' ? '' : cls, n); th.scope = 'row'; if (why) th.append(el('small', '', why)); tr.append(th, td); return tr; }));
+}
+
+/* ---------- rounds ---------- */
+function clear() { host?.stop(); host = null; }
+function demo() { clear(); mode = 'demo'; speed = 1; host = new Host(shuffle(CREW.slice()).slice(0, N).map(name => ({ name, bot: true })), s => { take(s, -1); if (s.res) setTimeout(() => { if (mode === 'demo') demo(); }, 2500); }); }
+function solo() {
+  wake(); clear(); mode = 'solo'; speed = $('slow').checked ? .5 : 1; document.documentElement.style.setProperty('--me', COL[2]);
+  const crew = shuffle(CREW.slice()), seats = Array.from({ length: N }, (_, i) => i === 2 ? { name: 'You', you: true } : { name: crew[i], bot: true });
+  host = new Host(seats, s => take(s, 2)); go('play'); scrollTo(0, 0);
+}
+$('solo').onclick = solo; $('home').onclick = () => { if (mode === 'net') net.leave(); demo(); go('start'); };
+$('again').onclick = () => mode === 'net' ? net.next() : solo();
+for (const [id, f] of [['push', setPush], ['let', holdLet]]) { const b = $(id);
+  b.addEventListener('pointerdown', e => { e.preventDefault(); try { b.setPointerCapture(e.pointerId); } catch {} f(true); });
+  for (const ev of ['pointerup', 'pointercancel', 'lostpointercapture']) b.addEventListener(ev, () => f(false)); b.addEventListener('contextmenu', e => e.preventDefault()); }
+addEventListener('blur', () => { setPush(false); holdLet(false); });
+addEventListener('keydown', e => { if (e.target.matches('input') || screen !== 'play' || !view || view.res) return;
+  if (e.code === 'Space') { e.preventDefault(); setPush(true); } else if (e.code === 'KeyG' && !e.repeat) holdLet(true);
+  else if (/^Digit[1-6]$/.test(e.code) && !e.repeat) { const j = +e.code[5] - 1; callable(j) ? callDive(j) : bet(j, e.shiftKey ? -1 : 1); } });
+addEventListener('keyup', e => { if (e.code === 'Space') { if (screen === 'play' && !e.target.matches('input')) e.preventDefault(); setPush(false); } if (e.code === 'KeyG') holdLet(false); });
+
+/* ---------- friends: whoever has sat longest runs the round and shares it as presence ---------- */
+const net = {
+  room: null, sat: 0, gone: null,
+  mePeer() { return this.room?.peers().find(p => p.sameTab); },
+  seated() { return this.room ? this.room.peers().filter(p => p.kind !== 'agent' && typeof p.presence.sat === 'number' && p.presence.sat > 0).sort((a, b) => a.presence.sat - b.presence.sat || (a.peer < b.peer ? -1 : 1)) : []; },
+  live() { const a = this.room ? this.room.peers().filter(p => !p.sameTab && okGame(p.presence.game)) : []; return a.find(p => !p.presence.game.res) ?? a[0] ?? null; },
+  boss() { return this.live()?.peer ?? this.seated()[0]?.peer; },
+  name() { return ($('nick').value.trim() || 'Player').slice(0, 10); },
+  async init() {
+    try { this.room = await window.claude?.use?.('room') ?? null; } catch { this.room = null; }
+    if (!this.room) return;
+    const dead = () => { this.room = null; $('friends').hidden = true; };
+    this.room.onPeers(c => this.change(c), dead); this.room.onConnection(() => { $('friends').hidden = false; this.paint(); }, dead);
+  },
+  sit() { wake(); mode = 'net'; clear(); this.sat = Date.now(); this.room.presence({ sat: this.sat, nm: this.name(), game: null, act: null }); go('lobby'); this.paint(); },
+  leave() { if (mode === 'net') clear(); this.sat = 0; this.room?.presence({ sat: null, game: null, act: null }); },
+  tell() { if (mode === 'net' && view) this.room?.presence({ act: { id: view.id, p: +pushing, g: +lettingGo, o: sent, c: [...mycalls] } }).catch(() => {}); },
+  start() {
+    const people = this.seated().slice(0, N), crew = shuffle(CREW.slice()), mine = this.mePeer()?.peer;
+    if (!people.some(p => p.peer === mine)) return;
+    const seats = shuffle([...people.map(p => ({ name: String(p.presence.nm || 'Player').slice(0, 10), peer: p.peer, you: p.peer === mine })), ...crew.slice(0, N - people.length).map(name => ({ name, bot: true }))]);
+    clear(); speed = 1; const me = seats.findIndex(s => s.you); document.documentElement.style.setProperty('--me', COL[me]);
+    host = new Host(seats, s => { take(s, me); this.room.presence({ game: s }).catch(() => {}); });
+    host.before = () => { for (const p of this.room?.peers() ?? []) { const i = seats.findIndex(s => s.peer === p.peer && !s.you), a = p.presence.act; if (i >= 0 && a && a.id === host.id && Array.isArray(a.o) && Array.isArray(a.c)) feed(i, a); } };
+    go('play'); scrollTo(0, 0);
+  },
+  next() { if (host || this.boss() === this.mePeer()?.peer) this.start(); },
+  change(c) {
+    if (mode === 'net') {
+      const g = this.live();
+      if (g && !(host && !host.g.over)) {
+        const s = g.presence.game, me = s.peers.indexOf(this.mePeer()?.peer ?? '-');
+        if (host && g.presence.game.res) return this.paint();
+        if (host) { host.stop(); host = null; this.room.presence({ game: null }); }
+        if (view?.id !== s.id) { this.gone = g.peer; document.documentElement.style.setProperty('--me', me >= 0 ? COL[me] : '#ffd23f'); if (!(s.res && screen === 'lobby')) { take(s, me); go('play'); if (me < 0) say('A round is on. You’re in the next one'); } }
+        else if (!view.res) take(s, me);
+      }
+      if (!host && screen === 'play' && view && !view.res && this.gone && c.left.some(p => p.peer === this.gone)) { go('lobby'); $('lobbysay').textContent = 'The player running the round left. Start a new one.'; }
+    }
+    this.paint();
+  },
+  paint() {
+    if (screen === 'lobby') {
+      const s = this.seated(), mine = this.mePeer()?.peer, boss = s[0]?.peer === mine;
+      $('seats').replaceChildren(...s.slice(0, N).map(p => el('li', '', String(p.presence.nm || 'Player').slice(0, 10) + (p.sameTab ? ' (you)' : ''))), ...Array.from({ length: Math.max(0, N - s.length) }, () => el('li', 'empty', 'bot')));
+      $('deal').hidden = !boss; $('lobbysay').textContent = boss ? (s.length > 1 ? s.length + ' players are in. Bots take the empty seats.' : 'You’re first here. Invite friends, or start now and bots take the empty seats.') : 'Waiting for ' + String(s[0]?.presence.nm || 'the first player').slice(0, 10) + ' to start the round.';
+    }
+    this.paintEnd();
+  },
+  paintEnd() { const b = $('again'), wait = mode === 'net' && !host && this.boss() !== this.mePeer()?.peer; b.disabled = wait; setText(b, wait ? 'Waiting for the next round' : mode === 'net' ? 'Next round' : 'Play again'); b.style.opacity = wait ? .6 : ''; }
+};
+function okGame(s) { const nums = (a, n = N) => Array.isArray(a) && a.length === n && a.every(x => typeof x === 'number' && isFinite(x)); return !!s && typeof s.id === 'string' && typeof s.tick === 'number' && nums(s.h) && nums(s.p) && nums(s.fell) && nums(s.sum) && nums(s.push) && nums(s.bots) && ['names', 'peers', 'priv'].every(k => Array.isArray(s[k]) && s[k].length === N) && s.names.every(x => typeof x === 'string'); }
+$('nick').value = store.get('nick', ''); $('nick').placeholder = 'Player'; $('nick').oninput = () => { store.set('nick', $('nick').value); net.room?.presence({ nm: net.name() }); };
+$('friends').onclick = () => net.sit(); $('deal').onclick = () => net.start(); $('leave').onclick = () => { net.leave(); demo(); go('start'); };
+net.init();
+
+/* ---------- the cliff ---------- */
+const cv = $('cv'), cx = cv.getContext('2d'); let W = 0, H = 0, D = 1, rock = null;
+const size = () => { const r = $('wall').getBoundingClientRect(); W = r.width; H = r.height; D = Math.min(2, devicePixelRatio || 1); cv.width = W * D; cv.height = H * D; rock = scene(); };
+const ro = new ResizeObserver(size); ro.observe($('wall'));
+const laneX = j => { const g = G.gut; return g + (W - 2 * g) * (j + .5) / N; }, G = { gut: 12 }, yOf = h => H - 30 - (H - 108) * h / 100;
+function scene() {
+  G.gut = innerWidth * .02 < 8 ? 8 : Math.min(20, innerWidth * .02);
+  const c = document.createElement('canvas'); c.width = W * D; c.height = H * D; const x = c.getContext('2d'); x.scale(D, D);
+  let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  const poly = (p, f) => { x.fillStyle = f; x.beginPath(); p.forEach(([a, b], i) => i ? x.lineTo(a, b) : x.moveTo(a, b)); x.fill(); };
+  const sky = x.createLinearGradient(0, 0, 0, H); sky.addColorStop(0, '#ff8d62'); sky.addColorStop(1, '#ffd9a0'); x.fillStyle = sky; x.fillRect(0, 0, W, H);
+  x.fillStyle = '#ffe7b8'; x.beginPath(); x.arc(W * .84, 44, 25, 0, 7); x.fill();
+  poly([[0, H], [0, 70], [W * .1, 34], [W * .2, 74], [W * .34, 22], [W * .5, 70], [W * .66, 30], [W * .8, 78], [W * .92, 46], [W, 80], [W, H]], '#f4a07a');
+  // the wall: five bands, paler and icier towards the top
+  const bands = ['#0e4d53', '#135a60', '#1b6a6f', '#2c7f83', '#4a999a'], ed = []; for (let k = 0; k <= 5; k++) ed.push(yOf(k * 20));
+  const L = k => (k % 2 ? 5 : 0), R = k => W - (k % 2 ? 0 : 6);
+  for (let k = 0; k < 5; k++) { const b = k ? ed[k] : H, t = ed[k + 1] - (k === 4 ? 8 : 0);
+    poly([[L(k), b], [L(k + 1), t], [R(k + 1), t], [R(k), b]], bands[k]);
+    const m = Math.round(W / 46); for (let i = 0; i < m; i++) { const px = rnd() * W, py = t + rnd() * (b - t - 12), w = 14 + rnd() * 38, h = 8 + rnd() * 18; poly([[px, py], [px + w, py + h * .25], [px + w * .72, Math.min(b, py + h)], [px + w * .12, Math.min(b, py + h * .7)]], rnd() < .55 ? '#00181c2b' : '#ffffff17'); }
+    if (k) { x.strokeStyle = '#ffffff30'; x.lineWidth = 1; x.setLineDash([3, 6]); x.beginPath(); x.moveTo(0, ed[k]); x.lineTo(W, ed[k]); x.stroke(); x.setLineDash([]); }
+  }
+  poly([[0, ed[5] - 8], [0, ed[5] - 15], [W * .12, ed[5] - 20], [W * .3, ed[5] - 14], [W * .52, ed[5] - 21], [W * .75, ed[5] - 14], [W * .9, ed[5] - 19], [W, ed[5] - 13], [W, ed[5] - 6], [W * .86, ed[5] - 2], [W * .7, ed[5] - 8], [W * .55, ed[5] + 1], [W * .36, ed[5] - 7], [W * .2, ed[5] + 2]], '#fff6e6');
+  poly([[0, H], [0, H - 20], [W * .2, H - 26], [W * .45, H - 18], [W * .7, H - 25], [W, H - 19], [W, H]], '#072f34');
+  x.font = '600 13px Barlow,sans-serif'; x.fillStyle = '#ffffffb0'; x.textAlign = 'left'; for (const k of [20, 40, 60, 80]) x.fillText(k, 4, yOf(k) - 4);
+  return c;
+}
+function climber(x, y, c, t, push, me) {
+  const s = W / N < 80 ? 1 : 1.25, f = calm ? 0 : Math.sin(t * (push ? 15 : 6)), a = f * 5; cx.save(); cx.translate(x, y); cx.scale(s, s); cx.lineCap = 'round'; cx.lineJoin = 'round';
+  cx.strokeStyle = '#062b30'; cx.lineWidth = 4.5; cx.beginPath(); cx.moveTo(-3, 3); cx.lineTo(-8, 8 + a * .6); cx.lineTo(-5, 14 + a * .6); cx.moveTo(3, 3); cx.lineTo(8, 8 - a * .6); cx.lineTo(5, 14 - a * .6); cx.stroke();
+  cx.strokeStyle = c; cx.lineWidth = 4; cx.beginPath(); cx.moveTo(-4, -7); cx.lineTo(-9, -12 + a); cx.lineTo(-5, -19 + a); cx.moveTo(4, -7); cx.lineTo(9, -12 - a); cx.lineTo(5, -19 - a); cx.stroke();
+  cx.fillStyle = c; cx.beginPath(); cx.roundRect(-6.5, -10, 13, 15, 5); cx.fill(); cx.fillStyle = '#062b30'; cx.beginPath(); cx.roundRect(-4, -7, 8, 9, 3); cx.fill();
+  cx.fillStyle = '#ffd9b8'; cx.beginPath(); cx.arc(0, -14, 5, 0, 7); cx.fill(); cx.fillStyle = c; cx.beginPath(); cx.arc(0, -15, 5.6, Math.PI, 0); cx.lineTo(5.6, -13.6); cx.lineTo(-5.6, -13.6); cx.fill();
+  if (push && !calm) { cx.strokeStyle = '#ffffffa0'; cx.lineWidth = 1.6; cx.beginPath(); for (const d of [-7, 0, 7]) { cx.moveTo(d, 21); cx.lineTo(d, 27 + Math.abs(f) * 4); } cx.stroke(); }
+  cx.restore();
+  if (me) { cx.fillStyle = '#062b30'; cx.beginPath(); cx.roundRect(x - 17, y - 43 * s, 34, 17, 6); cx.fill(); cx.fillStyle = c; cx.font = '700 14px "Barlow Condensed",sans-serif'; cx.textAlign = 'center'; cx.fillText('You', x, y - 43 * s + 13); }
+}
+function fallen(x, c) { const y = H - 20; cx.save(); cx.translate(x, y); cx.lineCap = 'round'; cx.strokeStyle = '#03191c'; cx.lineWidth = 4.5; cx.beginPath(); cx.moveTo(4, 2); cx.lineTo(13, 4); cx.stroke(); cx.fillStyle = c; cx.beginPath(); cx.roundRect(-9, -5, 14, 10, 4); cx.fill(); cx.fillStyle = '#ffd9b8'; cx.beginPath(); cx.arc(-12, -2, 4.6, 0, 7); cx.fill(); cx.restore(); }
+function badge(x, y, t, bg, ink) { cx.font = '800 ' + (W / N < 80 ? 15 : 21) + 'px "Barlow Condensed",sans-serif'; const w = cx.measureText(t).width + 12, h = W / N < 80 ? 21 : 28; cx.save(); cx.translate(x, y); cx.rotate(-.1); cx.fillStyle = bg; cx.beginPath(); cx.roundRect(-w / 2, -h / 2, w, h, 5); cx.fill(); cx.fillStyle = ink; cx.textAlign = 'center'; cx.fillText(t, 0, h * .27); cx.restore(); }
+let smooth = null, counted = 0;
+function frame(now) {
+  requestAnimationFrame(frame); if (!rock || !view || !W) return; const v = view, t = now / 1000, gap = TICK / (host ? speed : 1), f = prev ? clamp((now - stamp) / gap, 0, 1) : 1;
+  cx.setTransform(D, 0, 0, D, 0, 0); cx.drawImage(rock, 0, 0, W, H);
+  if (!smooth || smooth.id !== v.id) smooth = { id: v.id, p: v.p.slice() };
+  const order = Object.keys(falls).map(Number).sort((a, b) => v.fell[a] - v.fell[b]), nShow = v.res && mode !== 'demo' ? Math.floor((now - revealAt) / 700) : -1;
+  if (v.res && mode !== 'demo') { const k = Math.min(order.length, nShow + 1); if (k > shown) { shown = k; sfx.stamp(); } screens(); }
+  for (let j = 0; j < N; j++) {
+    const x = laneX(j), c = COL[j], h = prev ? prev.h[j] + (v.h[j] - prev.h[j]) * f : v.h[j], fl = falls[j], narrow = W / N < 80;
+    cx.strokeStyle = fl ? '#ffffff30' : '#ffffff8c'; cx.lineWidth = 1.4; cx.beginPath(); cx.moveTo(x, yOf(100) - 8); cx.lineTo(x, H - 24); cx.stroke();
+    smooth.p[j] += (v.p[j] - smooth.p[j]) * .12;
+    if (!fl && !v.res && !v.sum[j]) {          // the flag: where the table thinks this climber ends up
+      const y = yOf(smooth.p[j] * 100), w = narrow ? 24 : 34, hh = narrow ? 17 : 22, sx = x + (narrow ? 3 : 8);
+      cx.strokeStyle = c; cx.lineWidth = 2; cx.beginPath(); cx.moveTo(x, y); cx.lineTo(sx + 4, y); cx.stroke(); cx.fillStyle = '#062b30'; cx.beginPath(); cx.moveTo(sx, y - hh / 2); cx.lineTo(sx + w, y - hh / 2); cx.lineTo(sx + w - 5, y); cx.lineTo(sx + w, y + hh / 2); cx.lineTo(sx, y + hh / 2); cx.fill();
+      cx.fillStyle = c; cx.font = '700 ' + (narrow ? 15 : 19) + 'px "Barlow Condensed",sans-serif'; cx.textAlign = 'left'; cx.fillText(Math.round(v.p[j] * 100), sx + 4, y + (narrow ? 5 : 6.5));
+    }
+    const bx = x - (narrow ? 11 : 16);
+    if (!fl) climber(bx, yOf(h) - 12, c, t + j, v.push[j], j === v.me);
+    else {
+      const q = (now - fl.at) / 900, y0 = yOf(fl.h) - 12;
+      if (q < 1) { const y = y0 + (H - 24 - y0) * q * q; cx.save(); cx.translate(bx, y); cx.rotate(calm ? 0 : q * 9); cx.translate(-bx, -y); climber(bx, y, c, t * 3, false, false); cx.restore(); }
+      else { fallen(x, c); if (q < 1.5 && !calm) { cx.fillStyle = '#ffe9c9' + Math.round((1.5 - q) * 400).toString(16).padStart(2, '0').slice(-2); for (let k = -2; k < 3; k++) { cx.beginPath(); cx.arc(x + k * 9 * q, H - 20 - (2 - Math.abs(k)) * 5 * q, 5, 0, 7); cx.fill(); } } }
+      const k = order.indexOf(j);
+      if (v.res && mode !== 'demo' && nShow >= k) { const d = v.res.dive[j]; badge(x, Math.min(H - 60, yOf(fl.h)), d ? 'DIVED' : 'SLIPPED', d ? '#ff8f78' : '#f0fbf7', '#062b30'); }
+      else if (!v.res && now - fl.at < 5000 && now - fl.at > 0 && mode !== 'demo') badge(x, Math.min(H - 60, y0), '?', '#ffd23f', '#062b30');
+    }
+  }
+  if (v.tick === 0 && screen === 'play' && now - stamp < READY) {
+    const n = Math.max(1, 3 - Math.floor((now - stamp) / (READY / 3))); if (n !== counted) { counted = n; tone(440, 440, .12, 'triangle', .12); }
+    cx.fillStyle = '#062b30b0'; cx.fillRect(0, 0, W, H); cx.fillStyle = '#ffd23f'; cx.textAlign = 'center'; cx.font = '800 ' + Math.min(150, H * .42) + 'px "Barlow Condensed",sans-serif'; cx.fillText(n, W / 2, H * .62);
+  } else counted = 0;
+}
+document.fonts?.ready.then(() => { if (W) rock = scene(); });
+demo(); go('start'); requestAnimationFrame(frame);
+}
+</script>
+</body>
+</html>
