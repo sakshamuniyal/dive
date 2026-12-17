@@ -32,7 +32,7 @@ Working: solo rounds against bots, half-speed mode, calling dives, the reveal an
 
 ## Known problems, in order
 
-1. **New players don't follow the numbers.** In play-testing, buy, short and price all needed explaining. The results breakdown and the "finishes at N if they don't fall" number on each card are in. Still planned: a guided first round.
+1. **New players don't follow the numbers.** In play-testing, buy, short and price all needed explaining. The results breakdown and the "finishes at N if they don't fall" number on each card are in, and so are win amounts on every bet button, coloured ropes for your bets, a "Plan dive" button and a short results screen. Still planned: teaching one action per round.
 2. **Shorting yourself at 32 seconds and jumping at 40 still pays about 1.2x** against the bots. It was 1.47x before they learned to suspect mid-round falls.
 3. **A reader trained on thousands of bot rounds still makes about 1.2x.** The two hand-written readers in the balance report make 1.05x and 1.13x. Aim to keep those under 1.15x.
 
