@@ -1,0 +1,28 @@
+[package]
+name = "thief"
+version = "0.0.1"
+edition = "2021"
+description = "Throwaway: an outsider's program that tries to read Dive's private accounts"
+
+[lib]
+crate-type = ["cdylib", "lib"]
+name = "thief"
+
+[features]
+default = ["no-log-ix-name"]
+cpi = ["no-entrypoint"]
+no-entrypoint = []
+no-idl = []
+no-log-ix-name = []
+idl-build = ["anchor-lang/idl-build"]
+anchor-debug = []
+custom-heap = []
+custom-panic = []
+
+[dependencies]
+anchor-lang = "=1.1.2"
+bytemuck = { version = "1", features = ["derive", "min_const_generics"] }
+ephemeral-rollups-sdk = { version = "=0.18.2", features = ["anchor"] }
+
+[lints.rust]
+unexpected_cfgs = { level = "warn", check-cfg = ['cfg(target_os, values("solana"))'] }

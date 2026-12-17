@@ -1,0 +1,13 @@
+{
+  "name": "dive-spike",
+  "version": "0.0.1",
+  "private": true,
+  "type": "module",
+  "description": "Throwaway devnet client for the private rollup test",
+  "dependencies": {
+    "@magicblock-labs/ephemeral-rollups-sdk": "0.18.2",
+    "@solana/spl-token": "0.4.15",
+    "@solana/web3.js": "1.99.0",
+    "tweetnacl": "1.0.3"
+  }
+}

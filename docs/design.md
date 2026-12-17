@@ -1,6 +1,6 @@
 # Dive: rules and architecture
 
-Dec 16, 2026 · Saksham Uniyal
+Dec 17, 2026 · Saksham Uniyal
 
 Dive is a 60-second game where six players race up a cliff while trading each other's stock, including their own. It is an entry for Solana Blitz v11, due Dec 22, 2026 at 15:30 IST.
 
@@ -139,6 +139,8 @@ After the bell the seed and the input log become public. The browser replays the
 
 Players still have to trust MagicBlock's secure hardware to keep secrets during the round. The replay proves the result, not the secrecy.
 
+The devnet spike checked this live: three observers reading everything they could reach never recovered the VRF number, the seed or any salt, and a cross-program read of the Sealed account was refused (`spike.md`). The one gap left to close is whether MagicBlock's own crank and randomness services could be made to read a private account on an attacker's behalf.
+
 ## Client, bots and shared rules
 
 The rules live in one small Rust library with no Solana code in it. The on-chain program, the bots, the tests and the browser replay all use that same library, so they cannot disagree.
@@ -161,15 +163,16 @@ Each step ends in something that can be tested, and the first two can stop the p
 
 If time runs short, cut in this order: shareable image, browser replay, calling dives, human tables beyond a shared link. Never cut one-click play, bots or the reveal.
 
-Pin `ephemeral-rollups-sdk` 0.18.2 with Anchor 1.0.2. MagicBlock's notes say 0.20.0 fails to compile randomness and cranks, and a v10 winner hit a compute bug in 0.18.0 that 0.18.2 addresses.
+Pin `ephemeral-rollups-sdk` 0.18.2 with Anchor **1.1.2** (not 1.0.2, which is too old for this SDK). SDK 0.20.1 is newer but needs Anchor ≥ 1.2.2 and is untested. Build and deploy with platform-tools v1.54 and `--arch v3`: devnet now refuses older bytecode, and the Solana CLI shipped here (3.1.10) cannot deploy a v3 object, so a direct-loader script does the deploy. The spike confirmed these versions compile and run; see `spike.md`.
 
 ## Risks and open questions
 
-Three technical questions decide whether the architecture stands. Answer them before building the full program.
+Four technical questions decided whether the architecture stands. All four were answered on devnet in the spike — see `spike.md` for signatures and numbers.
 
-- [ ] Does the current crank system (Hydra) run inside the private rollup and write to accounts nobody can read? Past entries did this with the older crank system, which still works but is deprecated. That is the fallback.
-- [ ] Does the random number stay unreadable to players when it is delivered? Mixing in secret salts protects the seed either way, but this needs checking live.
-- [ ] Does one `tick` over six Seats, the Table and the Sealed account fit the compute limit? PNL Royale reported 84,000 of 200,000 units for a 16-player tick, so it should.
+- [x] Does the Hydra crank run inside the private rollup and write to accounts nobody can read? **Yes** — 4/s for the full minute, writing the seed and input log into the hidden Sealed account. The older ScheduleTask crank is **not** an independent fallback: on the current validator it is forwarded to a Hydra crank. The real fallback is a host-driven tick (3.96/s, jerkier).
+- [x] Does the random number stay unreadable to players when delivered? **Yes** — three observers reading everything found the public controls but never the real VRF number, the seed, or any salt; a cross-program read of Sealed is refused. One vector is left to confirm with MagicBlock: that their own crank- and VRF-sent instructions carry no elevated access to private accounts.
+- [x] Does one `tick` over six Seats, the Table and the Sealed account fit the compute limit? **Yes** — about 9,200 of 200,000 units in the worst case (six trades plus six slip rolls every tick). The 84,000 estimate was far too high for six seats.
+- [x] Can the rollup commit a result and pay out from a vault that was never delegated, with a once-only manual fallback if the automatic payout fails? **Yes** — `payout` is permissionless and guarded by one `paid` flag, so anyone can finish a stuck round and it pays at most once.
 
 Four weaknesses remain in the design:
 

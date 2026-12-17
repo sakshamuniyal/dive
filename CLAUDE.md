@@ -26,7 +26,7 @@ There are no npm dependencies. Needs Node 18 or newer.
 
 ## Where it stands
 
-Working: solo rounds against bots, half-speed mode, calling dives, the reveal and the results screen. No blockchain yet.
+Working: solo rounds against bots, half-speed mode, calling dives, the reveal and the results screen. No blockchain in the game yet, but a devnet spike (`spike/`, results in `docs/spike.md`) has proven the on-chain design works end to end.
 
 "Play with friends" uses a live-connection feature of Claude artifacts (`window.claude`), so the button stays hidden when the page runs locally. Real multiplayer comes with the on-chain version.
 
@@ -48,9 +48,13 @@ Working: solo rounds against bots, half-speed mode, calling dives, the reveal an
 
 ## On-chain plan
 
-Answer the three questions under "Risks and open questions" in `docs/design.md` with a tiny devnet program first. Then build `open_table` through `payout`.
+The spike is done: a throwaway devnet program answered the design's open questions yes. Read `docs/spike.md` before the full build. Next: build `open_table` through `payout`, reusing the spike's `spike/` code where it helps.
 
-- Version notes as of 16 Dec 2026: `ephemeral-rollups-sdk` 0.18.2 with Anchor 1.0.2. MagicBlock's notes said 0.20.0 failed to compile VRF and cranks. Check for newer releases before pinning.
+- Versions that compile and run on devnet (17 Dec 2026): `ephemeral-rollups-sdk` 0.18.2 with Anchor **1.1.2** (not 1.0.2 — too old for this SDK), `hydra-api` 0.2.2. Devnet rollup runs validator 2.1.3. SDK 0.20.1 is newer but needs Anchor ≥ 1.2.2 and is untested. Check for newer releases before pinning.
+- Deploys must be SBPF v3: `cargo-build-sbf --tools-version v1.54 --arch v3`. The Solana CLI here (3.1.10) cannot deploy a v3 object, so `spike/deploy.mjs` deploys through the loader directly. Upgrading the CLI would remove that workaround.
+- The Hydra crank drives ticks at 4/s. ScheduleTask is forwarded to Hydra on this validator, so it is **not** an independent fallback; the fallback is a host-driven tick. Schedule the crank for only the ticks a round needs, or cancel it at reveal.
+- `payout` is permissionless, guarded by one `paid` flag: anyone can finish a stuck round, and it pays at most once. Keep that.
+- One vector is still unconfirmed: whether MagicBlock's own crank/VRF services could be made to read a private account. Ask MagicBlock before the full build.
 - Secrets live in private accounts on MagicBlock's private rollup. Never log game state from the program.
 - The entry tokens stay in a vault on Solana that is never delegated.
 - The rules must end up in one Rust library shared by the program, the bots and the browser. `src/engine.js` is the reference, and `test/balance.js` gives the numbers to match. Use whole-number maths there.

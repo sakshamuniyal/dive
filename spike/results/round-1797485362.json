@@ -1,0 +1,1420 @@
+{
+ "at": "2026-12-17T05:29:22.241Z",
+ "options": {
+  "crank": "hydra",
+  "how": 0,
+  "settle": "settle",
+  "act": 2,
+  "stress": 0,
+  "spy": 0,
+  "every": 25,
+  "acts": 1,
+  "cu": 200000
+ },
+ "id": 1797485362,
+ "table": "ACZFnFzgXsc58WBUQbVkyd5Dj8kiF1p8QenxsEwBh9B6",
+ "sealed": "6T4979vKUcbF7BwQ9RZzsidYgJUkacs2m9CPFZzjWDZf",
+ "pot": "7vhxhzim8r48ECU1kfVM7SAVq4KioHStHFiBFAPDouMJ",
+ "vault": "3Y4xFraAdfLH5JZWYBW7vKzBy9TuonjgvAdoDywid3Gj",
+ "crank": "AthwYCSnitwLR5nMTgb5ySqn44Jq92h3LNUrHafMhBba",
+ "startMs": 949,
+ "played": {
+  "id": 1797485362,
+  "yes": [
+   2282605,
+   2538266,
+   2308145,
+   2076707,
+   2201594,
+   2832242
+  ],
+  "no": [
+   1752374,
+   1575872,
+   1732993,
+   1926116,
+   1816857,
+   1412302
+  ],
+  "chips": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "firstSlot": 1072731600,
+  "lastSlot": 1072737575,
+  "host": "GEMppVdS6xjD1haniGFWWgKJPLDRDYJz8uvBpjTiBv7y",
+  "mint": "6Brz65wD9hUNxTGmBaLox2RrnyWR39oMNXYWBpCXddPF",
+  "crank": "AthwYCSnitwLR5nMTgb5ySqn44Jq92h3LNUrHafMhBba",
+  "probe": {
+   "type": "Buffer",
+   "data": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  "wallets": [
+   "F3CMGokFqujp3MACnFamiEQyrTqwUYujvKm8sK5ZvfPr",
+   "4DmHQHYGAeFs7dUAeLrhCzxCh77xQuhXsm1ev6od9k3R",
+   "BB99r9iNcd4FwJ9vBcE35AmmpcVJq5wQrtnm84JzfqjV",
+   "9T3DouA53WuJwRPjT1Epax7KxZNhkPvVY6FfJ1yzQ41d",
+   "AJWyuC7CkBxGf5mgod6P1rSNJsshU9hQtUUj6jZoPm7F",
+   "grTrqdud3FJ1CUprKyytVxEBjejYTnSx3MVE9e9t1CK"
+  ],
+  "payees": [
+   "D2nJ7dEihyBJHWajiRd4c28Q2pLSbadWGmE3GQhyMJD2",
+   "28nVfTFHddEFhDh8cD9NgXirStnFH3q1Mh5zsbbhFho3",
+   "NwSq281CqPWZ7DVb3bfvzcYnDLZKFbccHSUGvtJg27f",
+   "H6AvDaKjEtiEvxr491GX2jYXVZHnQUnR7dkXjqg3LD5K",
+   "4Q6QXWQuRpettWuAXF95MRymdyMo5b1asWve6C1ZBxrF",
+   "BoVzSu5r7xedMAjkeyg4WYB1gjVwdqDbF68incCcYKiD"
+  ],
+  "height": [
+   93000,
+   60000,
+   9625,
+   40250,
+   93000,
+   60000
+  ],
+  "price": [
+   434295,
+   383038,
+   428837,
+   481189,
+   452128,
+   332733
+  ],
+  "tick": 240,
+  "maxGap": 25,
+  "trades": 90,
+  "fellAt": [
+   0,
+   0,
+   16,
+   161,
+   0,
+   0
+  ],
+  "fallen": 12,
+  "pushing": 0,
+  "phase": 3,
+  "bump": 254,
+  "stress": 0,
+  "kind": 1
+ },
+ "wallSeconds": 60.093,
+ "seen": [
+  [
+   103,
+   0
+  ],
+  [
+   281,
+   1
+  ],
+  [
+   462,
+   2
+  ],
+  [
+   638,
+   3
+  ],
+  [
+   996,
+   4
+  ],
+  [
+   1188,
+   5
+  ],
+  [
+   1364,
+   6
+  ],
+  [
+   1723,
+   7
+  ],
+  [
+   1901,
+   8
+  ],
+  [
+   2299,
+   9
+  ],
+  [
+   2476,
+   10
+  ],
+  [
+   2654,
+   11
+  ],
+  [
+   3015,
+   12
+  ],
+  [
+   3217,
+   13
+  ],
+  [
+   3395,
+   14
+  ],
+  [
+   3752,
+   15
+  ],
+  [
+   3931,
+   16
+  ],
+  [
+   4301,
+   17
+  ],
+  [
+   4479,
+   18
+  ],
+  [
+   4655,
+   19
+  ],
+  [
+   5009,
+   20
+  ],
+  [
+   5184,
+   21
+  ],
+  [
+   5364,
+   22
+  ],
+  [
+   5720,
+   23
+  ],
+  [
+   5896,
+   24
+  ],
+  [
+   6250,
+   25
+  ],
+  [
+   6431,
+   26
+  ],
+  [
+   6783,
+   27
+  ],
+  [
+   6961,
+   28
+  ],
+  [
+   7141,
+   29
+  ],
+  [
+   7499,
+   30
+  ],
+  [
+   7677,
+   31
+  ],
+  [
+   8030,
+   32
+  ],
+  [
+   8208,
+   33
+  ],
+  [
+   8384,
+   34
+  ],
+  [
+   8740,
+   35
+  ],
+  [
+   8918,
+   36
+  ],
+  [
+   9277,
+   37
+  ],
+  [
+   9452,
+   38
+  ],
+  [
+   9630,
+   39
+  ],
+  [
+   9986,
+   40
+  ],
+  [
+   10165,
+   41
+  ],
+  [
+   10520,
+   42
+  ],
+  [
+   10698,
+   43
+  ],
+  [
+   10875,
+   44
+  ],
+  [
+   11228,
+   45
+  ],
+  [
+   11403,
+   46
+  ],
+  [
+   11758,
+   47
+  ],
+  [
+   11933,
+   48
+  ],
+  [
+   12114,
+   49
+  ],
+  [
+   12476,
+   50
+  ],
+  [
+   12653,
+   51
+  ],
+  [
+   13008,
+   52
+  ],
+  [
+   13200,
+   53
+  ],
+  [
+   13382,
+   54
+  ],
+  [
+   13737,
+   55
+  ],
+  [
+   13912,
+   56
+  ],
+  [
+   14301,
+   57
+  ],
+  [
+   14479,
+   58
+  ],
+  [
+   14656,
+   59
+  ],
+  [
+   15014,
+   60
+  ],
+  [
+   15215,
+   61
+  ],
+  [
+   15394,
+   62
+  ],
+  [
+   15746,
+   63
+  ],
+  [
+   15924,
+   64
+  ],
+  [
+   16277,
+   65
+  ],
+  [
+   16455,
+   66
+  ],
+  [
+   16633,
+   67
+  ],
+  [
+   16987,
+   68
+  ],
+  [
+   17181,
+   69
+  ],
+  [
+   17554,
+   70
+  ],
+  [
+   17733,
+   71
+  ],
+  [
+   17910,
+   72
+  ],
+  [
+   18276,
+   73
+  ],
+  [
+   18453,
+   74
+  ],
+  [
+   18630,
+   75
+  ],
+  [
+   18983,
+   76
+  ],
+  [
+   19171,
+   77
+  ],
+  [
+   19525,
+   78
+  ],
+  [
+   19703,
+   79
+  ],
+  [
+   19883,
+   80
+  ],
+  [
+   20238,
+   81
+  ],
+  [
+   20414,
+   82
+  ],
+  [
+   20767,
+   83
+  ],
+  [
+   20948,
+   84
+  ],
+  [
+   21124,
+   85
+  ],
+  [
+   21475,
+   86
+  ],
+  [
+   21651,
+   87
+  ],
+  [
+   22006,
+   88
+  ],
+  [
+   22216,
+   89
+  ],
+  [
+   22393,
+   90
+  ],
+  [
+   22749,
+   91
+  ],
+  [
+   22926,
+   92
+  ],
+  [
+   23282,
+   93
+  ],
+  [
+   23459,
+   94
+  ],
+  [
+   23639,
+   95
+  ],
+  [
+   23993,
+   96
+  ],
+  [
+   24195,
+   97
+  ],
+  [
+   24373,
+   98
+  ],
+  [
+   24726,
+   99
+  ],
+  [
+   24903,
+   100
+  ],
+  [
+   25255,
+   101
+  ],
+  [
+   25431,
+   102
+  ],
+  [
+   25781,
+   103
+  ],
+  [
+   25959,
+   104
+  ],
+  [
+   26135,
+   105
+  ],
+  [
+   26488,
+   106
+  ],
+  [
+   26702,
+   107
+  ],
+  [
+   26879,
+   108
+  ],
+  [
+   27233,
+   109
+  ],
+  [
+   27415,
+   110
+  ],
+  [
+   27767,
+   111
+  ],
+  [
+   27943,
+   112
+  ],
+  [
+   28128,
+   113
+  ],
+  [
+   28503,
+   114
+  ],
+  [
+   28687,
+   115
+  ],
+  [
+   28863,
+   116
+  ],
+  [
+   29218,
+   117
+  ],
+  [
+   29396,
+   118
+  ],
+  [
+   29754,
+   119
+  ],
+  [
+   29931,
+   120
+  ],
+  [
+   30295,
+   121
+  ],
+  [
+   30476,
+   122
+  ],
+  [
+   30654,
+   123
+  ],
+  [
+   31012,
+   124
+  ],
+  [
+   31231,
+   125
+  ],
+  [
+   31408,
+   126
+  ],
+  [
+   31767,
+   127
+  ],
+  [
+   31950,
+   128
+  ],
+  [
+   32148,
+   129
+  ],
+  [
+   32500,
+   130
+  ],
+  [
+   32677,
+   131
+  ],
+  [
+   33032,
+   132
+  ],
+  [
+   33214,
+   133
+  ],
+  [
+   33390,
+   134
+  ],
+  [
+   33743,
+   135
+  ],
+  [
+   33921,
+   136
+  ],
+  [
+   34291,
+   137
+  ],
+  [
+   34468,
+   138
+  ],
+  [
+   34644,
+   139
+  ],
+  [
+   34998,
+   140
+  ],
+  [
+   35181,
+   141
+  ],
+  [
+   35537,
+   142
+  ],
+  [
+   35719,
+   143
+  ],
+  [
+   35897,
+   144
+  ],
+  [
+   36252,
+   145
+  ],
+  [
+   36429,
+   146
+  ],
+  [
+   36785,
+   147
+  ],
+  [
+   36960,
+   148
+  ],
+  [
+   37137,
+   149
+  ],
+  [
+   37549,
+   150
+  ],
+  [
+   37730,
+   151
+  ],
+  [
+   37904,
+   152
+  ],
+  [
+   38269,
+   153
+  ],
+  [
+   38448,
+   154
+  ],
+  [
+   38624,
+   155
+  ],
+  [
+   38980,
+   156
+  ],
+  [
+   39156,
+   157
+  ],
+  [
+   39512,
+   158
+  ],
+  [
+   39693,
+   159
+  ],
+  [
+   39869,
+   160
+  ],
+  [
+   40225,
+   161
+  ],
+  [
+   40402,
+   162
+  ],
+  [
+   40762,
+   163
+  ],
+  [
+   40938,
+   164
+  ],
+  [
+   41137,
+   165
+  ],
+  [
+   41491,
+   166
+  ],
+  [
+   41667,
+   167
+  ],
+  [
+   42020,
+   168
+  ],
+  [
+   42217,
+   169
+  ],
+  [
+   42398,
+   170
+  ],
+  [
+   42752,
+   171
+  ],
+  [
+   42932,
+   172
+  ],
+  [
+   43291,
+   173
+  ],
+  [
+   43467,
+   174
+  ],
+  [
+   43643,
+   175
+  ],
+  [
+   44001,
+   176
+  ],
+  [
+   44209,
+   177
+  ],
+  [
+   44385,
+   178
+  ],
+  [
+   44740,
+   179
+  ],
+  [
+   44917,
+   180
+  ],
+  [
+   45292,
+   181
+  ],
+  [
+   45470,
+   182
+  ],
+  [
+   45649,
+   183
+  ],
+  [
+   46002,
+   184
+  ],
+  [
+   46183,
+   185
+  ],
+  [
+   46541,
+   186
+  ],
+  [
+   46725,
+   187
+  ],
+  [
+   46901,
+   188
+  ],
+  [
+   47254,
+   189
+  ],
+  [
+   47430,
+   190
+  ],
+  [
+   47783,
+   191
+  ],
+  [
+   47960,
+   192
+  ],
+  [
+   48138,
+   193
+  ],
+  [
+   48493,
+   194
+  ],
+  [
+   48670,
+   195
+  ],
+  [
+   49023,
+   196
+  ],
+  [
+   49215,
+   197
+  ],
+  [
+   49391,
+   198
+  ],
+  [
+   49752,
+   199
+  ],
+  [
+   49930,
+   200
+  ],
+  [
+   50314,
+   201
+  ],
+  [
+   50499,
+   202
+  ],
+  [
+   50677,
+   203
+  ],
+  [
+   51030,
+   204
+  ],
+  [
+   51227,
+   205
+  ],
+  [
+   51403,
+   206
+  ],
+  [
+   51756,
+   207
+  ],
+  [
+   51933,
+   208
+  ],
+  [
+   52134,
+   209
+  ],
+  [
+   52488,
+   210
+  ],
+  [
+   52665,
+   211
+  ],
+  [
+   53022,
+   212
+  ],
+  [
+   53231,
+   213
+  ],
+  [
+   53409,
+   214
+  ],
+  [
+   53773,
+   215
+  ],
+  [
+   53950,
+   216
+  ],
+  [
+   54144,
+   217
+  ],
+  [
+   54499,
+   218
+  ],
+  [
+   54677,
+   219
+  ],
+  [
+   55037,
+   220
+  ],
+  [
+   55225,
+   221
+  ],
+  [
+   55401,
+   222
+  ],
+  [
+   55766,
+   223
+  ],
+  [
+   55945,
+   224
+  ],
+  [
+   56150,
+   225
+  ],
+  [
+   56502,
+   226
+  ],
+  [
+   56679,
+   227
+  ],
+  [
+   57032,
+   228
+  ],
+  [
+   57237,
+   229
+  ],
+  [
+   57415,
+   230
+  ],
+  [
+   57780,
+   231
+  ],
+  [
+   57956,
+   232
+  ],
+  [
+   58143,
+   233
+  ],
+  [
+   58496,
+   234
+  ],
+  [
+   58674,
+   235
+  ],
+  [
+   59031,
+   236
+  ],
+  [
+   59224,
+   237
+  ],
+  [
+   59403,
+   238
+  ],
+  [
+   59760,
+   239
+  ],
+  [
+   59935,
+   240
+  ]
+ ],
+ "hostErr": null,
+ "rate": {
+  "ticks": 240,
+  "slots": 5975,
+  "seconds": 59.75,
+  "perSecond": 4,
+  "worstGapMs": 250
+ },
+ "acts": {
+  "sent": 360,
+  "ok": 360,
+  "errs": [],
+  "medianMs": 255,
+  "sample": [
+   {
+    "seat": 2,
+    "data": "729ee570f232e305010002009f8dddeb",
+    "sig": "2RfkT5HeDNSzzzmPsUowV1SjX7EQyT4o4uchvgM2Tk7SN9EhXshmSdwqQdkSH9VhWcibHxqxt6GyY8TLFckat5Hk",
+    "ok": true,
+    "ms": 236
+   },
+   {
+    "seat": 4,
+    "data": "729ee570f232e30501000900ab7093ac",
+    "sig": "3LJ3HaAd5P1vnVmCNUjNQ99NjJrJEDd3WuPbVDutJFi2UXNKQGbtt8s58f7tUcgPXnp4c89WpX9YRhMc5cjJUSAu",
+    "ok": true,
+    "ms": 239
+   },
+   {
+    "seat": 1,
+    "data": "729ee570f232e30500000b0054c7a6d8",
+    "sig": "5ZPhqHTWAfHVtxbZ2symRP8KVZrXz2DXG4QPe5wny73kSqNAiXNuNs8QMAT885AiU6VXmpYhd32inAUDenrDgnE",
+    "ok": true,
+    "ms": 253
+   },
+   {
+    "seat": 3,
+    "data": "729ee570f232e305000001001b055410",
+    "sig": "4GM9Lq9BBh2ibeP1h8uFsGsWbz9DqviEXjf84veSdXa9uq6RzVU213r5rhc6i7VRjDp9vTRVgbGSb8c774YgRUJG",
+    "ok": true,
+    "ms": 260
+   },
+   {
+    "seat": 0,
+    "data": "729ee570f232e30501000b0098f4c866",
+    "sig": "3q7eBs3TtVkb7aCeTn334Wh3fydY5LzVzSUFj7yP5Ap2fzhga4MirAGq3zGFHv391HBeKc9c6ab65pb3JwRAEhbV",
+    "ok": true,
+    "ms": 261
+   },
+   {
+    "seat": 5,
+    "data": "729ee570f232e30500000b00fb261854",
+    "sig": "2kYW9rLrdDhpygSvW9cbFZyZaogyZvTLUsfEM8iGnzderpuy6D5TPsFeLxd3HWdaKKGhvVZsmTKB1f8GLsZ1BDWy",
+    "ok": true,
+    "ms": 262
+   },
+   {
+    "seat": 1,
+    "data": "729ee570f232e305000009004aef3f83",
+    "sig": "33dp51T6x372cRtPtTNNnrr4PfxwDEYNibwVGGRJBzM1s5N1h89MHA8xUYxHwu7k1Gv1MtPXkyeEuockbiLbPfP9",
+    "ok": true,
+    "ms": 241
+   },
+   {
+    "seat": 0,
+    "data": "729ee570f232e30501000200803a9158",
+    "sig": "4qT2V8niVCgYcEejYEDorNZntJefohFYNNGFsKXk8zNcLuzPngpiEtKVZMRFPejXRd8yDjju1qmcHZbZKf3V7yWa",
+    "ok": true,
+    "ms": 244
+   },
+   {
+    "seat": 3,
+    "data": "729ee570f232e30500000b004d884e45",
+    "sig": "4JmxKm6cZTUWzfEen68Re1FVt9py3hXABZL1yat1Z6mkwWjb6Bpy3UUcbRLNpZPgAVYdQ96DaNV2CLe4xXgucC9",
+    "ok": true,
+    "ms": 263
+   },
+   {
+    "seat": 2,
+    "data": "729ee570f232e305010001000d6276fd",
+    "sig": "5SxngCs1b94VLENfXW1QTRVuSHQ4aUWRdDSmdeYKeG69SRCcbn9NbzqrUYmtPuWCvU7gcvHZaU1PLvveRx8R66gP",
+    "ok": true,
+    "ms": 264
+   },
+   {
+    "seat": 5,
+    "data": "729ee570f232e30500000100ee7688e1",
+    "sig": "4XZhUy5FDY84AkSRDBXantcESA2GqpRZ3R2HBbGm8hc1c7BYJSCg1teF8EtHyQ1nhYHVphXRCh1ipjqJeKubSDkM",
+    "ok": true,
+    "ms": 265
+   },
+   {
+    "seat": 4,
+    "data": "729ee570f232e305010003006070fa27",
+    "sig": "3Nmx3B48Qkx9uiyZx9EQHvAGouiLKr8F9x8XH9Xz4RVGHeDpznRRstK85EpupPpSP7oVbrwuGLF4vqvxU43u6raW",
+    "ok": true,
+    "ms": 265
+   }
+  ]
+ },
+ "slots": {
+  "roll": 1072731485,
+  "start": 1072731588
+ },
+ "sealedAfter": {
+  "vrf": "c7c50e2280cd4e4c41768750b9e5c41a314f7f0445d9772fd77c9a019168081c",
+  "seed": "444811de0646a7516de766672258daa047ec97060756f21056e2705639b4e566",
+  "saltsMatch": true,
+  "seedIsHashOfAll": true
+ },
+ "scoreCheck": {
+  "program": [
+   676352,
+   518758,
+   48768,
+   429633,
+   293786,
+   332295
+  ],
+  "javascript": [
+   676352,
+   518758,
+   48768,
+   429633,
+   293786,
+   332295
+  ],
+  "same": true,
+  "dived": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "fallen": 12
+ },
+ "settlement": {
+  "tableHome": true,
+  "paidAutomatically": false,
+  "phaseOnSolana": 4,
+  "chipsOnSolana": [
+   676352,
+   518758,
+   48768,
+   429633,
+   293786,
+   332295
+  ],
+  "got": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "solanaHistory": [
+   {
+    "sig": "5BUYYoqNnpTS9e8T4kYEcFoRWDUapVGZXAmxSKCPV4kAhBSmLdpob6w4naLiRsbvG5bWUqon3EJ26UeRYPLiSdMJ",
+    "err": null
+   }
+  ],
+  "tableHistory": [
+   {
+    "sig": "PuQZHBmZQp1DEdB116vsFAVwtQJ9Adx4ebMpZVWRwK4DYWrTU8DrWL4XXaxzg99nrVMt5Rtiq4ASJyneC29hhN4",
+    "err": null
+   },
+   {
+    "sig": "2SqkuhBeusX3hSj1U8Xf3H9Nttecen6RpnNduRXKvBfabhecaMiE87ZmoqWUiM71e6JG86DwU1tGZM9suVe4TtR5",
+    "err": null
+   },
+   {
+    "sig": "5BUYYoqNnpTS9e8T4kYEcFoRWDUapVGZXAmxSKCPV4kAhBSmLdpob6w4naLiRsbvG5bWUqon3EJ26UeRYPLiSdMJ",
+    "err": null
+   }
+  ]
+ },
+ "ledger": [
+  {
+   "where": "solana",
+   "name": "open",
+   "sig": "5BUYYoqNnpTS9e8T4kYEcFoRWDUapVGZXAmxSKCPV4kAhBSmLdpob6w4naLiRsbvG5bWUqon3EJ26UeRYPLiSdMJ",
+   "ok": true,
+   "slot": 533954816
+  },
+  {
+   "where": "solana",
+   "name": "delegate",
+   "sig": "2SqkuhBeusX3hSj1U8Xf3H9Nttecen6RpnNduRXKvBfabhecaMiE87ZmoqWUiM71e6JG86DwU1tGZM9suVe4TtR5",
+   "ok": true,
+   "slot": 533954823
+  },
+  {
+   "where": "rollup",
+   "name": "seal",
+   "sig": "SVqENdpUu92P16b4YvN6MeYCbGaCSc7aNyoQbceoCPvBbhtaFXkc6gBi2VKQQwqCXqN9K3ujAdBcjEbYps5XJKd",
+   "ok": true,
+   "slot": 1072731082
+  },
+  {
+   "where": "rollup",
+   "name": "seat 0",
+   "sig": "5Mg1dS5Q5aGneLcNsyCuYgG87BSNLQ3RRLtijA1KvuoKTjdEuQoRa2siXWbw1mQo9SyzQUmpwsSs3na4RZFizNDY",
+   "ok": true,
+   "slot": 1072731124
+  },
+  {
+   "where": "rollup",
+   "name": "seat 1",
+   "sig": "34hmL8oFfBPvsM9KE6UocRZQ47MTNs86cmH7CuGuoJPruZWczAMj6oW28NzbCpH87PFaSD8FAz8u95h47qxnXn94",
+   "ok": true,
+   "slot": 1072731166
+  },
+  {
+   "where": "rollup",
+   "name": "seat 2",
+   "sig": "64azouNJVZBJqVDDujz3YZVDiQR194oQWWVALUsFjrfqCLApT4ENXD4V1URCx4XJ6vagFqM76LZnXLF3gQZ5Ppsh",
+   "ok": true,
+   "slot": 1072731208
+  },
+  {
+   "where": "rollup",
+   "name": "seat 3",
+   "sig": "55nhLw9goAgSkpY3tpzXGmMBSZZBRFcbKiYa8Y1wTHVJejAaXt85HXtd2JDqwxUe2D9hkF6xQbkD8RS8Mwz7WVJt",
+   "ok": true,
+   "slot": 1072731248
+  },
+  {
+   "where": "rollup",
+   "name": "seat 4",
+   "sig": "5QakUDVtsWpCTYPdGWV4R2uUdnSwrrsauSAxU6nvnxad8uHrqhXH6vntJJBQRC6bVqPYmALBMouMpxapDw2NyrNu",
+   "ok": true,
+   "slot": 1072731289
+  },
+  {
+   "where": "rollup",
+   "name": "seat 5",
+   "sig": "2uNRKEuTSnC7psyoC8X5x254KUNP9npv8b5rNPn5rtswLzRUURMEnkezwPDoiGRbLsoQcLpR3fZEfYfQdFsw7H45",
+   "ok": true,
+   "slot": 1072731331
+  },
+  {
+   "where": "rollup",
+   "name": "salt 0",
+   "sig": "5JwT7re2B3GD17HMNv7BcxL2SbzsLjFC6PuD29M31Xk6jodopfJRCH5CGNWp24KAMFybU5ooCbZCzsuQHBSEMtu5",
+   "ok": true,
+   "slot": 1072731355
+  },
+  {
+   "where": "rollup",
+   "name": "salt 1",
+   "sig": "5yZnHemdhB8tts1xPmPNZ92zBjgLjvM2bhTer6pe2yGbyPP7oxoeyqJmnS3jFS5BZAmAfj5iESCbEsy52ewhbFtn",
+   "ok": true,
+   "slot": 1072731378
+  },
+  {
+   "where": "rollup",
+   "name": "salt 2",
+   "sig": "eHPhHviFoMwLrdijb4Y2Gm8p5SBN8L4gT7fhgRn9wpezBHp2DFXddq7xYJuiFSEiZVCx3U1gjYCzZFLMuFj6nt5",
+   "ok": true,
+   "slot": 1072731401
+  },
+  {
+   "where": "rollup",
+   "name": "salt 3",
+   "sig": "2y5KzjM3JwjipseJR3PVz4QLrxDMi4zCFfv63g9ckb6Lx4Cyvq4XxEspSorBUZN6uU1A7RSyh6mivrbPNP53MuE9",
+   "ok": true,
+   "slot": 1072731424
+  },
+  {
+   "where": "rollup",
+   "name": "salt 4",
+   "sig": "NA3vDTkhU6ZaAGGwrnqtj1oEgXeo3v7eeqtMLgyWhGendYZVgUK2QWjiYWxiRZbyRBqHE4E8YkYmCArdLiToTPv",
+   "ok": true,
+   "slot": 1072731448
+  },
+  {
+   "where": "rollup",
+   "name": "salt 5",
+   "sig": "4bHDZtHnNUYayNfapAfqSra1vmekCGjExZm7vP9UfcfbX2DPBapjaHBesW7196MEMkMeWxb2voqxofKuPqsvjEh6",
+   "ok": true,
+   "slot": 1072731471
+  },
+  {
+   "where": "rollup",
+   "name": "roll how=0",
+   "sig": "4gdFC2ymtmf5f4qGMRUayAuqgUyvjkjNBneJesFfVnMk9t27bZ8MKG23Qi43oi3qXqt8rnsCcBFdwmVF6HTamw4G",
+   "ok": true,
+   "slot": 1072731503
+  },
+  {
+   "where": "rollup",
+   "name": "start hydra",
+   "sig": "2N1iksKxqxfLYoFu9U6BvZeok5kmkcSQDrDs9suAfA8m9Q7zWg3uUD3UqZ8qT2kvHasv4oEP44PaGi5XdJCA55zw",
+   "ok": true,
+   "slot": 1072731574
+  },
+  {
+   "where": "rollup",
+   "name": "reveal",
+   "sig": "5qyjG2ABjNQEsKFBy6iriWLPLD2SwucuZ6pAHKxJTqHZxrMBd1FBESFHLR3CqtzxP1dQW7jQpupRvZhFNJZPweQ7",
+   "ok": true,
+   "slot": 1072737616
+  },
+  {
+   "where": "rollup",
+   "name": "settle act=2",
+   "sig": "PY7uGkW6PuPM6365H1y1ySLq3CRQqhMj3jVesdt3o4USQYZiTTGVMfQvS3j4sA4PzRWEysnoTj6qTrqp2TUegzh",
+   "ok": true,
+   "slot": 1072737702
+  }
+ ]
+}

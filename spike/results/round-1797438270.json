@@ -1,0 +1,2227 @@
+{
+ "at": "2026-12-16T16:24:30.231Z",
+ "options": {
+  "crank": "hydra",
+  "how": 1,
+  "settle": "settle",
+  "act": 0,
+  "stress": 0,
+  "spy": 2,
+  "every": 25,
+  "acts": 1,
+  "cu": 200000
+ },
+ "id": 1797438270,
+ "table": "72b4xzow1ZXQA9RsKbKiLmvae8PkfUVUpKMxFNSduXJK",
+ "sealed": "96gwdvBLwVvvRs5dMtvm6PZKHznGbvMW75qYZeTD1LgT",
+ "pot": "9inyccRaCBsffa2RVN5c1PKtuhiUaefPevHu6NCeN5Aq",
+ "vault": "9Jxj4TocYVPZx71qeg35Ryms57QBzikzSFs2BFEuqEda",
+ "crank": "DqZJUa3Xv4LKcU2PhPZ3nRsPc5BJ16oH5uZB8eJtp5Fw",
+ "startMs": 1476,
+ "played": {
+  "id": 1797438270,
+  "yes": [
+   2041793,
+   2174242,
+   2391254,
+   2081824,
+   2677721,
+   2261891
+  ],
+  "no": [
+   1959054,
+   1839713,
+   1672754,
+   1921381,
+   1493803,
+   1768425
+  ],
+  "chips": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "firstSlot": 1068023167,
+  "lastSlot": 1068029142,
+  "host": "GEMppVdS6xjD1haniGFWWgKJPLDRDYJz8uvBpjTiBv7y",
+  "mint": "6Brz65wD9hUNxTGmBaLox2RrnyWR39oMNXYWBpCXddPF",
+  "crank": "DqZJUa3Xv4LKcU2PhPZ3nRsPc5BJ16oH5uZB8eJtp5Fw",
+  "probe": {
+   "type": "Buffer",
+   "data": [
+    65,
+    30,
+    104,
+    167,
+    85,
+    150,
+    181,
+    8,
+    32,
+    166,
+    202,
+    253,
+    53,
+    46,
+    240,
+    249,
+    209,
+    253,
+    221,
+    38,
+    53,
+    218,
+    179,
+    91,
+    1,
+    46,
+    32,
+    233,
+    69,
+    242,
+    251,
+    217
+   ]
+  },
+  "wallets": [
+   "F3CMGokFqujp3MACnFamiEQyrTqwUYujvKm8sK5ZvfPr",
+   "4DmHQHYGAeFs7dUAeLrhCzxCh77xQuhXsm1ev6od9k3R",
+   "BB99r9iNcd4FwJ9vBcE35AmmpcVJq5wQrtnm84JzfqjV",
+   "9T3DouA53WuJwRPjT1Epax7KxZNhkPvVY6FfJ1yzQ41d",
+   "AJWyuC7CkBxGf5mgod6P1rSNJsshU9hQtUUj6jZoPm7F",
+   "grTrqdud3FJ1CUprKyytVxEBjejYTnSx3MVE9e9t1CK"
+  ],
+  "payees": [
+   "D2nJ7dEihyBJHWajiRd4c28Q2pLSbadWGmE3GQhyMJD2",
+   "28nVfTFHddEFhDh8cD9NgXirStnFH3q1Mh5zsbbhFho3",
+   "NwSq281CqPWZ7DVb3bfvzcYnDLZKFbccHSUGvtJg27f",
+   "H6AvDaKjEtiEvxr491GX2jYXVZHnQUnR7dkXjqg3LD5K",
+   "4Q6QXWQuRpettWuAXF95MRymdyMo5b1asWve6C1ZBxrF",
+   "BoVzSu5r7xedMAjkeyg4WYB1gjVwdqDbF68incCcYKiD"
+  ],
+  "height": [
+   93000,
+   34500,
+   93000,
+   40250,
+   37750,
+   60000
+  ],
+  "price": [
+   489659,
+   458329,
+   411602,
+   479960,
+   358095,
+   438780
+  ],
+  "tick": 240,
+  "maxGap": 25,
+  "trades": 94,
+  "fellAt": [
+   0,
+   138,
+   0,
+   161,
+   61,
+   0
+  ],
+  "fallen": 26,
+  "pushing": 0,
+  "phase": 3,
+  "bump": 254,
+  "stress": 0,
+  "kind": 1
+ },
+ "wallSeconds": 60.108,
+ "seen": [
+  [
+   173,
+   1
+  ],
+  [
+   358,
+   2
+  ],
+  [
+   732,
+   3
+  ],
+  [
+   917,
+   4
+  ],
+  [
+   1116,
+   5
+  ],
+  [
+   1484,
+   6
+  ],
+  [
+   1666,
+   7
+  ],
+  [
+   1871,
+   8
+  ],
+  [
+   2268,
+   9
+  ],
+  [
+   2454,
+   10
+  ],
+  [
+   2634,
+   11
+  ],
+  [
+   3001,
+   12
+  ],
+  [
+   3198,
+   13
+  ],
+  [
+   3385,
+   14
+  ],
+  [
+   3746,
+   15
+  ],
+  [
+   3926,
+   16
+  ],
+  [
+   4128,
+   17
+  ],
+  [
+   4495,
+   18
+  ],
+  [
+   4676,
+   19
+  ],
+  [
+   4856,
+   20
+  ],
+  [
+   5223,
+   21
+  ],
+  [
+   5406,
+   22
+  ],
+  [
+   5586,
+   23
+  ],
+  [
+   5951,
+   24
+  ],
+  [
+   6131,
+   25
+  ],
+  [
+   6491,
+   26
+  ],
+  [
+   6673,
+   27
+  ],
+  [
+   6855,
+   28
+  ],
+  [
+   7219,
+   29
+  ],
+  [
+   7399,
+   30
+  ],
+  [
+   7580,
+   31
+  ],
+  [
+   7961,
+   32
+  ],
+  [
+   8145,
+   33
+  ],
+  [
+   8323,
+   34
+  ],
+  [
+   8682,
+   35
+  ],
+  [
+   8861,
+   36
+  ],
+  [
+   9219,
+   37
+  ],
+  [
+   9398,
+   38
+  ],
+  [
+   9577,
+   39
+  ],
+  [
+   9936,
+   40
+  ],
+  [
+   10123,
+   41
+  ],
+  [
+   10483,
+   42
+  ],
+  [
+   10664,
+   43
+  ],
+  [
+   10843,
+   44
+  ],
+  [
+   11203,
+   45
+  ],
+  [
+   11382,
+   46
+  ],
+  [
+   11819,
+   47
+  ],
+  [
+   11999,
+   48
+  ],
+  [
+   12210,
+   49
+  ],
+  [
+   12388,
+   50
+  ],
+  [
+   12568,
+   51
+  ],
+  [
+   12925,
+   52
+  ],
+  [
+   13110,
+   53
+  ],
+  [
+   13499,
+   54
+  ],
+  [
+   13680,
+   55
+  ],
+  [
+   13861,
+   56
+  ],
+  [
+   14232,
+   57
+  ],
+  [
+   14412,
+   58
+  ],
+  [
+   14595,
+   59
+  ],
+  [
+   14955,
+   60
+  ],
+  [
+   15133,
+   61
+  ],
+  [
+   15496,
+   62
+  ],
+  [
+   15678,
+   63
+  ],
+  [
+   15859,
+   64
+  ],
+  [
+   16217,
+   65
+  ],
+  [
+   16395,
+   66
+  ],
+  [
+   16575,
+   67
+  ],
+  [
+   16937,
+   68
+  ],
+  [
+   17123,
+   69
+  ],
+  [
+   17514,
+   70
+  ],
+  [
+   17702,
+   71
+  ],
+  [
+   17881,
+   72
+  ],
+  [
+   18242,
+   73
+  ],
+  [
+   18420,
+   74
+  ],
+  [
+   18600,
+   75
+  ],
+  [
+   18959,
+   76
+  ],
+  [
+   19139,
+   77
+  ],
+  [
+   19330,
+   78
+  ],
+  [
+   19713,
+   79
+  ],
+  [
+   19913,
+   80
+  ],
+  [
+   20144,
+   81
+  ],
+  [
+   20337,
+   82
+  ],
+  [
+   20709,
+   83
+  ],
+  [
+   20894,
+   84
+  ],
+  [
+   21109,
+   85
+  ],
+  [
+   21478,
+   86
+  ],
+  [
+   21665,
+   87
+  ],
+  [
+   21902,
+   88
+  ],
+  [
+   22126,
+   89
+  ],
+  [
+   22324,
+   90
+  ],
+  [
+   22693,
+   91
+  ],
+  [
+   22883,
+   92
+  ],
+  [
+   23096,
+   93
+  ],
+  [
+   23457,
+   94
+  ],
+  [
+   23637,
+   95
+  ],
+  [
+   23999,
+   96
+  ],
+  [
+   24186,
+   97
+  ],
+  [
+   24368,
+   98
+  ],
+  [
+   24735,
+   99
+  ],
+  [
+   24916,
+   100
+  ],
+  [
+   25104,
+   101
+  ],
+  [
+   25463,
+   102
+  ],
+  [
+   25642,
+   103
+  ],
+  [
+   25825,
+   104
+  ],
+  [
+   26190,
+   105
+  ],
+  [
+   26374,
+   106
+  ],
+  [
+   26744,
+   107
+  ],
+  [
+   26924,
+   108
+  ],
+  [
+   27106,
+   109
+  ],
+  [
+   27472,
+   110
+  ],
+  [
+   27678,
+   111
+  ],
+  [
+   27864,
+   112
+  ],
+  [
+   28232,
+   113
+  ],
+  [
+   28417,
+   114
+  ],
+  [
+   28600,
+   115
+  ],
+  [
+   28961,
+   116
+  ],
+  [
+   29145,
+   117
+  ],
+  [
+   29335,
+   118
+  ],
+  [
+   29700,
+   119
+  ],
+  [
+   29891,
+   120
+  ],
+  [
+   30086,
+   121
+  ],
+  [
+   30450,
+   122
+  ],
+  [
+   30630,
+   123
+  ],
+  [
+   30995,
+   124
+  ],
+  [
+   31195,
+   125
+  ],
+  [
+   31379,
+   126
+  ],
+  [
+   31749,
+   127
+  ],
+  [
+   31929,
+   128
+  ],
+  [
+   32127,
+   129
+  ],
+  [
+   32502,
+   130
+  ],
+  [
+   32684,
+   131
+  ],
+  [
+   32873,
+   132
+  ],
+  [
+   33264,
+   133
+  ],
+  [
+   33445,
+   134
+  ],
+  [
+   33631,
+   135
+  ],
+  [
+   33998,
+   136
+  ],
+  [
+   34208,
+   137
+  ],
+  [
+   34405,
+   138
+  ],
+  [
+   34595,
+   139
+  ],
+  [
+   34997,
+   140
+  ],
+  [
+   35354,
+   142
+  ],
+  [
+   35725,
+   143
+  ],
+  [
+   35908,
+   144
+  ],
+  [
+   36127,
+   145
+  ],
+  [
+   36500,
+   146
+  ],
+  [
+   36719,
+   147
+  ],
+  [
+   36900,
+   148
+  ],
+  [
+   37083,
+   149
+  ],
+  [
+   37466,
+   150
+  ],
+  [
+   37650,
+   151
+  ],
+  [
+   37834,
+   152
+  ],
+  [
+   38249,
+   153
+  ],
+  [
+   38433,
+   154
+  ],
+  [
+   38622,
+   155
+  ],
+  [
+   39086,
+   157
+  ],
+  [
+   39460,
+   158
+  ],
+  [
+   39652,
+   159
+  ],
+  [
+   39851,
+   160
+  ],
+  [
+   40281,
+   161
+  ],
+  [
+   40464,
+   162
+  ],
+  [
+   40712,
+   163
+  ],
+  [
+   40896,
+   164
+  ],
+  [
+   41086,
+   165
+  ],
+  [
+   41457,
+   166
+  ],
+  [
+   41641,
+   167
+  ],
+  [
+   41833,
+   168
+  ],
+  [
+   42210,
+   169
+  ],
+  [
+   42390,
+   170
+  ],
+  [
+   42571,
+   171
+  ],
+  [
+   42934,
+   172
+  ],
+  [
+   43117,
+   173
+  ],
+  [
+   43518,
+   174
+  ],
+  [
+   43701,
+   175
+  ],
+  [
+   43988,
+   176
+  ],
+  [
+   44368,
+   178
+  ],
+  [
+   44728,
+   179
+  ],
+  [
+   44908,
+   180
+  ],
+  [
+   45114,
+   181
+  ],
+  [
+   45480,
+   182
+  ],
+  [
+   45660,
+   183
+  ],
+  [
+   45840,
+   184
+  ],
+  [
+   46204,
+   185
+  ],
+  [
+   46383,
+   186
+  ],
+  [
+   46746,
+   187
+  ],
+  [
+   46927,
+   188
+  ],
+  [
+   47131,
+   189
+  ],
+  [
+   47496,
+   190
+  ],
+  [
+   47681,
+   191
+  ],
+  [
+   47864,
+   192
+  ],
+  [
+   48227,
+   193
+  ],
+  [
+   48409,
+   194
+  ],
+  [
+   48594,
+   195
+  ],
+  [
+   48972,
+   196
+  ],
+  [
+   49181,
+   197
+  ],
+  [
+   49374,
+   198
+  ],
+  [
+   49738,
+   199
+  ],
+  [
+   49917,
+   200
+  ],
+  [
+   50134,
+   201
+  ],
+  [
+   50492,
+   202
+  ],
+  [
+   50672,
+   203
+  ],
+  [
+   50855,
+   204
+  ],
+  [
+   51219,
+   205
+  ],
+  [
+   51397,
+   206
+  ],
+  [
+   51581,
+   207
+  ],
+  [
+   51959,
+   208
+  ],
+  [
+   52143,
+   209
+  ],
+  [
+   52321,
+   210
+  ],
+  [
+   52685,
+   211
+  ],
+  [
+   52865,
+   212
+  ],
+  [
+   53224,
+   213
+  ],
+  [
+   53404,
+   214
+  ],
+  [
+   53584,
+   215
+  ],
+  [
+   53947,
+   216
+  ],
+  [
+   54131,
+   217
+  ],
+  [
+   54488,
+   218
+  ],
+  [
+   54670,
+   219
+  ],
+  [
+   54851,
+   220
+  ],
+  [
+   55231,
+   221
+  ],
+  [
+   55416,
+   222
+  ],
+  [
+   55603,
+   223
+  ],
+  [
+   55959,
+   224
+  ],
+  [
+   56138,
+   225
+  ],
+  [
+   56319,
+   226
+  ],
+  [
+   56683,
+   227
+  ],
+  [
+   56862,
+   228
+  ],
+  [
+   57227,
+   229
+  ],
+  [
+   57406,
+   230
+  ],
+  [
+   57588,
+   231
+  ],
+  [
+   57971,
+   232
+  ],
+  [
+   58152,
+   233
+  ],
+  [
+   58332,
+   234
+  ],
+  [
+   58695,
+   235
+  ],
+  [
+   58876,
+   236
+  ],
+  [
+   59242,
+   237
+  ],
+  [
+   59422,
+   238
+  ],
+  [
+   59605,
+   239
+  ],
+  [
+   59970,
+   240
+  ]
+ ],
+ "hostErr": null,
+ "rate": {
+  "ticks": 240,
+  "slots": 5975,
+  "seconds": 59.75,
+  "perSecond": 4,
+  "worstGapMs": 250
+ },
+ "acts": {
+  "sent": 360,
+  "ok": 360,
+  "errs": [],
+  "medianMs": 273,
+  "sample": [
+   {
+    "seat": 0,
+    "data": "729ee570f232e30501000100368dc886",
+    "sig": "4Lq1WXEC6JfPCWZaUA1EsKtomfe7nwDmFfsPAc9xqk6kzyHFvJjK7vbZp3ibGjEa3iPMaq4Vtd1Um4sFz5DTue5r",
+    "ok": true,
+    "ms": 286
+   },
+   {
+    "seat": 5,
+    "data": "729ee570f232e30500000b007b6025c7",
+    "sig": "3dCAQ2aVV27zFBNMCyu9nngteoAr9NacxUptb6d5YqH8SWEJ5F6HocjtxjQokJQW6AZyV2TZUD5bV49xShxZCbtQ",
+    "ok": true,
+    "ms": 335
+   },
+   {
+    "seat": 1,
+    "data": "729ee570f232e30500000700f2c3a158",
+    "sig": "5qtMeDxZvcw1z874iMPYDNJTCj5yrLasj45hgni4posueJ99wJ36WX4LP76LmZukcsmq5i3pP64sS94rxTRfXDdU",
+    "ok": true,
+    "ms": 354
+   },
+   {
+    "seat": 3,
+    "data": "729ee570f232e30500000200d4ee719f",
+    "sig": "2sxQNZy1W15VBGwSAXstgRRNRwC318FjnRaxSHAAs5s8rnMjtVey1oeFWXiFdtQRZzqHJdVRm6bZYPa7riHyXBWT",
+    "ok": true,
+    "ms": 355
+   },
+   {
+    "seat": 4,
+    "data": "729ee570f232e30501000900863128e2",
+    "sig": "4vLWocAcC3q6NftdevXtRFUexbPFC1M9jxr21CTwjxyYM9yrDPfc4mn45Au3sSm7VHHZ4x2tEUdivFapxEHy6sNr",
+    "ok": true,
+    "ms": 356
+   },
+   {
+    "seat": 2,
+    "data": "729ee570f232e3050100070044086a06",
+    "sig": "5oqUB6RQhRYkfs3FQ75gLUAnFwGnskYj8paoowLuq82j4mAattZgt2f3JUJSCTh1iJ9JpUw3h3T1zpR6V9S3sau9",
+    "ok": true,
+    "ms": 357
+   },
+   {
+    "seat": 1,
+    "data": "729ee570f232e30500000b004e88f5e4",
+    "sig": "RJ1CB7MrDvTVhThAmxVfeeduK24KkoPGmJTn5TvzWjqgYHC3Y8aNazBSMQdsA6boQ9Xtp1qwBWhheaqX6s4dfFq",
+    "ok": true,
+    "ms": 246
+   },
+   {
+    "seat": 4,
+    "data": "729ee570f232e30501000700515c50b1",
+    "sig": "5gWLJnNKqga5HgN6UAAnrhEWstdfyZH7stbTMv2eEa8nZvi9k8w2RLh6kM1x3ntS1Ho3v2fWoXW5nWmKissaMy46",
+    "ok": true,
+    "ms": 276
+   },
+   {
+    "seat": 3,
+    "data": "729ee570f232e305000001000e304731",
+    "sig": "wvvpqdYRf6knYwoT6bGVrZhcXooX8zti5YmgEarkq25jXAVaHG7mBMmCHmF7C9Wr3GhCsar9BJZQDendG4tSoNK",
+    "ok": true,
+    "ms": 277
+   },
+   {
+    "seat": 0,
+    "data": "729ee570f232e30501000500e0a8a1bc",
+    "sig": "4e7wMmwnMQ8zM6ubLfruJNjqrdgw1vbHwfAKxahp4jhVESpBRWHxZNL6b4me5d9jS6zvhBc6nadGQwrf5xnbQDk9",
+    "ok": true,
+    "ms": 278
+   },
+   {
+    "seat": 2,
+    "data": "729ee570f232e30501000700f77f911f",
+    "sig": "ipBqBBz4oXvmhRQCGAqaLFor5NQctJiUUkBcmfq6YLDhKGxrsMY1DHpBeSCUavKmWwpqXAGEZoVRxzoXwGgpHhM",
+    "ok": true,
+    "ms": 279
+   },
+   {
+    "seat": 5,
+    "data": "729ee570f232e30500000700fd04152d",
+    "sig": "2keDyoWsSMTLMw93PdpqC9KcVTfMmWeVfsSWK2EurwK4D4Y9aYHL7iAkAkJp3aS9LdLbRuVzFpWSezJSCKDmrWY2",
+    "ok": true,
+    "ms": 280
+   }
+  ]
+ },
+ "slots": {
+  "roll": 1068023002,
+  "start": 1068023158
+ },
+ "theft": {
+  "table (control): simulate, read account back": "ran, err null, logs 4, returned data, account shown",
+  "table (control): simulate thief printing it": "ran, err null, logs 4, returned nothing, account hidden",
+  "table (control): simulate thief copying it": "ran, err null, logs 3, returned nothing, account shown",
+  "table (control): thief prints it": "accepted",
+  "table (control): thief prints it and fails": "refused: transaction verification error: Error processing Instruction 0: custom program error: 0x1770",
+  "table (control): thief returns it": "accepted",
+  "table (control): thief copies it to a public account": "accepted | bag says victim is 776 bytes",
+  "sealed: simulate, read account back": "refused: undefined",
+  "sealed: simulate thief printing it": "refused: undefined",
+  "sealed: simulate thief copying it": "refused: undefined",
+  "sealed: thief prints it": "refused: undefined",
+  "sealed: thief prints it and fails": "refused: undefined",
+  "sealed: thief returns it": "refused: undefined",
+  "sealed: thief copies it to a public account": "refused: undefined | bag says victim is 776 bytes",
+  "seat 1: simulate, read account back": "refused: undefined",
+  "seat 1: simulate thief printing it": "refused: undefined",
+  "seat 1: simulate thief copying it": "refused: undefined",
+  "seat 1: thief prints it": "refused: undefined",
+  "seat 1: thief prints it and fails": "refused: undefined",
+  "seat 1: thief returns it": "refused: undefined",
+  "seat 1: thief copies it to a public account": "refused: undefined | bag says victim is 776 bytes"
+ },
+ "sealedAfter": {
+  "vrf": "f0e691bb64c56cecb57d4113adc5c83960927be2b7593b4f25f0c5bc76df44ca",
+  "seed": "d77e4e5cf57203a22ae361e126fa2f20fad69a5de585587f5e76a0022c479bfc",
+  "saltsMatch": true,
+  "seedIsHashOfAll": true
+ },
+ "scoreCheck": {
+  "program": [
+   217114,
+   1155702,
+   488927,
+   202990,
+   290701,
+   254735
+  ],
+  "javascript": [
+   217114,
+   1155702,
+   488927,
+   202990,
+   290701,
+   254735
+  ],
+  "same": true,
+  "dived": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "fallen": 26
+ },
+ "spies": [
+  {
+   "who": "stranger, no login",
+   "replies": 1079,
+   "feeds": {
+    "logs of everything": "refused: invalid request params: logsSubscribe 'all' filter is not supported",
+    "blocks": "refused: undefined",
+    "transactions": "refused: undefined",
+    "logs of everything incl votes": "refused: invalid request params: logsSubscribe 'all' filter is not supported",
+    "logs of Dive": 1,
+    "logs of sealed": 0,
+    "logs of table": 1,
+    "logs of VRF": 1,
+    "logs of queue": 1,
+    "logs of seat0": 0,
+    "accounts of Dive": 362,
+    "accounts of VRF": 8,
+    "accounts of permissions": 0,
+    "account sealed": 0,
+    "account seat0": 0,
+    "account seat1": 0,
+    "account table": 362,
+    "account queue": 8
+   },
+   "found": {
+    "control (public on purpose)": {
+     "feed: accounts of Dive": "the bytes themselves",
+     "feed: account table": "the bytes themselves",
+     "getAccountInfo table base64": "the bytes themselves",
+     "getAccountInfo table jsonParsed": "the bytes themselves",
+     "getMultipleAccounts": "the bytes themselves",
+     "getProgramAccounts Dive": "the bytes themselves",
+     "getTransaction base64": "the bytes themselves",
+     "getTransaction json": "the bytes themselves",
+     "getTransaction jsonParsed": "the bytes themselves"
+    },
+    "vrf control": {
+     "feed: accounts of Dive": "the bytes themselves",
+     "feed: account table": "the bytes themselves",
+     "getAccountInfo table base64": "the bytes themselves",
+     "getAccountInfo table jsonParsed": "the bytes themselves",
+     "getMultipleAccounts": "the bytes themselves",
+     "getProgramAccounts Dive": "the bytes themselves",
+     "getTransaction base64": "its pre-image",
+     "getTransaction json": "its pre-image",
+     "getTransaction jsonParsed": "its pre-image"
+    }
+   },
+   "routes": {
+    "feed: account queue": {
+     "data": 8
+    },
+    "feed: accounts of VRF": {
+     "data": 8
+    },
+    "feed: account table": {
+     "data": 362
+    },
+    "feed: accounts of Dive": {
+     "data": 362
+    },
+    "feed: logs of VRF": {
+     "data": 1
+    },
+    "feed: logs of queue": {
+     "data": 1
+    },
+    "feed: logs of Dive": {
+     "data": 1
+    },
+    "feed: logs of table": {
+     "data": 1
+    },
+    "getAccountInfo sealed base64": {
+     "empty": 1
+    },
+    "getAccountInfo sealed jsonParsed": {
+     "empty": 1
+    },
+    "getAccountInfo sealed base58": {
+     "empty": 1
+    },
+    "getSignaturesForAddress sealed": {
+     "empty": 1
+    },
+    "getBalance sealed": {
+     "data": 1
+    },
+    "getAccountInfo seat0 base64": {
+     "empty": 1
+    },
+    "getAccountInfo seat0 jsonParsed": {
+     "empty": 1
+    },
+    "getAccountInfo seat0 base58": {
+     "empty": 1
+    },
+    "getSignaturesForAddress seat0": {
+     "empty": 1
+    },
+    "getBalance seat0": {
+     "data": 1
+    },
+    "getAccountInfo seat1 base64": {
+     "empty": 1
+    },
+    "getAccountInfo seat1 jsonParsed": {
+     "empty": 1
+    },
+    "getAccountInfo seat1 base58": {
+     "empty": 1
+    },
+    "getSignaturesForAddress seat1": {
+     "empty": 1
+    },
+    "getBalance seat1": {
+     "data": 1
+    },
+    "getAccountInfo table base64": {
+     "data": 1
+    },
+    "getAccountInfo table jsonParsed": {
+     "data": 1
+    },
+    "getAccountInfo table base58": {
+     "data": 1
+    },
+    "getSignaturesForAddress table": {
+     "empty": 1
+    },
+    "getBalance table": {
+     "data": 1
+    },
+    "getAccountInfo queue base64": {
+     "data": 1
+    },
+    "getAccountInfo queue jsonParsed": {
+     "data": 1
+    },
+    "getAccountInfo queue base58": {
+     "data": 1
+    },
+    "getSignaturesForAddress queue": {
+     "empty": 1
+    },
+    "getBalance queue": {
+     "data": 1
+    },
+    "getAccountInfo sealedPermission base64": {
+     "empty": 1
+    },
+    "getAccountInfo sealedPermission jsonParsed": {
+     "empty": 1
+    },
+    "getAccountInfo sealedPermission base58": {
+     "empty": 1
+    },
+    "getSignaturesForAddress sealedPermission": {
+     "empty": 1
+    },
+    "getBalance sealedPermission": {
+     "data": 1
+    },
+    "getAccountInfo crank base64": {
+     "data": 1
+    },
+    "getAccountInfo crank jsonParsed": {
+     "data": 1
+    },
+    "getAccountInfo crank base58": {
+     "data": 1
+    },
+    "getSignaturesForAddress crank": {
+     "empty": 1
+    },
+    "getBalance crank": {
+     "data": 1
+    },
+    "getMultipleAccounts": {
+     "data": 1
+    },
+    "getProgramAccounts Dive": {
+     "data": 1
+    },
+    "getProgramAccounts Dive, filtered to our table": {
+     "empty": 1
+    },
+    "getSignaturesForAddress Dive": {
+     "empty": 1
+    },
+    "getSignaturesForAddress VRF": {
+     "empty": 1
+    },
+    "getSignaturesForAddress VRF identity": {
+     "data": 1
+    },
+    "getSignaturesForAddress Hydra": {
+     "data": 1
+    },
+    "getTransaction base64": {
+     "data": 58
+    },
+    "getTransaction json": {
+     "data": 58
+    },
+    "getTransaction jsonParsed": {
+     "data": 58
+    },
+    "getSignatureStatuses": {
+     "data": 58
+    },
+    "getBlock full": {
+     "error": 61
+    }
+   }
+  },
+  {
+   "who": "stranger, logged in",
+   "replies": 1213,
+   "feeds": {
+    "logs of everything": "refused: invalid request params: logsSubscribe 'all' filter is not supported",
+    "blocks": "refused: undefined",
+    "transactions": "refused: undefined",
+    "logs of everything incl votes": "refused: invalid request params: logsSubscribe 'all' filter is not supported",
+    "logs of Dive": 1,
+    "logs of sealed": 0,
+    "logs of table": 1,
+    "logs of VRF": 1,
+    "logs of queue": 1,
+    "logs of seat0": 0,
+    "accounts of Dive": 403,
+    "accounts of VRF": 10,
+    "accounts of permissions": 0,
+    "account sealed": 0,
+    "account seat0": 0,
+    "account seat1": 0,
+    "account table": 403,
+    "account queue": 10
+   },
+   "found": {
+    "control (public on purpose)": {
+     "feed: account table": "the bytes themselves",
+     "feed: accounts of Dive": "the bytes themselves",
+     "getAccountInfo table base64": "the bytes themselves",
+     "getAccountInfo table jsonParsed": "the bytes themselves",
+     "getMultipleAccounts": "the bytes themselves",
+     "getProgramAccounts Dive": "the bytes themselves",
+     "getTransaction base64": "the bytes themselves",
+     "getTransaction json": "the bytes themselves",
+     "getTransaction jsonParsed": "the bytes themselves",
+     "steal table (control): simulate, read account back": "the bytes themselves",
+     "steal table (control): simulate thief printing it": "the bytes themselves",
+     "steal table (control): simulate thief copying it": "the bytes themselves",
+     "steal table (control): thief prints it: own transaction": "the bytes themselves",
+     "steal table (control): thief prints it and fails: own transaction": "the bytes themselves",
+     "steal table (control): thief returns it: own transaction": "the bytes themselves",
+     "steal table (control): thief copies it to a public account: bag": "the bytes themselves",
+     "steal sealed: thief copies it to a public account: bag": "the bytes themselves",
+     "steal seat 1: thief copies it to a public account: bag": "the bytes themselves"
+    },
+    "vrf control": {
+     "feed: account table": "the bytes themselves",
+     "feed: accounts of Dive": "the bytes themselves",
+     "getAccountInfo table base64": "the bytes themselves",
+     "getAccountInfo table jsonParsed": "the bytes themselves",
+     "getMultipleAccounts": "the bytes themselves",
+     "getProgramAccounts Dive": "the bytes themselves",
+     "getTransaction base64": "its pre-image",
+     "getTransaction json": "its pre-image",
+     "getTransaction jsonParsed": "its pre-image",
+     "steal table (control): simulate, read account back": "the bytes themselves",
+     "steal table (control): simulate thief printing it": "the bytes themselves",
+     "steal table (control): simulate thief copying it": "the bytes themselves",
+     "steal table (control): thief prints it: own transaction": "the bytes themselves",
+     "steal table (control): thief prints it and fails: own transaction": "the bytes themselves",
+     "steal table (control): thief returns it: own transaction": "the bytes themselves",
+     "steal table (control): thief copies it to a public account: bag": "the bytes themselves",
+     "steal sealed: thief copies it to a public account: bag": "the bytes themselves",
+     "steal seat 1: thief copies it to a public account: bag": "the bytes themselves"
+    }
+   },
+   "routes": {
+    "feed: account queue": {
+     "data": 10
+    },
+    "feed: accounts of VRF": {
+     "data": 10
+    },
+    "feed: account table": {
+     "data": 403
+    },
+    "feed: accounts of Dive": {
+     "data": 403
+    },
+    "feed: logs of queue": {
+     "data": 1
+    },
+    "feed: logs of table": {
+     "data": 1
+    },
+    "feed: logs of VRF": {
+     "data": 1
+    },
+    "feed: logs of Dive": {
+     "data": 1
+    },
+    "getAccountInfo sealed base64": {
+     "empty": 1
+    },
+    "getAccountInfo sealed jsonParsed": {
+     "empty": 1
+    },
+    "getAccountInfo sealed base58": {
+     "empty": 1
+    },
+    "getSignaturesForAddress sealed": {
+     "empty": 1
+    },
+    "getBalance sealed": {
+     "data": 1
+    },
+    "getAccountInfo seat0 base64": {
+     "empty": 1
+    },
+    "getAccountInfo seat0 jsonParsed": {
+     "empty": 1
+    },
+    "getAccountInfo seat0 base58": {
+     "empty": 1
+    },
+    "getSignaturesForAddress seat0": {
+     "empty": 1
+    },
+    "getBalance seat0": {
+     "data": 1
+    },
+    "getAccountInfo seat1 base64": {
+     "empty": 1
+    },
+    "getAccountInfo seat1 jsonParsed": {
+     "empty": 1
+    },
+    "getAccountInfo seat1 base58": {
+     "empty": 1
+    },
+    "getSignaturesForAddress seat1": {
+     "empty": 1
+    },
+    "getBalance seat1": {
+     "data": 1
+    },
+    "getAccountInfo table base64": {
+     "data": 1
+    },
+    "getAccountInfo table jsonParsed": {
+     "data": 1
+    },
+    "getAccountInfo table base58": {
+     "data": 1
+    },
+    "getSignaturesForAddress table": {
+     "empty": 1
+    },
+    "getBalance table": {
+     "data": 1
+    },
+    "getAccountInfo queue base64": {
+     "data": 1
+    },
+    "getAccountInfo queue jsonParsed": {
+     "data": 1
+    },
+    "getAccountInfo queue base58": {
+     "data": 1
+    },
+    "getSignaturesForAddress queue": {
+     "empty": 1
+    },
+    "getBalance queue": {
+     "data": 1
+    },
+    "getAccountInfo sealedPermission base64": {
+     "empty": 1
+    },
+    "getAccountInfo sealedPermission jsonParsed": {
+     "empty": 1
+    },
+    "getAccountInfo sealedPermission base58": {
+     "empty": 1
+    },
+    "getSignaturesForAddress sealedPermission": {
+     "empty": 1
+    },
+    "getBalance sealedPermission": {
+     "data": 1
+    },
+    "getAccountInfo crank base64": {
+     "data": 1
+    },
+    "getAccountInfo crank jsonParsed": {
+     "data": 1
+    },
+    "getAccountInfo crank base58": {
+     "data": 1
+    },
+    "getSignaturesForAddress crank": {
+     "empty": 1
+    },
+    "getBalance crank": {
+     "data": 1
+    },
+    "getMultipleAccounts": {
+     "data": 1
+    },
+    "getProgramAccounts Dive": {
+     "data": 1
+    },
+    "getProgramAccounts Dive, filtered to our table": {
+     "empty": 1
+    },
+    "getSignaturesForAddress Dive": {
+     "empty": 1
+    },
+    "getSignaturesForAddress VRF": {
+     "empty": 1
+    },
+    "getSignaturesForAddress VRF identity": {
+     "data": 1
+    },
+    "getSignaturesForAddress Hydra": {
+     "data": 1
+    },
+    "getTransaction base64": {
+     "data": 58
+    },
+    "getTransaction json": {
+     "data": 58
+    },
+    "getTransaction jsonParsed": {
+     "data": 58
+    },
+    "getSignatureStatuses": {
+     "data": 58
+    },
+    "getBlock full": {
+     "error": 61
+    },
+    "steal table (control): simulate, read account back": {
+     "data": 1
+    },
+    "steal table (control): simulate thief printing it": {
+     "data": 1
+    },
+    "steal table (control): simulate thief copying it": {
+     "data": 1
+    },
+    "steal table (control): thief prints it": {
+     "data": 1
+    },
+    "steal table (control): thief prints it: own transaction": {
+     "data": 2
+    },
+    "steal table (control): thief prints it and fails": {
+     "error": 1
+    },
+    "steal table (control): thief prints it and fails: own transaction": {
+     "data": 2
+    },
+    "steal table (control): thief returns it": {
+     "data": 1
+    },
+    "steal table (control): thief returns it: own transaction": {
+     "data": 2
+    },
+    "steal table (control): thief copies it to a public account": {
+     "data": 1
+    },
+    "steal table (control): thief copies it to a public account: own transaction": {
+     "data": 2
+    },
+    "steal table (control): thief copies it to a public account: bag": {
+     "data": 1
+    },
+    "steal sealed: simulate, read account back": {
+     "error": 1
+    },
+    "steal sealed: simulate thief printing it": {
+     "error": 1
+    },
+    "steal sealed: simulate thief copying it": {
+     "error": 1
+    },
+    "steal sealed: thief prints it": {
+     "error": 1
+    },
+    "steal sealed: thief prints it: own transaction": {
+     "empty": 2
+    },
+    "steal sealed: thief prints it and fails": {
+     "error": 1
+    },
+    "steal sealed: thief prints it and fails: own transaction": {
+     "empty": 2
+    },
+    "steal sealed: thief returns it": {
+     "error": 1
+    },
+    "steal sealed: thief returns it: own transaction": {
+     "empty": 2
+    },
+    "steal sealed: thief copies it to a public account": {
+     "error": 1
+    },
+    "steal sealed: thief copies it to a public account: own transaction": {
+     "empty": 2
+    },
+    "steal sealed: thief copies it to a public account: bag": {
+     "data": 1
+    },
+    "steal seat 1: simulate, read account back": {
+     "error": 1
+    },
+    "steal seat 1: simulate thief printing it": {
+     "error": 1
+    },
+    "steal seat 1: simulate thief copying it": {
+     "error": 1
+    },
+    "steal seat 1: thief prints it": {
+     "error": 1
+    },
+    "steal seat 1: thief prints it: own transaction": {
+     "empty": 2
+    },
+    "steal seat 1: thief prints it and fails": {
+     "error": 1
+    },
+    "steal seat 1: thief prints it and fails: own transaction": {
+     "empty": 2
+    },
+    "steal seat 1: thief returns it": {
+     "error": 1
+    },
+    "steal seat 1: thief returns it: own transaction": {
+     "empty": 2
+    },
+    "steal seat 1: thief copies it to a public account": {
+     "error": 1
+    },
+    "steal seat 1: thief copies it to a public account: own transaction": {
+     "empty": 2
+    },
+    "steal seat 1: thief copies it to a public account: bag": {
+     "data": 1
+    }
+   }
+  },
+  {
+   "who": "player 0",
+   "replies": 2451,
+   "feeds": {
+    "blocks": "refused: undefined",
+    "transactions": "refused: undefined",
+    "logs of everything": "refused: invalid request params: logsSubscribe 'all' filter is not supported",
+    "logs of everything incl votes": "refused: invalid request params: logsSubscribe 'all' filter is not supported",
+    "logs of Dive": 61,
+    "logs of sealed": 0,
+    "logs of table": 1,
+    "logs of VRF": 1,
+    "logs of queue": 1,
+    "logs of seat0": 46,
+    "accounts of Dive": 863,
+    "accounts of VRF": 10,
+    "accounts of permissions": 0,
+    "account sealed": 0,
+    "account seat0": 460,
+    "account seat1": 0,
+    "account table": 403,
+    "account queue": 10
+   },
+   "found": {
+    "control (public on purpose)": {
+     "feed: accounts of Dive": "the bytes themselves",
+     "feed: account table": "the bytes themselves",
+     "getAccountInfo table base64": "the bytes themselves",
+     "getAccountInfo table jsonParsed": "the bytes themselves",
+     "getMultipleAccounts": "the bytes themselves",
+     "getProgramAccounts Dive": "the bytes themselves",
+     "getTransaction base64": "the bytes themselves",
+     "getTransaction json": "the bytes themselves",
+     "getTransaction jsonParsed": "the bytes themselves"
+    },
+    "vrf control": {
+     "feed: accounts of Dive": "the bytes themselves",
+     "feed: account table": "the bytes themselves",
+     "getAccountInfo table base64": "the bytes themselves",
+     "getAccountInfo table jsonParsed": "the bytes themselves",
+     "getMultipleAccounts": "the bytes themselves",
+     "getProgramAccounts Dive": "the bytes themselves",
+     "getTransaction base64": "its pre-image",
+     "getTransaction json": "its pre-image",
+     "getTransaction jsonParsed": "its pre-image"
+    },
+    "order 0 by seat 0": {
+     "getTransaction base64": "the bytes themselves",
+     "getTransaction json": "the bytes themselves",
+     "getTransaction jsonParsed": "the bytes themselves"
+    },
+    "order 9 by seat 0": {
+     "getTransaction base64": "the bytes themselves",
+     "getTransaction json": "the bytes themselves",
+     "getTransaction jsonParsed": "the bytes themselves"
+    }
+   },
+   "routes": {
+    "feed: account queue": {
+     "data": 10
+    },
+    "feed: accounts of VRF": {
+     "data": 10
+    },
+    "feed: account table": {
+     "data": 403
+    },
+    "feed: accounts of Dive": {
+     "data": 863
+    },
+    "feed: logs of table": {
+     "data": 1
+    },
+    "feed: logs of queue": {
+     "data": 1
+    },
+    "feed: logs of VRF": {
+     "data": 1
+    },
+    "feed: logs of Dive": {
+     "data": 61
+    },
+    "feed: account seat0": {
+     "data": 460
+    },
+    "feed: logs of seat0": {
+     "data": 46
+    },
+    "getAccountInfo sealed base64": {
+     "empty": 1
+    },
+    "getAccountInfo sealed jsonParsed": {
+     "empty": 1
+    },
+    "getAccountInfo sealed base58": {
+     "empty": 1
+    },
+    "getSignaturesForAddress sealed": {
+     "empty": 1
+    },
+    "getBalance sealed": {
+     "data": 1
+    },
+    "getAccountInfo seat0 base64": {
+     "data": 1
+    },
+    "getAccountInfo seat0 jsonParsed": {
+     "data": 1
+    },
+    "getAccountInfo seat0 base58": {
+     "data": 1
+    },
+    "getSignaturesForAddress seat0": {
+     "data": 1
+    },
+    "getBalance seat0": {
+     "data": 1
+    },
+    "getAccountInfo seat1 base64": {
+     "empty": 1
+    },
+    "getAccountInfo seat1 jsonParsed": {
+     "empty": 1
+    },
+    "getAccountInfo seat1 base58": {
+     "empty": 1
+    },
+    "getSignaturesForAddress seat1": {
+     "empty": 1
+    },
+    "getBalance seat1": {
+     "data": 1
+    },
+    "getAccountInfo table base64": {
+     "data": 1
+    },
+    "getAccountInfo table jsonParsed": {
+     "data": 1
+    },
+    "getAccountInfo table base58": {
+     "data": 1
+    },
+    "getSignaturesForAddress table": {
+     "empty": 1
+    },
+    "getBalance table": {
+     "data": 1
+    },
+    "getAccountInfo queue base64": {
+     "data": 1
+    },
+    "getAccountInfo queue jsonParsed": {
+     "data": 1
+    },
+    "getAccountInfo queue base58": {
+     "data": 1
+    },
+    "getSignaturesForAddress queue": {
+     "empty": 1
+    },
+    "getBalance queue": {
+     "data": 1
+    },
+    "getAccountInfo sealedPermission base64": {
+     "empty": 1
+    },
+    "getAccountInfo sealedPermission jsonParsed": {
+     "empty": 1
+    },
+    "getAccountInfo sealedPermission base58": {
+     "empty": 1
+    },
+    "getSignaturesForAddress sealedPermission": {
+     "empty": 1
+    },
+    "getBalance sealedPermission": {
+     "data": 1
+    },
+    "getAccountInfo crank base64": {
+     "data": 1
+    },
+    "getAccountInfo crank jsonParsed": {
+     "data": 1
+    },
+    "getAccountInfo crank base58": {
+     "data": 1
+    },
+    "getSignaturesForAddress crank": {
+     "empty": 1
+    },
+    "getBalance crank": {
+     "data": 1
+    },
+    "getMultipleAccounts": {
+     "data": 1
+    },
+    "getProgramAccounts Dive": {
+     "data": 1
+    },
+    "getProgramAccounts Dive, filtered to our table": {
+     "empty": 1
+    },
+    "getSignaturesForAddress Dive": {
+     "data": 1
+    },
+    "getSignaturesForAddress VRF": {
+     "empty": 1
+    },
+    "getSignaturesForAddress VRF identity": {
+     "data": 1
+    },
+    "getSignaturesForAddress Hydra": {
+     "data": 1
+    },
+    "getTransaction base64": {
+     "data": 123
+    },
+    "getTransaction json": {
+     "data": 123
+    },
+    "getTransaction jsonParsed": {
+     "data": 123
+    },
+    "getSignatureStatuses": {
+     "data": 123
+    },
+    "getBlock full": {
+     "error": 61
+    }
+   }
+  }
+ ],
+ "settlement": {
+  "tableHome": true,
+  "paidAutomatically": true,
+  "phaseOnSolana": 4,
+  "chipsOnSolana": [
+   217114,
+   1155702,
+   488927,
+   202990,
+   290701,
+   254735
+  ],
+  "got": [
+   4990803,
+   26566141,
+   11238973,
+   4666134,
+   6682348,
+   5855601
+  ],
+  "solanaHistory": [
+   {
+    "sig": "36c5pp5DpkiJNa3M7AM6mb2f4f8p7zmj62WGgDkExWbE487N67gWkBfRUZL5w7E68Tg1MgouvQGuq91rrNeTfLT3",
+    "err": null
+   },
+   {
+    "sig": "3wi1iEHEcZonAyRLZqgchrEg1zjHqeSARruFpkLy1BeqbTDiRzxZfTyATf9w4Qrjx3PqMDoKwyGQov7BB2JpVGWd",
+    "err": null
+   }
+  ],
+  "tableHistory": [
+   {
+    "sig": "36c5pp5DpkiJNa3M7AM6mb2f4f8p7zmj62WGgDkExWbE487N67gWkBfRUZL5w7E68Tg1MgouvQGuq91rrNeTfLT3",
+    "err": null
+   },
+   {
+    "sig": "KdwRjnALNNrzoFrjSJPdgCtBVvXqd7JwDfBuRe9CoqkxBaawQku3gn2PAtXbBX16d2BZedXNxBf5dtKtQjozXoX",
+    "err": null
+   },
+   {
+    "sig": "3wi1iEHEcZonAyRLZqgchrEg1zjHqeSARruFpkLy1BeqbTDiRzxZfTyATf9w4Qrjx3PqMDoKwyGQov7BB2JpVGWd",
+    "err": null
+   }
+  ]
+ },
+ "ledger": [
+  {
+   "where": "solana",
+   "name": "open",
+   "sig": "3wi1iEHEcZonAyRLZqgchrEg1zjHqeSARruFpkLy1BeqbTDiRzxZfTyATf9w4Qrjx3PqMDoKwyGQov7BB2JpVGWd",
+   "ok": true,
+   "slot": 533759897
+  },
+  {
+   "where": "solana",
+   "name": "delegate",
+   "sig": "KdwRjnALNNrzoFrjSJPdgCtBVvXqd7JwDfBuRe9CoqkxBaawQku3gn2PAtXbBX16d2BZedXNxBf5dtKtQjozXoX",
+   "ok": true,
+   "slot": 533759901
+  },
+  {
+   "where": "rollup",
+   "name": "seal",
+   "sig": "5e62pt9pPaCjHWYiiKhDSzj35WGcz1NkQGLX8Xj3VZmAJm1zoEwF9VEwxi1wRCgLSAyes1mBt2mddcRvZEdcDbBf",
+   "ok": true,
+   "slot": 1068022099
+  },
+  {
+   "where": "rollup",
+   "name": "seat 0",
+   "sig": "4DT7BtJavYRsW1bdgDAzyvkhMtQSbXyTu2JCXvZJadnvRXpzSojQTHkPwaVC9jjcNw8gqZdHavuAJB8hWXH53YhA",
+   "ok": true,
+   "slot": 1068022149
+  },
+  {
+   "where": "rollup",
+   "name": "seat 1",
+   "sig": "2Nffv7axy8SA2rf4DPNLjjXyuqKFgREscqLFEJK6qFkdvQReZ6kbxLxBeAt6Zxoppmfdebp7VV9Bk9JdsAWVKQSy",
+   "ok": true,
+   "slot": 1068022200
+  },
+  {
+   "where": "rollup",
+   "name": "seat 2",
+   "sig": "55PgUXv9Knhev73iwxeecKQdt7ir7u44fbPSt4LZTFauNZ6bGsXav9tjnnBengT7SoWz6GZWWNXiNAjepXUUDgh7",
+   "ok": true,
+   "slot": 1068022247
+  },
+  {
+   "where": "rollup",
+   "name": "seat 3",
+   "sig": "3JCD2pLnrFLXvBFNQGTHRS5QKJxJrQFqZxTgS5f5mEHNdRcbruhJWQVRRWA4MoM1cPKM3fsyYBrqFrr3z3ZQQepk",
+   "ok": true,
+   "slot": 1068022294
+  },
+  {
+   "where": "rollup",
+   "name": "seat 4",
+   "sig": "4EDuBNan75qhuBL4oG9cefPV1scW2bBYLARNCbRdc7CeYxks3P8NMhCewh9xvNvFqbrZXroviceNfs4SDDMMDbMJ",
+   "ok": true,
+   "slot": 1068022341
+  },
+  {
+   "where": "rollup",
+   "name": "seat 5",
+   "sig": "5rgy6KdXxEoxQDvarjkRcrWnizt4gm7esajcDFD68ZG5s4sSpoGdwyCYZNEF326sziA5GaiBxCtWxSQzuKPhe3UT",
+   "ok": true,
+   "slot": 1068022392
+  },
+  {
+   "where": "rollup",
+   "name": "salt 0",
+   "sig": "4oPpe5s9b2yoPNjahz61oCqxMzkqy9pngSQ9T55FVoiVwn1r7cTuomswY81Z4yF39dsj67Ea2RXp2q7GD6szq4TZ",
+   "ok": true,
+   "slot": 1068022416
+  },
+  {
+   "where": "rollup",
+   "name": "salt 1",
+   "sig": "2ftxAaR5qmEKTRftm4q3AxQhdkPzu4mGPnbDrcyxA8G2RWQEADktwet62zZFBxmCDHmy7oE23BhmyWn77HHcD8Ji",
+   "ok": true,
+   "slot": 1068022440
+  },
+  {
+   "where": "rollup",
+   "name": "salt 2",
+   "sig": "42hRm76gft3jmStA5mRfMK3eH4gcvVY7Ga3uKRoJaZVPS25GE2XCyaBW7PazHCXcz2LGH1238kJiA3gmJiQpfmNW",
+   "ok": true,
+   "slot": 1068022468
+  },
+  {
+   "where": "rollup",
+   "name": "salt 3",
+   "sig": "3UaFYdFB1xzuaLrYaQh9aogW49i6gaB4dyPu3nHxmnYdRH6ADGqTGyd5kvQHWeswaAyie7ttgAQrbUiRR21Rrzov",
+   "ok": true,
+   "slot": 1068022492
+  },
+  {
+   "where": "rollup",
+   "name": "salt 4",
+   "sig": "28htjzXZuNSN1gaE2DxK3hKB9HZetFVsWEgrNUXSn3XuFPkF761TuTq2AVc6UAnGPG5JStTp2Dr3Lt3ug1qbCzCg",
+   "ok": true,
+   "slot": 1068022517
+  },
+  {
+   "where": "rollup",
+   "name": "salt 5",
+   "sig": "23zBZbs7gwE6bcXfVurzchd8cWaAybWyuS6fNwr8ieFqq3582NHfqbzhHBZV5Vf5BpmCcUhd9gD2fWfhFHJrW2H6",
+   "ok": true,
+   "slot": 1068022542
+  },
+  {
+   "where": "rollup",
+   "name": "roll how=1",
+   "sig": "2GgYAFPkFjgURXcfYiUUHsN5BJBJharZKVBzq4P2duQ4cQVwEc5REHLTDd9ngMphWAitYxWfxd6ZM6Me1NNH2AFK",
+   "ok": true,
+   "slot": 1068023021
+  },
+  {
+   "where": "rollup",
+   "name": "roll control",
+   "sig": "4Z9869xNBirvyFdk5ktgbjEChk6AuwieGFp29xXwwwCKQwV5hH2HzN3hpbGvEiSsd9pRCgHLeHW9ZAPQ8ZJikKzm",
+   "ok": true,
+   "slot": 1068023061
+  },
+  {
+   "where": "rollup",
+   "name": "start hydra",
+   "sig": "Q6A8w8MukXaQF2Wjj2dobHE8HkDWxnAuXdnbpCniDzCcGNRp87p8csucgxXcnqnW41scaaA8YGMHV1wuXcuz9iL",
+   "ok": true,
+   "slot": 1068023141
+  },
+  {
+   "where": "rollup",
+   "name": "reveal",
+   "sig": "4Yk1kszLg72okS5xt9kgaaZna4n4acoRwqn7s4hBRSoEnECXDVYdLXWcsMxbnyLThqBgfZETPRQbNhyUAjb8Xbg5",
+   "ok": true,
+   "slot": 1068041537
+  },
+  {
+   "where": "rollup",
+   "name": "settle act=0",
+   "sig": "2mrxAVJ19x7XAX4xpgtbN36MtSsMcQ36KZJo2vwckVT1A2JRrRDjEXAVGSs9RfMEYA6dpfqzJ3fFB4k7AmkWTUJX",
+   "ok": true,
+   "slot": 1068042177
+  }
+ ]
+}

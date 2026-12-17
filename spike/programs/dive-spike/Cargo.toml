@@ -1,0 +1,32 @@
+[package]
+name = "dive-spike"
+version = "0.0.1"
+edition = "2021"
+description = "Throwaway: does the on-chain design for Dive work on a private rollup?"
+
+[lib]
+crate-type = ["cdylib", "lib"]
+name = "dive_spike"
+
+[features]
+# Anchor logs the name of every instruction unless this is on.
+default = ["no-log-ix-name"]
+cpi = ["no-entrypoint"]
+no-entrypoint = []
+no-idl = []
+no-log-ix-name = []
+idl-build = ["anchor-lang/idl-build", "anchor-spl/idl-build"]
+anchor-debug = []
+custom-heap = []
+custom-panic = []
+
+[dependencies]
+anchor-lang = "=1.1.2"
+anchor-spl = { version = "=1.1.2", default-features = false, features = ["token", "token_2022"] }
+bytemuck = { version = "1", features = ["derive", "min_const_generics"] }
+ephemeral-rollups-sdk = { version = "=0.18.2", features = ["anchor", "access-control", "vrf", "crank"] }
+hydra-api = "0.2.2"
+solana-sha256-hasher = "3"
+
+[lints.rust]
+unexpected_cfgs = { level = "warn", check-cfg = ['cfg(target_os, values("solana"))'] }

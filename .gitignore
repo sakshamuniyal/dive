@@ -25,3 +25,6 @@ test-ledger/
 *.log
 .DS_Store
 .claude/settings.local.json
+
+# Third-party dev skill. skills-lock.json records it; restore with: npx skills install
+/.claude/skills/
