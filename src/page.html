@@ -108,11 +108,15 @@ input[type=text]{background:#062b30;border:1.5px solid var(--line);border-radius
 .seats li{background:#062b30;border-radius:99px;padding:7px 14px;font-weight:600}
 .seats li.empty{color:var(--soft);background:none;border:1.5px dashed var(--line)}
 .note{font-size:15px;color:var(--soft);margin-top:12px;max-width:68ch}
+.steps{margin:14px 0;padding-left:1.4em;display:grid;gap:6px;font-size:17px;color:var(--soft)}
+.steps li.done{color:var(--ink)}.steps li.done::marker{color:var(--buy)}
+.steps li.now{color:var(--sun);font-weight:600}
+#proof{margin:0 0 16px}#proof a{color:var(--sun)}
 </style>
 <section class="card" id="start">
 <h2>Every climber is a stock. You can short yourself.</h2>
 <p class="lede">Six climbers, 60 seconds, secret bets. Make more than the others and take a bigger share of the pot.</p>
-<div class="row" style="margin-top:16px"><button class="go" id="solo">Play against bots</button><button class="alt" id="friends" hidden>Play with friends</button><label><input type="checkbox" id="slow"> Half speed, to learn</label></div>
+<div class="row" style="margin-top:16px"><button class="go" id="solo">Play against bots</button><button class="alt" id="friends" hidden>Play with friends</button><button class="alt" id="onchain" hidden>Play on Solana devnet</button><label><input type="checkbox" id="slow"> Half speed, to learn</label></div>
 <ul class="rules">
 <li><b>Climb</b>Hold to push. You climb faster and slip more, above all near the top. Your climb only pays you if you back yourself.</li>
 <li><b>Bet</b>Back a climber and you win if they don’t fall, more the higher they finish. Short them and you win if they fall. Each button shows what 100 chips would win.</li>
@@ -127,6 +131,14 @@ input[type=text]{background:#062b30;border:1.5px solid var(--line);border-radius
 <ul class="seats" id="seats"></ul>
 <div class="row"><label for="nick">Your name</label><input type="text" id="nick" maxlength="10" autocomplete="off"><button class="go" id="deal">Start round</button><claude-share hidden><button class="alt" id="invite">Invite friends</button></claude-share><button class="alt" id="leave">Leave table</button></div>
 <p class="note">Friends need to sign in to Claude and be invited to this page by name or email. One player's browser runs the round, so a friend who digs through browser tools could see the bets. Fine for a play-test, not for money.</p>
+</section>
+
+<section class="card" id="wait" hidden>
+<h2>Your on-chain table</h2>
+<p class="lede" id="waitsay"></p>
+<ol class="steps" id="steps"><li>Test tokens and a seat at a new table</li><li>Your entry goes into the vault on Solana</li><li>The table moves to MagicBlock’s private rollup</li><li>Your secret salt for the dice</li><li>Randomness from MagicBlock’s VRF</li></ol>
+<div class="row"><button class="alt" id="waitback" hidden>Back to rules</button></div>
+<p class="note">Solana devnet with test tokens: nothing here is real money. Your browser makes a throwaway key and keeps it on this device. Your bets stay in a private account that only your key can read until the bell. Five bots, labelled as bots, take the other seats.</p>
 </section>
 
 <style>
@@ -159,6 +171,7 @@ input[type=text]{background:#062b30;border:1.5px solid var(--line);border-radius
 <p class="lede" id="endsub"></p>
 <ul class="why" id="why"></ul>
 <p class="best" id="best"></p>
+<p class="note" id="proof" hidden></p>
 <div class="row"><button class="go" id="again">Play again</button><button class="alt" id="home">Back to rules</button></div>
 <h3>Everyone’s round</h3>
 <div class="res" id="res"></div>
@@ -279,6 +292,7 @@ function setPush(on) { on = on && racing(); if (on === pushing) return; pushing 
 let letTimer = 0;
 function holdLet(on) { clearTimeout(letTimer); $('let').classList.toggle('on', on && racing()); if (on && racing()) letTimer = setTimeout(() => { if (racing()) { lettingGo = true; act(); } $('let').classList.remove('on'); }, 450); }
 function act() {
+  if (mode === 'chain') return;             // the on-chain loop sends your inputs at a steady rate
   if (host) { const me = host.seats.findIndex(s => s.you); if (me >= 0) feed(me, { p: pushing, g: lettingGo, o: sent, c: [...mycalls] }); }
   else net.tell();
 }
@@ -373,9 +387,9 @@ function go(s) { screen = s; paint(); screens(); }
 function screens() {
   const ended = view?.res && mode !== 'demo' && performance.now() >= revealAt + 700 * Object.keys(falls).length + 300;
   const s = screen === 'play' && ended ? 'end' : screen;
-  for (const id of ['start', 'lobby', 'end']) $(id).hidden = s !== id;
+  for (const id of ['start', 'lobby', 'wait', 'end']) $(id).hidden = s !== id;
   $('app').classList.toggle('on', s === 'play');
-  for (const id of ['tiles']) $(id).hidden = s === 'start' || s === 'lobby';
+  for (const id of ['tiles']) $(id).hidden = s === 'start' || s === 'lobby' || s === 'wait';
   for (const id of ['dock', 'purse']) $(id).hidden = s !== 'play';
   if (s === 'end' && paint.key !== view.id) { paint.key = view.id; results(); $('end').scrollIntoView({ block: 'start', behavior: calm ? 'auto' : 'smooth' }); $('again').focus({ preventScroll: true }); }
 }
@@ -399,7 +413,7 @@ function results() {
     const bits = t.n === 1 ? ['Your first round. Play again to beat it'] : ['Your best ' + x(b.x), x(t.s / t.n) + ' on average over ' + t.n + ' rounds', b.run > 1 && b.run + ' rounds in profit in a row'].filter(Boolean);
     $('best').replaceChildren(b.fresh ? el('b', '', 'New best! ') : '', bits.join(' · '));
   }
-  net.paintEnd();
+  net.paintEnd(); chain.paintProof();
 }
 
 // the three things that mattered most to your result, in plain words
@@ -446,8 +460,8 @@ function solo() {
   const crew = shuffle(CREW.slice()), seats = Array.from({ length: N }, (_, i) => i === 2 ? { name: 'You', you: true } : { name: crew[i], bot: true });
   host = new Host(seats, s => take(s, 2)); go('play'); scrollTo(0, 0);
 }
-$('solo').onclick = solo; $('home').onclick = () => { if (mode === 'net') net.leave(); demo(); go('start'); };
-$('again').onclick = () => mode === 'net' ? net.next() : solo();
+$('solo').onclick = solo; $('home').onclick = () => { if (mode === 'net') net.leave(); chain.stop(); demo(); go('start'); };
+$('again').onclick = () => mode === 'net' ? net.next() : mode === 'chain' ? chain.play() : solo();
 for (const [id, f] of [['push', setPush], ['let', holdLet]]) { const b = $(id);
   b.addEventListener('pointerdown', e => { e.preventDefault(); try { b.setPointerCapture(e.pointerId); } catch {} f(true); });
   for (const ev of ['pointerup', 'pointercancel', 'lostpointercapture']) b.addEventListener(ev, () => f(false)); b.addEventListener('contextmenu', e => e.preventDefault()); }
@@ -512,6 +526,172 @@ function okGame(s) { const nums = (a, n = N) => Array.isArray(a) && a.length ===
 $('nick').value = store.get('nick', ''); $('nick').placeholder = 'Player'; $('nick').oninput = () => { store.set('nick', $('nick').value); net.room?.presence({ nm: net.name() }); };
 $('friends').onclick = () => net.sit(); $('deal').onclick = () => net.start(); $('leave').onclick = () => { net.leave(); demo(); go('start'); };
 net.init();
+
+/* ---------- on-chain: a real table on Solana devnet, played on MagicBlock's private rollup ----------
+   Only when the keeper (chain/keeper.mjs) serves this page. Account offsets match chain/client/lib.mjs. */
+const chain = {
+  hello: null, lib: null, kp: null, run: 0, p: null, conn: null, base: null, t: null, hand: null, pushed: 0, wanted: 0, flight: [], names: [], proof: null,
+  async init() {
+    if (!/^https?:$/.test(location.protocol)) return;
+    try { const r = await fetch('/api/hello'); if (r.ok) { this.hello = await r.json(); $('onchain').hidden = false; } } catch {}
+  },
+  stop() { this.run++; },
+  say(text, step) { $('waitsay').textContent = text; if (step != null) [...$('steps').children].forEach((li, i) => li.className = i < step ? 'done' : i === step ? 'now' : ''); },
+  // the Solana libraries come from a CDN, and only when you play on-chain
+  libs() {
+    return this.lib ??= Promise.all([import('https://esm.sh/@solana/web3.js@1.99.0'), import('https://esm.sh/tweetnacl@1.0.3'), import('https://esm.sh/bs58@6.0.0')])
+      .then(([w3, nacl, bs58]) => ({ ...w3, nacl: nacl.default ?? nacl, bs58: bs58.default ?? bs58 }));
+  },
+  async api(name, body) {
+    const r = await fetch('/api/' + name + (body ? '' : '?id=' + this.p.id), body ? { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) } : {});
+    const j = await r.json(); if (j.error) throw new Error(j.error); return j;
+  },
+  key(L) {
+    const k = store.get('chainkey', null); if (k) return L.Keypair.fromSecretKey(Uint8Array.from(k));
+    const kp = L.Keypair.generate(); store.set('chainkey', [...kp.secretKey]); return kp;
+  },
+  async login(L) {                        // the private rollup lets a key read only what it is allowed to
+    const tee = this.hello.tee, pk = this.kp.publicKey.toBase58();
+    const { challenge, error } = await (await fetch(`${tee}/auth/challenge?pubkey=${pk}`)).json();
+    if (!challenge) throw new Error(error || 'The rollup gave no login challenge');
+    const signature = L.bs58.encode(L.nacl.sign.detached(new TextEncoder().encode(challenge), this.kp.secretKey));
+    const j = await (await fetch(`${tee}/auth/login`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ pubkey: pk, challenge, signature }) })).json();
+    if (!j.token) throw new Error(j.error || 'Could not log in to the rollup'); return j.token;
+  },
+  async ix(name, keys, bytes) {
+    const d = new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode('global:' + name))).slice(0, 8);
+    return new this.lib.TransactionInstruction({ programId: this.program, keys, data: Uint8Array.from([...d, ...bytes]) });
+  },
+  async send(ix, wait) {
+    const L = this.lib, tx = new L.Transaction().add(ix);
+    if (!this.bh || performance.now() - this.bh.at > 1000) this.bh = { h: (await this.conn.getLatestBlockhash()).blockhash, at: performance.now() };
+    tx.feePayer = this.kp.publicKey; tx.recentBlockhash = this.bh.h; tx.sign(this.kp);
+    const sig = await this.conn.sendRawTransaction(tx.serialize(), { skipPreflight: !wait });
+    for (let k = 0; wait && k < 60; k++) { const s = (await this.conn.getSignatureStatuses([sig])).value[0]; if (s) { if (s.err) throw new Error('The rollup refused it'); break; } await pause(150); }
+    return sig;
+  },
+  async until(f, ms = 90000) { const end = Date.now() + ms; for (;;) { const x = await f(); if (x) return x; if (Date.now() > end) throw new Error('This is taking too long'); await pause(400); } },
+
+  async play() {
+    const run = ++this.run; wake(); clear(); mode = 'chain'; view = null; this.proof = null; $('waitback').hidden = true; go('wait'); scrollTo(0, 0);
+    const live = () => run === this.run && mode === 'chain';
+    try {
+      this.say('Loading the Solana libraries', 0);
+      const L = this.lib = await this.libs(); if (!live()) return;
+      this.kp = this.key(L); this.program = new L.PublicKey(this.hello.program);
+      this.say('Getting you test tokens and a seat at a new table', 0);
+      const p = this.p = await this.api('play', { key: this.kp.publicKey.toBase58() });
+      if (p.busy) throw new Error(p.busy);
+      const crew = shuffle(CREW.slice()); this.names = Array.from({ length: N }, (_, i) => i === p.seat ? 'You' : crew[i]);
+      this.tablePk = new L.PublicKey(p.table); this.seatPk = new L.PublicKey(p.seats[p.seat]); this.sealedPk = new L.PublicKey(p.sealed);
+      document.documentElement.style.setProperty('--me', COL[p.seat]);
+      this.say('Joining: your 10-token entry goes into the vault on Solana', 1);
+      const tx = L.Transaction.from(Uint8Array.from(atob(p.tx), c => c.charCodeAt(0))); tx.partialSign(this.kp);
+      await this.api('join', { id: p.id, tx: btoa(String.fromCharCode(...tx.serialize())) }); if (!live()) return;
+      this.say('Moving the table to MagicBlock’s private rollup', 2);
+      await this.until(async () => { const s = (await this.api('table')).step; return !['opening', 'joining', 'to-rollup'].includes(s); }); if (!live()) return;
+      this.say('Adding your secret salt to the dice', 3);
+      this.conn = new L.Connection(`${this.hello.tee}?token=${await this.login(L)}`, 'confirmed'); this.base = new L.Connection(this.hello.base, 'confirmed');
+      const salt = crypto.getRandomValues(new Uint8Array(32));
+      await this.send(await this.ix('salt', [{ pubkey: this.kp.publicKey, isSigner: true, isWritable: false }, { pubkey: this.tablePk, isSigner: false, isWritable: false }, { pubkey: this.sealedPk, isSigner: false, isWritable: true }], [p.seat, ...salt]), true);
+      await this.api('salted', { id: p.id }); if (!live()) return;
+      this.say('Rolling the dice with MagicBlock’s VRF', 4);
+      await this.until(async () => { const i = await this.conn.getAccountInfo(this.tablePk); return i && readChain(i.data).phase >= 2; }); if (!live()) return;
+      this.say('Go!', 5); this.pushed = 0; this.wanted = 0; this.flight = []; this.t = null; this.hand = null;
+      go('play'); this.watch(run); this.acts(run);
+    } catch (e) {
+      if (!live()) return;
+      this.say('That didn’t work: ' + e.message + '. Nothing is lost: an unfinished table refunds every entry.'); $('waitback').hidden = false;
+    }
+  },
+  // reads the table and your own seat several times a second and hands the round to the page
+  async watch(run) {
+    let seatAt = 0, last = '', ended = false;
+    while (run === this.run && mode === 'chain') {
+      const t0 = performance.now();
+      try {
+        let i = await this.conn.getAccountInfo(this.tablePk);
+        if (!i || !i.owner.equals(this.program)) i = await this.base.getAccountInfo(this.tablePk);   // already back on Solana
+        const t = i && i.owner.equals(this.program) ? readChain(i.data) : null;
+        if (t) {
+          if (t.phase < 5 && performance.now() - seatAt > 240) { const s = await this.conn.getAccountInfo(this.seatPk); if (s) this.hand = readHand(dvOf(s.data), 8); seatAt = performance.now(); }
+          if (t.phase >= 5) { this.hand = t.hands[this.p.seat]; ended = true; }
+          this.t = t;
+          const k = t.board.tick + ':' + t.phase + ':' + (this.hand && this.hand.cash + ',' + this.hand.queue + ',' + this.hand.calls + ',' + this.hand.pos.join());
+          if (this.hand && t.phase >= 3 && k !== last) { last = k; take(this.view(t), this.p.seat); }
+          if (ended) { this.check(run, t); return; }
+        }
+      } catch {}
+      await pause(Math.max(0, 125 - (performance.now() - t0)));
+    }
+  },
+  // one `act` every quarter second, empty or not, so the timing of a move gives nothing away
+  async acts(run) {
+    while (run === this.run && mode === 'chain' && !(this.t && this.t.phase >= 4)) {
+      const t0 = performance.now();
+      if (this.t?.phase === 3) {
+        const o = sent[this.pushed], code = o ? 1 + o[0] * 2 + (o[1] > 0 ? 1 : 0) : 0, want = [...mycalls].reduce((m, j) => m | 1 << j, 0) & ~this.wanted;
+        if (o) { this.pushed++; this.flight.push(performance.now()); }
+        this.wanted |= want;
+        this.ix('act', [{ pubkey: this.kp.publicKey, isSigner: true, isWritable: false }, { pubkey: this.seatPk, isSigner: false, isWritable: true }], [+pushing, +lettingGo, code, want, ...crypto.getRandomValues(new Uint8Array(4))])
+          .then(ix => this.send(ix, false)).catch(() => {});
+      }
+      await pause(Math.max(0, 250 - (performance.now() - t0)));
+    }
+  },
+  view(t) {
+    const b = t.board, m = this.hand, bit = x => Array.from({ length: N }, (_, j) => x >> j & 1), k = x => x / 1000, now = performance.now();
+    this.flight = this.flight.filter(at => now - at < 800);
+    const done = Math.max(0, this.pushed - m.queue - this.flight.length);
+    const s = { id: 'chain-' + this.p.id, names: this.names, bots: bit(t.bots), peers: Array(N).fill(''), tick: b.tick, h: b.height.map(x => x / 1000), p: b.yes.map((y, j) => Math.round(1000 * b.no[j] / (y + b.no[j])) / 1000),
+      fell: b.fellAt, sum: bit(b.summit), push: bit(b.pushing), priv: Array.from({ length: N }, (_, i) => i === this.p.seat ? [Math.round(k(m.cash)), m.pos.map(q => Math.round(k(q))), m.spent.map(x => Math.round(k(x))), done, m.paid.map(k)] : 0), res: null };
+    if (t.phase >= 5) {
+      const v = b.height.map((h, j) => b.fellAt[j] >= 0 ? 0 : h / 100000), all = t.left.reduce((a, x) => a + x, 0);
+      s.res = { v, pay: all < 1000 ? Array(N).fill(1) : t.left.map(x => N * x / all), dive: bit(t.dived), self: t.hands.map((h, i) => Math.round(k(h.pos[i]))), who: t.hands.map(h => bit(h.calls).join('')),
+        chips: t.chips.map((c, i) => Math.max(0, Math.round(k(c + t.calls[i])))), left: t.left.map(k), bets: t.hands.map(h => h.pos.map((q, j) => k(q > 0 ? q * v[j] : -q * (1 - v[j])))), before: t.chips.map(c => Math.round(k(c))) };
+    }
+    return s;
+  },
+  // after the bell: replay the round from the seed and input log the program published, then wait for the payout on Solana
+  async check(run, t) {
+    try {
+      const W = (await WebAssembly.instantiate(await (await fetch('/rules.wasm')).arrayBuffer())).instance.exports;
+      new Uint8Array(W.memory.buffer, W.seed_ptr(), 32).set(t.seed); new Uint8Array(W.memory.buffer, W.log_ptr(), t.log.length).set(t.log);
+      W.replay(t.board.tick, BigInt(N * 1e7));
+      this.proof = { same: t.left.every((x, i) => Number(W.left(i)) === x) };
+    } catch { this.proof = { same: null }; }
+    this.paintProof();
+    for (let k = 0; k < 60 && run === this.run; k++) {
+      const s = await this.api('table').catch(() => ({}));
+      if (s.payout) { this.proof.payout = s.payout; break; }
+      if (s.error) break; await pause(1500);
+    }
+    this.paintProof();
+  },
+  paintProof() {
+    const e = $('proof'); e.hidden = mode !== 'chain' || !this.proof; if (e.hidden) return;
+    const link = (href, text) => { const a = el('a', '', text); a.href = href; a.target = '_blank'; a.rel = 'noopener'; return a; }, x = 'https://explorer.solana.com/', q = '?cluster=devnet';
+    e.replaceChildren(
+      this.proof.same === true ? 'Checked: replaying the round from the seed and moves published at the bell gives the same result. ' : this.proof.same === false ? 'Warning: the replay of this round came out different. ' : '',
+      this.proof.payout ? 'Paid out on Solana devnet: ' : 'Paying out on Solana devnet… ',
+      this.proof.payout ? link(x + 'tx/' + this.proof.payout + q, 'see the transaction') : '', ' · ', link(x + 'address/' + this.p.table + q, 'the table'));
+  }
+};
+const pause = ms => new Promise(r => setTimeout(r, ms));
+const dvOf = d => new DataView(d.buffer, d.byteOffset, d.byteLength);
+function readHand(v, o) {
+  const six = f => Array.from({ length: N }, (_, j) => f(j)), u = a => Number(v.getBigUint64(a, true)), s = a => Number(v.getBigInt64(a, true));
+  return { cash: u(o), pos: six(j => s(o + 8 + j * 8)), spent: six(j => u(o + 56 + j * 8)), paid: six(j => s(o + 104 + j * 8)), queue: Array.from({ length: 8 }, (_, k) => v.getUint8(o + 152 + k)).filter(Boolean).length, calls: v.getUint8(o + 163), dived: v.getUint8(o + 164) };
+}
+function readChain(d) {                  // the Table: board at 696, hands at 840, results from 1848, phase at 5147 (after the 8-byte tag)
+  const v = dvOf(d), o = 8, six = f => Array.from({ length: N }, (_, j) => f(j)), B = o + 696, u = a => Number(v.getBigUint64(a, true));
+  const board = { yes: six(j => u(B + j * 8)), no: six(j => u(B + 48 + j * 8)), height: six(j => v.getUint32(B + 96 + j * 4, true)), fellAt: six(j => { const f = v.getUint16(B + 120 + j * 2, true); return f === 0xffff ? -1 : f; }),
+    tick: v.getUint16(B + 132, true), summit: v.getUint8(B + 135), pushing: v.getUint8(B + 136) };
+  return { board, hands: six(i => readHand(v, o + 840 + i * 168)), left: six(i => u(o + 1848 + i * 8)), chips: six(i => u(o + 1896 + i * 8)), calls: six(i => Number(v.getBigInt64(o + 1944 + i * 8, true))),
+    seed: d.slice(o + 1992, o + 2024), log: d.slice(o + 2024, o + 5144), bots: v.getUint8(o + 5145), dived: v.getUint8(o + 5146), phase: v.getUint8(o + 5147) };
+}
+$('onchain').onclick = () => chain.play(); $('waitback').onclick = () => { chain.stop(); demo(); go('start'); };
+chain.init();
 
 /* ---------- the cliff ---------- */
 const cv = $('cv'), cx = cv.getContext('2d'); let W = 0, H = 0, D = 1, rock = null;

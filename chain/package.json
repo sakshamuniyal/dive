@@ -1,0 +1,21 @@
+{
+  "name": "dive-chain",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Dive on devnet and MagicBlock's private rollup: deploy, keeper and round runner",
+  "scripts": {
+    "wasm": "cargo build --release --target wasm32-unknown-unknown -p dive-rules-wasm",
+    "build": "cargo-build-sbf --tools-version v1.54 --arch v3 --manifest-path program/Cargo.toml",
+    "deploy": "node deploy.mjs",
+    "round": "node client/round.mjs",
+    "keeper": "node keeper.mjs",
+    "refund-test": "node client/refund-test.mjs"
+  },
+  "dependencies": {
+    "@magicblock-labs/ephemeral-rollups-sdk": "0.18.2",
+    "@solana/spl-token": "0.4.15",
+    "@solana/web3.js": "1.99.0",
+    "tweetnacl": "1.0.3"
+  }
+}

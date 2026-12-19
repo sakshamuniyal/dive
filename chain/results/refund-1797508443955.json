@@ -1,0 +1,61 @@
+{
+ "table": "5jTroyMhsMd5L3Wz3TXY8KMJEbPHMJLhHWtBQ1QGG9LQ",
+ "earlyRefused": true,
+ "refund": "4raB3ZzM7xSSkm5VbVxwrs2EcCiKaoKuLjkDNkoJ8iJTQJ3HucopnX9sX7RvPAnbWHj38wr1JHGPP14ABL2aHR4C",
+ "back": [
+  0,
+  0,
+  0
+ ],
+ "ok": true,
+ "ledger": [
+  {
+   "where": "solana",
+   "name": "open_table",
+   "sig": "4igFqKdSsMV8bGNvVgm6wosYpexC63d6fKssbMTYMyuJ8oLKorVxj7WcHcT115mCHaoVg3kvXyuxMYaqypwTYqFe",
+   "ok": true,
+   "slot": 534051179
+  },
+  {
+   "where": "solana",
+   "name": "join 4",
+   "sig": "2yEf3Mm7P1mhz5PsKLw11XbiyrSsa8Q2n2VekWjQkjAoRJTw5VJnUQxEz4GS8878sMq9HSDe3UkPv8MX1aoHjrVu",
+   "ok": true,
+   "slot": 534051184
+  },
+  {
+   "where": "solana",
+   "name": "join 5",
+   "sig": "4TTjTtbzsGywNNjvQwgHG2iRPzUjJ5WsxWt5xMNcVcHPMeh1qPe4n2AGhYunsQiTvgoQDUpnWyzcfb6gtcd4JJYD",
+   "ok": true,
+   "slot": 534051184
+  },
+  {
+   "where": "solana",
+   "name": "join 3",
+   "sig": "3hLLxWQq7ntpWocJjdZzf7dtXFGKeN9fAKbj675oUmpD3wgxzb4cJQW4JYvgWLSBnLogDxJDG4Ae7koZQoBM9FQP",
+   "ok": true,
+   "slot": 534051184
+  },
+  {
+   "where": "solana",
+   "name": "refund (too soon)",
+   "sig": "33zoYq47vJfcRP8ZRyGah6Syt9eTVJasQU68GnrY7AJn3HUohHnLN2sibUsxTeAwaAVoCxtqcpaaYRc3JxHMQaUu",
+   "ok": false,
+   "err": "Transaction simulation failed",
+   "logs": [
+    "Program 7zZyyVkyvWXLHQfah1sbQK6tTKETEoKPzUekEUNu79C invoke [1]",
+    "Program log: AnchorError thrown in program/src/lib.rs:163. Error Code: TooSoon. Error Number: 6003. Error Message: Too soon to refund.",
+    "Program 7zZyyVkyvWXLHQfah1sbQK6tTKETEoKPzUekEUNu79C consumed 10071 of 200000 compute units",
+    "Program 7zZyyVkyvWXLHQfah1sbQK6tTKETEoKPzUekEUNu79C failed: custom program error: 0x1773"
+   ]
+  },
+  {
+   "where": "solana",
+   "name": "refund",
+   "sig": "4raB3ZzM7xSSkm5VbVxwrs2EcCiKaoKuLjkDNkoJ8iJTQJ3HucopnX9sX7RvPAnbWHj38wr1JHGPP14ABL2aHR4C",
+   "ok": true,
+   "slot": 534056212
+  }
+ ]
+}

@@ -1,0 +1,11 @@
+[package]
+name = "dive-rules-wasm"
+version = "0.1.0"
+edition = "2021"
+description = "The rules as a WebAssembly module, for the parity test, the keeper and the browser replay"
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+dive-rules = { path = "../rules", features = ["soft"] }

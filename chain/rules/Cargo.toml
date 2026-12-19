@@ -1,0 +1,13 @@
+[package]
+name = "dive-rules"
+version = "0.1.0"
+edition = "2021"
+description = "Dive's rules in whole numbers, shared by the program, the bots, the tests and the browser replay"
+
+[features]
+# A software SHA-256 for everything that is not the on-chain program.
+soft = ["dep:sha2"]
+
+[dependencies]
+bytemuck = { version = "1", features = ["derive", "min_const_generics"] }
+sha2 = { version = "0.10", default-features = false, optional = true }

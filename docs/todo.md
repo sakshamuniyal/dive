@@ -37,14 +37,19 @@ Visual and game-feel only. Must stay plain-worded and work at 360px. Rebuild wit
 
 ## Next — the on-chain game (`open_table` → `payout`)
 
-Not started, by your instruction. Reuse `spike/` code where it helps. Plan from `spike.md`:
+Program `7zZyyVkyvWXLHQfah1sbQK6tTKETEoKPzUekEUNu79C` on devnet. Code in `chain/`.
 
-- [ ] **Shared rules crate first.** Promote `spike/.../rules.rs` to the one Rust library the program, bots and browser share; make `test/balance.js` numbers match exactly, whole-number maths. The part that must be right.
-- [ ] `open_table`: real entry-token transfer into the never-delegated Vault, seat registration, 300-chip cap and loan constants, delegate only the Table.
-- [ ] Round instructions: seal → seat → salt → roll (VRF into Sealed) → start (crank sized to the round, cancelled at reveal) → tick → `act`.
-- [ ] `reveal` + `payout`: score with the shared crate, make Sealed/Seats public, commit, trigger the undelegated-vault payout; keep payout permissionless and once-only.
-- [ ] Bots + keeper: keeper funds throwaway wallets, fills empty seats, labelled as bots.
-- [ ] Real client: join by link, live trading, reveal screen, sound.
+- [x] **Shared rules crate** (`chain/rules`): whole-number rules with no Solana code, also built to WebAssembly (`chain/rules-wasm`). `npm run parity` plays 6,000 bot rounds on it and on `src/engine.js` and checks every number agrees within chance, and that every round replays exactly from its seed and log. Found and fixed one real difference: the opening price must be exactly 0.40 (bots read prices by first digit).
+- [x] `open_table` / `join` / `start`: entry tokens into the never-delegated vault, roster with a signing key per seat and a bot label, Table delegated only to the TEE validator (hard-coded).
+- [x] Round instructions: `seal` → `seat` → `salt` → `roll` (VRF into Sealed; only "seeded" reaches the Table) → `begin` (Hydra crank sized to the round) → `tick` / `tick_by_host` → `act`.
+- [x] `reveal` + `close_round` + `payout` + `refund`: scores with the shared crate, copies the final hands, seed and input log into the Table (so the proof lives on Solana), opens Sealed and Seats, commits and pays from the vault. `payout` and `refund` are permissionless, share the one `paid` flag, and refund opens 20 minutes after the table opened, only if the round never finished.
+- [x] First full devnet round with six bots (`chain/results/round-1797507836.json`): 244 ticks at 4/s, 726 moves accepted, the replay matched the on-chain score, and the automatic payout matched the replay to the unit. About 0.03 devnet SOL a round.
+- [x] `refund` on devnet (`npm run refund-test` in `chain/`, about 21 minutes): refused before the timeout, then returned all three entries exactly, and set `paid` so `payout` can't follow it.
+- [x] Host clock as the fallback (`npm run round -- ticks=host`): the program takes `tick_by_host` only when the table has no crank or the crank has been silent for 100 rollup slots (about a second), and never faster than one tick per 20 slots, so the host can't rush a round. Played a full round on it at 4/s with the replay and payout matching. Each host tick needs a fresh blockhash: the instruction has nothing random in it, so a repeat inside one blockhash is refused as a duplicate.
+- [x] Keeper server (`chain/keeper.mjs`): serves the game, funds each visitor's throwaway browser key with test tokens, seats them at a random seat, fills the rest with labelled bots (the same `Bot` as solo play), drives the table to payout, and refunds tables that never finish. At most 3 tables at once.
+- [x] On-chain mode in the page: "Play on Solana devnet" appears when the keeper serves the page. A step card walks through tokens → entry into the vault → private rollup → secret salt → VRF; then the normal game, reading the public Table and your private Seat, with one `act` every 250 ms. Results add a browser replay check (the rules as WebAssembly) and links to the payout and the table. Played headless end to end: a bet filled, push worked, the replay matched, the payout landed.
+- [ ] Host the keeper somewhere public (needs https for the browser's crypto), so judges can play by link.
+- [ ] Real client polish: join a friend's table by link (today every table is one person and five bots).
 - [ ] Proof + polish: logged devnet rounds with tx links, browser replay, a short muted-friendly video.
 
 **Cut order if time runs short:** shareable image → browser replay → calling dives → human tables beyond a shared link → guided first round. Never cut one-click play, bots, or the reveal.
@@ -61,5 +66,7 @@ Not started, by your instruction. Reuse `spike/` code where it helps. Plan from 
 - Commands: `npm run dev` (build + serve :5173) · `npm test` (accounting + balance) · `npm run build` (writes `web/`).
 - Preview a change headlessly: `chromium --headless=new --screenshot=out.png --window-size=390,780 --virtual-time-budget=12000 file://.../web/index.html`. Virtual time renders very few animation frames, so short effects (falls, floats, the "?" badge) won't show; for those, capture in real time over the DevTools protocol. `--window-size` is in CSS pixels: 390 wide is a phone.
 - Versions (17 Dec 2026): Anchor 1.1.2, `ephemeral-rollups-sdk` 0.18.2, `hydra-api` 0.2.2; deploys need platform-tools v1.54 `--arch v3`; devnet rollup validator 2.1.3.
-- Devnet keys live in `~/.dive-devnet/` (outside the repo). ~1.2 SOL left on the deployer. Faucet: `rpc.magicblock.app/devnet`.
+- After `npm run deploy` upgrades the program, wait a minute or two before starting a round: the rollup keeps running its cached copy of the old program for a while, and a round that starts on the old copy stalls.
+- Devnet keys live in `~/.dive-devnet/` (outside the repo). About 2.6 SOL left on the deployer (17 Dec). Faucet: `requestAirdrop` on `rpc.magicblock.app/devnet`, at most 1 SOL a request.
+- On-chain: `cd chain && npm install`, then `npm run deploy` (build + deploy/upgrade), `npm run round` (one full bot round, saved to `chain/results/`), and `npm run keeper` (serves the game with on-chain play at http://localhost:5174; run `npm run build` at the top and `npm run wasm` here first). `cargo test -p dive-rules --features soft` and `cargo test -p dive --lib layout` check the rules and the account layout the JS reads.
 - 🔒 `web/` is built output — never edit by hand. Change one rule at a time and re-run `npm test`.

@@ -13,6 +13,9 @@ Read `docs/design.md` before any on-chain work. It holds the full rules, why eac
 - `src/crowd.json`: what the simulated crowd learned about prices. The bots use it.
 - `test/balance.js`: plays thousands of rounds on the real engine and reports balance.
 - `sim/crowd.c`: the rule simulator that lets a crowd adapt to exploits. Research code, not part of the game.
+- `chain/rules`: the same rules in whole-number Rust, shared by the program and (as WebAssembly, `chain/rules-wasm`) by tests, bots and the browser replay.
+- `chain/program`: the on-chain program. `chain/client`: deploy, round runner and shared JS helpers. `chain/results`: logged devnet rounds.
+- `test/parity.js`: plays bot rounds on the Rust rules and on `src/engine.js` and checks they agree.
 - `web/`: built output. Never edit it by hand.
 
 ## Commands
@@ -20,13 +23,16 @@ Read `docs/design.md` before any on-chain work. It holds the full rules, why eac
 - `npm run dev`: build and serve at http://localhost:5173
 - `npm test`: accounting checks and the balance report. Run it after any change to `src/engine.js`.
 - `npm run build`: write `web/index.html`
+- `npm run parity`: build the rules to WebAssembly and check them against `src/engine.js` (about 3 minutes). Run it after any change to `chain/rules`.
+- In `chain/`: `npm install` once, `npm run deploy` (build and deploy or upgrade), `npm run round` (one full devnet round with six bots)
+- In `chain/`: `npm run keeper` serves the game with on-chain play at http://localhost:5174 (build the page and `npm run wasm` first)
 - Simulator: `gcc -O3 sim/crowd.c -o sim/crowd -lm`, then `DO=12 MIX=1 sim/crowd L=2000 P0=0.4 SELF=300 CAPALL=1 FIX=200 ACC=100 PRIZE=100 DIVE=100 BURN=1 OWE=500 SEED=31`
 
 There are no npm dependencies. Needs Node 18 or newer.
 
 ## Where it stands
 
-Working: solo rounds against bots, half-speed mode, calling dives, the reveal and the results screen. No blockchain in the game yet, but a devnet spike (`spike/`, results in `docs/spike.md`) has proven the on-chain design works end to end.
+Working: solo rounds against bots, half-speed mode, calling dives, the reveal and the results screen, all in the browser. On-chain: the full program is on devnet. Served by the keeper (`chain/keeper.mjs`), the page offers "Play on Solana devnet": one person and five labelled bots at a real table, with entries in a vault on Solana, play on MagicBlock's private rollup, a browser replay check and an automatic payout.
 
 "Play with friends" uses a live-connection feature of Claude artifacts (`window.claude`), so the button stays hidden when the page runs locally. Real multiplayer comes with the on-chain version.
 
@@ -48,16 +54,18 @@ Working: solo rounds against bots, half-speed mode, calling dives, the reveal an
 
 ## On-chain plan
 
-The spike is done: a throwaway devnet program answered the design's open questions yes. Read `docs/spike.md` before the full build. Next: build `open_table` through `payout`, reusing the spike's `spike/` code where it helps.
+The spike answered the design's open questions yes (`docs/spike.md`), and `open_table` through `payout` is built in `chain/` and deployed as `7zZyyVkyvWXLHQfah1sbQK6tTKETEoKPzUekEUNu79C`. The keeper and the page's on-chain mode work locally. Next: host the keeper publicly, and tables shared by link.
 
 - Versions that compile and run on devnet (17 Dec 2026): `ephemeral-rollups-sdk` 0.18.2 with Anchor **1.1.2** (not 1.0.2 — too old for this SDK), `hydra-api` 0.2.2. Devnet rollup runs validator 2.1.3. SDK 0.20.1 is newer but needs Anchor ≥ 1.2.2 and is untested. Check for newer releases before pinning.
 - Deploys must be SBPF v3: `cargo-build-sbf --tools-version v1.54 --arch v3`. The Solana CLI here (3.1.10) cannot deploy a v3 object, so `spike/deploy.mjs` deploys through the loader directly. Upgrading the CLI would remove that workaround.
-- The Hydra crank drives ticks at 4/s. ScheduleTask is forwarded to Hydra on this validator, so it is **not** an independent fallback; the fallback is a host-driven tick. Schedule the crank for only the ticks a round needs, or cancel it at reveal.
+- The Hydra crank drives ticks at 4/s. ScheduleTask is forwarded to Hydra on this validator, so it is **not** an independent fallback; the fallback is a host-driven tick. Schedule the crank for only the ticks a round needs, or cancel it at reveal. `tick_by_host` works only when there is no crank or it has been silent for 100 rollup slots, and never more often than every 20 slots. Send each host tick with a fresh blockhash, or repeats are refused as duplicates.
+- After a program upgrade, wait a minute or two before starting rounds. The rollup keeps its cached copy of the old program for a while.
 - `payout` is permissionless, guarded by one `paid` flag: anyone can finish a stuck round, and it pays at most once. Keep that.
 - One vector is still unconfirmed: whether MagicBlock's own crank/VRF services could be made to read a private account. Ask MagicBlock before the full build.
 - Secrets live in private accounts on MagicBlock's private rollup. Never log game state from the program.
 - The entry tokens stay in a vault on Solana that is never delegated.
-- The rules must end up in one Rust library shared by the program, the bots and the browser. `src/engine.js` is the reference, and `test/balance.js` gives the numbers to match. Use whole-number maths there.
+- The rules live in one Rust library, `chain/rules`, shared by the program, the bots and the browser. `src/engine.js` is the reference and `npm run parity` must pass. Whole-number maths only. Bots read prices by their first digit, so prices that should be round numbers must be exact.
+- The JS clients read accounts by byte offset. The `layout` test in `chain/program` pins those offsets; change both together.
 - **Devnet and test tokens only.** India has banned real-money online games since 1 May 2026, and a court challenge was pending when last checked. Do not add real stakes or mainnet money without legal advice.
 
 ## Working style

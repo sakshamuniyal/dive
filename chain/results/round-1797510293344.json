@@ -1,0 +1,88 @@
+{
+ "at": "2026-12-17T12:30:22.076Z",
+ "program": "7zZyyVkyvWXLHQfah1sbQK6tTKETEoKPzUekEUNu79C",
+ "id": 1797510622713,
+ "table": "ESNTGNyhGxo1v5zcee4kRQcEMSbsvZUf6KpDA6PpZtTR",
+ "pot": "AkNruUN523aAMQLqAW3FuNv7BQ5F86UDXzxiQr2SRx83",
+ "entry": 10000000,
+ "people": [],
+ "result": {
+  "ticks": 240,
+  "heights": [
+   71,
+   28.25,
+   73.125,
+   60.125,
+   68.625,
+   100
+  ],
+  "fellAt": [
+   131,
+   59,
+   -1,
+   101,
+   -1,
+   -1
+  ],
+  "dived": 0,
+  "bots": 63,
+  "kinds": [],
+  "chips": [
+   644.088,
+   796.84,
+   927.231,
+   989.036,
+   1332.55,
+   1061.749
+  ],
+  "calls": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "left": [
+   144.088,
+   296.84,
+   427.231,
+   489.036,
+   832.55,
+   561.749
+  ],
+  "calledBy": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "replayMatches": true
+ },
+ "settlement": {
+  "tableHome": true,
+  "paid": true,
+  "payoutTx": "4XYm47PnhFQWuVuJp8ir6P5qpU3vz9k7JT6FYwux4tzYdJDotFwxtveEyFrx96zwnxqfRod3eCswc1wjBND8QfDn",
+  "got": [
+   3142031,
+   6472992,
+   9316342,
+   10664082,
+   18154867,
+   12249686
+  ],
+  "expected": [
+   3142031,
+   6472992,
+   9316342,
+   10664082,
+   18154867,
+   12249686
+  ],
+  "matches": true
+ },
+ "seconds": 259.971,
+ "note": "debug table: bots idle for the whole round"
+}

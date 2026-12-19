@@ -1,0 +1,307 @@
+{
+ "at": "2026-12-17T12:45:42.329Z",
+ "program": "7zZyyVkyvWXLHQfah1sbQK6tTKETEoKPzUekEUNu79C",
+ "id": 1797511542889,
+ "table": "D6PThstsNneNfFFuQXVGv452XuRT8wNVjmPfoQiLX5e6",
+ "pot": "GZWAnXoqWMN53e3DfD9nY3yLYCFB1JSYa5tJZ6oGDGjZ",
+ "entry": 10000000,
+ "people": [],
+ "acts": {
+  "sent": 714,
+  "ok": 714,
+  "errs": [],
+  "sample": [
+   {
+    "seat": 0,
+    "tick": 2,
+    "ok": true,
+    "sig": "3poggQAfZwEy4Ear7Qh5MQsiS4sz6cgeaGzmWJ829NUHs18JbUrgEN2YAdkWDmEDaYcK69tnFi6cjSPkXKghWotN"
+   },
+   {
+    "seat": 2,
+    "tick": 2,
+    "ok": true,
+    "sig": "tqnpdpxpECzFu8P8WSpyQUnQJyvv7BZWjo2cugNtbDCPFBNA2X482q8jxEdDock6PkvfAPmTemwXYKufshu2uyd"
+   },
+   {
+    "seat": 1,
+    "tick": 2,
+    "ok": true,
+    "sig": "5hX72XKDLzHwQ1Bre9kPGQwEZ4EPiPFsWBwjiYhWpKfPBuej86qvwqhwqaVhJ66SZPuyUyo3eqDdXZJd1qXb2oen"
+   },
+   {
+    "seat": 3,
+    "tick": 2,
+    "ok": true,
+    "sig": "316f8x9owa1XXsw8YNudJEvpbti7eSKPhoa3yQBtKMz8nMDDx2DBpCK6zL2ZZ9eHQoPi8RPhqtvtZZkn2NsC3V5n"
+   },
+   {
+    "seat": 4,
+    "tick": 2,
+    "ok": true,
+    "sig": "mCsM8Jv5AT3njwd1STgWSdtrLakC625ZQ8HRtSK2LS6hmgJVKvBFixTaXyiPL7Nkv4TMcJihbRGipbtBFvh4hNM"
+   },
+   {
+    "seat": 5,
+    "tick": 2,
+    "ok": true,
+    "sig": "53HGnRTb3yQtyQCYVmiSHu157XicLEyhmZ6FJcMGuXzxLfxiysF6jCWwFsPpeqT4pgvGzYsD5VXHABU3tP2w2hYy"
+   }
+  ]
+ },
+ "result": {
+  "ticks": 240,
+  "heights": [
+   87.375,
+   44.25,
+   91.5,
+   84.375,
+   75.375,
+   77.5
+  ],
+  "fellAt": [
+   -1,
+   90,
+   -1,
+   -1,
+   201,
+   205
+  ],
+  "dived": 48,
+  "bots": 63,
+  "kinds": [
+   "honest",
+   "honest",
+   "bluff",
+   "honest",
+   "late",
+   "late"
+  ],
+  "chips": [
+   1345.896,
+   264.558,
+   568.48,
+   1628.394,
+   1352.534,
+   908.885
+  ],
+  "calls": [
+   66.666,
+   100,
+   66.666,
+   0,
+   -133.334,
+   -100
+  ],
+  "left": [
+   912.562,
+   0,
+   135.146,
+   1128.394,
+   719.2,
+   308.885
+  ],
+  "calledBy": [
+   32,
+   16,
+   32,
+   0,
+   32,
+   16
+  ],
+  "replayMatches": true
+ },
+ "settlement": {
+  "tableHome": true,
+  "paid": true,
+  "payoutTx": "4Babyn8WGWhJyc4faA6GnmSXZDP8gvB6R1rYPBFqRq93vnnuYxycfojJiaZZGaDBR4AC7q5r8r4ri7e52ZPH3WB",
+  "got": [
+   17088178,
+   0,
+   2530676,
+   21129743,
+   13467378,
+   5784025
+  ],
+  "expected": [
+   17088178,
+   0,
+   2530676,
+   21129743,
+   13467378,
+   5784025
+  ],
+  "matches": true
+ },
+ "seconds": 77.246,
+ "ledger": [
+  {
+   "where": "solana",
+   "name": "open_table",
+   "sig": "33qZM6MFgHFeivb59fiipFHzCmbRytdvfFqaFKsLmbZrAML2bJKAEjz2ZsoPmFaiEY3cPb2G1D1yfX9eTgb8g7fL",
+   "ok": true,
+   "slot": 534064136
+  },
+  {
+   "where": "solana",
+   "name": "join 3",
+   "sig": "hJMDdJ274LZF99d94W99DEFLBEDNo2xtBVvGJ13XhKSGFbZKprBTjTjgGM9GcvnmG8dj1dq9MXF3qGzxBQ5AhZd",
+   "ok": true,
+   "slot": 534064142
+  },
+  {
+   "where": "solana",
+   "name": "join 5",
+   "sig": "3aU9xjxt4rH2eGZ4geLL5hh3PBy28hprtMkBvkrsYUxjxufoV6gsc1MSSL1fSEwDjyD7chWDJuZZi8XRdeZxPXWZ",
+   "ok": true,
+   "slot": 534064142
+  },
+  {
+   "where": "solana",
+   "name": "join 2",
+   "sig": "3pdqCkzgE6wSGmsAPW17oGbhVYayVrweCujfpQdbw563wALvcwYA9eeUEKpHjdcX2hYaAXVNhTWwkBCgeBvsF13Y",
+   "ok": true,
+   "slot": 534064142
+  },
+  {
+   "where": "solana",
+   "name": "join 4",
+   "sig": "5XTeG1mXAsnUNNuLhACxYFEHSeqXNU7LU9ZzvVNf1anHCHgJwu8mbFxYu8KcH1phWnNLBzM6EjmgaeKJzJQy33Sk",
+   "ok": true,
+   "slot": 534064142
+  },
+  {
+   "where": "solana",
+   "name": "join 1",
+   "sig": "1iA8BwS6G3RJezxWSVUpfoNhYgUq4816auSRSx9KnQBf6wyayELiDkWRxWUpD2j2UMt2iEBPTmSq8UJDJASEoj",
+   "ok": true,
+   "slot": 534064142
+  },
+  {
+   "where": "solana",
+   "name": "join 0",
+   "sig": "5fNyNmLhCuHCid7HTPpgeaGo7WdCHa9DPR2nJDWJV3fGhFJqNmibgW5vfs6gqwp4F2cRnE8GCz7CM1cufWzRDB2f",
+   "ok": true,
+   "slot": 534064142
+  },
+  {
+   "where": "solana",
+   "name": "start",
+   "sig": "5ZPqbH3dnsUz3xJQtMdDG5cpsAyVDgde98fD1b4TFodktHnfLPXSo69nDVuV6Aemye24YLeS2p6T6qWFhGwZEYYU",
+   "ok": true,
+   "slot": 534064148
+  },
+  {
+   "where": "rollup",
+   "name": "seal",
+   "sig": "3EkPqwuWNiVcsdXkm5nnYFWq1gcrYXvSD14cN25m4vNfh8zd3iSxxhqTMa94Mq2h9EDjwEu7MKsrspFkEfnc54Cj",
+   "ok": true,
+   "slot": 1075349367
+  },
+  {
+   "where": "rollup",
+   "name": "seat 0",
+   "sig": "2L33vgTGD6oAXnL3i43ZNZG14qELBqF2b7rzQ7ekNmRuJUBLv4zoUMsgkdFwWec3aZ4RixHq3zRZJ21a5jgxoQUq",
+   "ok": true,
+   "slot": 1075349406
+  },
+  {
+   "where": "rollup",
+   "name": "seat 5",
+   "sig": "2gNUEhuJtp1K7kMkP6LB4UYRhHuJmexr33XNnAgvfqCmak7HUnDqg42k8LMimEQSyUUbYuPNHU2TMw8V14nVihX",
+   "ok": true,
+   "slot": 1075349406
+  },
+  {
+   "where": "rollup",
+   "name": "seat 1",
+   "sig": "3ymmpkDG9JHoUPE5e4cJWnyyBKmZPm8zzxa5u5tmt8Khf1nD3yxwzng4vNJqZ3Zt3nkmMmYTduxENqt885yXnmQt",
+   "ok": true,
+   "slot": 1075349406
+  },
+  {
+   "where": "rollup",
+   "name": "seat 2",
+   "sig": "2bDfSNAQjcX8CYkW57V1nHWAXdzcCm8gWnduNtpuwwWjaZmxfUzGHaZDE2qgR2ATiuLc3qAfn1bpbR9k9Ki6ExDS",
+   "ok": true,
+   "slot": 1075349409
+  },
+  {
+   "where": "rollup",
+   "name": "seat 3",
+   "sig": "3dmxwSbnM2V99s7L2rJciSUiu41cPJdceghAwEChbg49P9dii7PPJPcDJU9oM9BeM9V3rstFZWEe6yTsRKeGQnj1",
+   "ok": true,
+   "slot": 1075349411
+  },
+  {
+   "where": "rollup",
+   "name": "seat 4",
+   "sig": "Cm38mFKQbeko84oKMzwjdCBH9uaRZNy17zoFRTnFmR6iu1QKdJgZUfNkahXWXieR7mtXC4ShwGFrpAKwirgkvM3",
+   "ok": true,
+   "slot": 1075349412
+  },
+  {
+   "where": "rollup",
+   "name": "salt 0",
+   "sig": "5MBALxBeojsQRVeK1H4iydU9QsyRS5JnUeaVcR9iHvkzmrTH3oTEmDfbTXmRsRSxbJdHRwBWSdhzBUAsKCvjBFv",
+   "ok": true,
+   "slot": 1075349435
+  },
+  {
+   "where": "rollup",
+   "name": "salt 4",
+   "sig": "3wmCR8zYyq4Jhz3yME9qfL5czLiFL7BmaC5bNXrmysgeB5JszM1QvCWBSWs9rePaLRGBagNxtPBwhjzkPNroeCNo",
+   "ok": true,
+   "slot": 1075349435
+  },
+  {
+   "where": "rollup",
+   "name": "salt 1",
+   "sig": "Ab23NeXb39mXbncWHVFwnhb2dkKFhv3dkHdr5aSQxK9AbaK6pjfUWXRBH5zt2T65wZUYzTpKQmNjM8CKQuKJNgo",
+   "ok": true,
+   "slot": 1075349436
+  },
+  {
+   "where": "rollup",
+   "name": "salt 2",
+   "sig": "5Kkr2RLj4HyPtWHnHgvkhYbUrLxzdQtFvm3mdfuMjC6avvSV7uS9UFQH8DSQiJLZ4pzZGz8FhjXuXgSJjvnpzp6S",
+   "ok": true,
+   "slot": 1075349437
+  },
+  {
+   "where": "rollup",
+   "name": "salt 3",
+   "sig": "5qsgkuQqqF5ond16ER7PMAuBWdHXuj7wjNBqptdgaMV6iXGpss5PBaRNcxutkps5YWHF8AaoRKMMBTY7SvHKjLkj",
+   "ok": true,
+   "slot": 1075349437
+  },
+  {
+   "where": "rollup",
+   "name": "salt 5",
+   "sig": "3cJi2hwsyyXEJwpgg6PUEhun7mynWUX7WqNuQSsW3B6eYVds5as2ow67TUvcicSyxQj36tAsfCyq7ZFzDQYyHGfu",
+   "ok": true,
+   "slot": 1075349437
+  },
+  {
+   "where": "rollup",
+   "name": "roll",
+   "sig": "UUubTqGSmbhQJqu4W62RpH6n6tix42VSAjrBtEwoGTydLV9wpfE4HV3eJfP3Fwfwo5khbVgY7prmXSq6JnH5Tkd",
+   "ok": true,
+   "slot": 1075349460
+  },
+  {
+   "where": "rollup",
+   "name": "reveal",
+   "sig": "5g7Q4cYhezDy15DQ79vQsjbnJ4BoFzjoZivesAy5fA4RcTYNZcEcjApc5DufT9dNkvxTAEur52x2rzoh2JSbfkxJ",
+   "ok": true,
+   "slot": 1075355498
+  },
+  {
+   "where": "rollup",
+   "name": "close_round",
+   "sig": "5uJhP5A31wVeJAUoYS8FTCsntrZwLUQb8jmJB92MS7mCbMVuRhsLRbmRAsi9va3bL8znXS8gk3ENufp88dbkVxBu",
+   "ok": true,
+   "slot": 1075355523
+  }
+ ]
+}

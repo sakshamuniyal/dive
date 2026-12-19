@@ -143,13 +143,14 @@ The devnet spike checked this live: three observers reading everything they coul
 
 ## Client, bots and shared rules
 
-The rules live in one small Rust library with no Solana code in it. The on-chain program, the bots, the tests and the browser replay all use that same library, so they cannot disagree.
+The rules live in one small Rust library with no Solana code in it (`chain/rules`). The on-chain program, the bots, the tests and the browser replay all use that same library, so they cannot disagree.
 
-- **Rules library.** Whole-number maths only. Each stock trades against a constant-product pool that starts about 2,000 chips deep, so pricing needs only multiply and divide.
-- **Browser.** TypeScript, with the cliff drawn in PixiJS. It animates smoothly between the four updates a second. Holding one button pushes, another lets go, and tapping a climber opens buy or short.
-- **First play.** One click, with no wallet. The browser makes a throwaway wallet, and the keeper funds it with devnet SOL and test tokens.
-- **Bots.** The keeper plays empty seats using the strategies the simulation settled on: mostly honest climbers, with last-second divers mixed in. They are labelled as bots, send the same inputs as people, and the keeper pays their entries in test tokens.
-- **Reveal screen.** Every position flips open, each fall is stamped SLIPPED or DIVED, and the result can be shared as an image. This is the shot for the demo video.
+- **Rules library.** Whole-number maths only. Each stock trades against a constant-product pool 2,000 chips deep that opens at exactly 0.40, so pricing needs only multiply and divide. It also builds to WebAssembly (`chain/rules-wasm`). `npm run parity` plays thousands of bot rounds on it and on `src/engine.js` and checks the numbers agree within chance.
+- **Browser.** The same page as solo play (`src/page.html`, a canvas cliff). Served by the keeper, it offers "Play on Solana devnet": it reads the public Table and the player's private Seat from the rollup several times a second, and sends one `act` every 250 ms. Push is a held button, let go is a long press, bets are taps on the cards.
+- **First play.** One click, with no wallet. The browser makes a throwaway key, and the keeper funds it with test tokens and pays the Solana fees for the join.
+- **Bots.** The keeper plays empty seats with the same bots as solo play: mostly honest climbers, with divers mixed in. They are labelled as bots, see only what a player sees, send the same `act` as people, and the keeper pays their entries in test tokens.
+- **Reveal and proof.** Every position flips open and each fall is stamped as a slip or a dive. At the bell the program copies the seed and the input log into the Table, so the browser replays the round with the WebAssembly rules and shows whether it matches, with a link to the payout on Solana.
+- **Clock.** The Hydra crank ticks four times a second. If no crank was started, or it stalls for a second, the host may tick instead; from then on only the host ticks, at most five times a second, so a host can never run a round fast.
 
 ## Build order
 
