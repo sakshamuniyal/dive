@@ -1,6 +1,6 @@
 # Solana Blitz v11: submission answers
 
-Copy each field into the Proof of Work form. Replace `RENDER_URL` with the Render address once it's live (for example `https://dive-abcd.onrender.com`).
+Copy each field into the Proof of Work form. The game is live at https://dive-c2i5.onrender.com (Render's free tier: the first visit after 15 quiet minutes takes about a minute to wake it).
 
 ## Project name
 
@@ -18,7 +18,7 @@ Games · Privacy · DeFi
 
 ## Project website
 
-RENDER_URL
+https://dive-c2i5.onrender.com
 
 ## GitHub Project Repo
 
@@ -26,7 +26,7 @@ https://github.com/sakshamuniyal/dive
 
 ## Pitch & Demo
 
-RENDER_URL/demo.mp4
+https://dive-c2i5.onrender.com/demo.mp4
 
 The 82-second captioned video of a real devnet round, served by the game's own site. A YouTube link works too, if you upload `docs/media/dive-demo.mp4` there.
 
