@@ -1,0 +1,144 @@
+{
+ "at": "2026-12-21T21:45:15.114Z",
+ "program": "7zZyyVkyvWXLHQfah1sbQK6tTKETEoKPzUekEUNu79C",
+ "id": 1797889515062,
+ "table": "6aSP98bABSZX8irRWA7i8DSkqxLv8ytowTqfujAd2TmD",
+ "pot": "2GpA2PXLdCjDy861U5Voegx8GS2EtbqBhWT6RCn86KkS",
+ "entry": 10000000,
+ "people": [
+  4
+ ],
+ "wallets": {
+  "4": "2khhEkUv6QQLZrLnPZaQwsv4HJyKazPfighLE2az6Tib"
+ },
+ "acts": {
+  "sent": 600,
+  "ok": 600,
+  "errs": [],
+  "sample": [
+   {
+    "seat": 1,
+    "tick": 2,
+    "ok": true,
+    "sig": "useKnyfncHYQQfuKe9ez6g7w1Dq8qG7BkofKCvwLnSuXscxsB7Qf3wrkZQNFtqoYiy25fFbEYBW2Kqcd83gbopi"
+   },
+   {
+    "seat": 5,
+    "tick": 2,
+    "ok": true,
+    "sig": "5YpdqEBFhs3KEA3XkmB3puSZG2jiHf4JVgX2TVWMAzBuWJJW52MvJfwzSA1Ginms8nw645oVgxkFEP8KeU8T2GLx"
+   },
+   {
+    "seat": 3,
+    "tick": 2,
+    "ok": true,
+    "sig": "kFn5BKFfuBbqBTzVouPerk4yjHBscjyTV3doJfehnfihe82MLWFrC9igosCweyneGdBDQJnaXpAVqCmKPXJE7bh"
+   },
+   {
+    "seat": 2,
+    "tick": 2,
+    "ok": true,
+    "sig": "MUEdNRrL7EjsTTod4H5z41BDQmDjyETU7y3TLZP8skXuSJi43HQfghgsbq5P2UrnYQHopzaNoaVhvSeCwhVBWp5"
+   },
+   {
+    "seat": 0,
+    "tick": 2,
+    "ok": true,
+    "sig": "twFM4r4ETMs87EcY6qjedUrExLhyTFNuQTHvi9N5Npr2aRdW1CetDGjQ5rjVWZo4rktga42sMYkcHKEQE6UHkE1"
+   },
+   {
+    "seat": 0,
+    "tick": 4,
+    "ok": true,
+    "sig": "2aFbHzTfv3H4yRQwcRSw1sdupvQf3gfHQQXQ13fraccoYA8JxaanyY5tb8jUTieeVEsca1USnPe4tKUVdgUPPyjq"
+   }
+  ]
+ },
+ "result": {
+  "ticks": 240,
+  "heights": [
+   86.625,
+   70.625,
+   84.75,
+   86.625,
+   88.875,
+   91.875
+  ],
+  "fellAt": [
+   -1,
+   185,
+   -1,
+   -1,
+   -1,
+   -1
+  ],
+  "dived": 0,
+  "bots": 47,
+  "kinds": [
+   "honest",
+   "honest",
+   "honest",
+   "honest",
+   null,
+   "honest"
+  ],
+  "chips": [
+   1515.764,
+   991.169,
+   959.296,
+   908.188,
+   1173.747,
+   1714.327
+  ],
+  "calls": [
+   -100,
+   0,
+   -100,
+   -100,
+   0,
+   -100
+  ],
+  "left": [
+   915.764,
+   491.169,
+   359.296,
+   308.188,
+   673.747,
+   1114.327
+  ],
+  "calledBy": [
+   2,
+   0,
+   2,
+   2,
+   0,
+   2
+  ],
+  "replayMatches": true
+ },
+ "settlement": {
+  "tableHome": true,
+  "paid": true,
+  "payoutTx": "3RvACHwFFmwcsHjkvVoHaYNNSZjBte5E8gpLcFdK7UfYjHqnqehcSHnsA9Af3y1W8r3sfaHDXMnpAjJyookJzqgR",
+  "got": [
+   14225493,
+   7629827,
+   5581310,
+   4787397,
+   10465997,
+   17309976
+  ],
+  "expected": [
+   14225493,
+   7629827,
+   5581310,
+   4787397,
+   10465997,
+   17309976
+  ],
+  "matches": true
+ },
+ "seconds": 76.736,
+ "kind": "solo",
+ "step": "paid"
+}

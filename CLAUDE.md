@@ -27,6 +27,7 @@ Read `docs/design.md` before any on-chain work. It holds the full rules, why eac
 - `npm run parity`: build the rules to WebAssembly and check them against `src/engine.js` (about 3 minutes). Run it after any change to `chain/rules`.
 - In `chain/`: `npm install` once, `npm run deploy` (build and deploy or upgrade), `npm run round` (one full devnet round with six bots)
 - In `chain/`: `npm run keeper` serves the game with on-chain play at http://localhost:5174 (build the page and `npm run wasm` first)
+- In `chain/`: `node client/token-name.mjs` names the local test token Dive (DIVE) for wallets; with `DIVE_KEYS=~/.dive-server DIVE_HOST=keeper` it names the hosted one. Both are done.
 - In `chain/`: `node client/server-keys.mjs sol=1.5` makes or tops up the separate key set for a public keeper (`~/.dive-server/`). `node client/proof.mjs` rewrites `docs/proof.md` from `chain/results/`.
 - `podman build -t dive .` then `podman run -p 8080:8080 -e DIVE_KEYS_JSON="$(cat ~/.dive-server/DIVE_KEYS_JSON.txt)" dive`: the keeper as it runs on a server
 - Simulator: `gcc -O3 sim/crowd.c -o sim/crowd -lm`, then `DO=12 MIX=1 sim/crowd L=2000 P0=0.4 SELF=300 CAPALL=1 FIX=200 ACC=100 PRIZE=100 DIVE=100 BURN=1 OWE=500 SEED=31`

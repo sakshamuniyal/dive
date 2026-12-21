@@ -1,0 +1,7 @@
+{
+  "name": "Dive",
+  "symbol": "DIVE",
+  "description": "The test token of Dive, a 60-second party game on Solana devnet and MagicBlock's private rollup. You enter a table with 10 DIVE and the pot is split by chips at the bell. Devnet only: it has no value.",
+  "image": "https://raw.githubusercontent.com/sakshamuniyal/dive/main/docs/media/dive-token.png",
+  "external_url": "https://dive-c2i5.onrender.com"
+}

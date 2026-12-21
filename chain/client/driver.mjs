@@ -9,6 +9,7 @@ export const host = key(process.env.DIVE_HOST || 'deployer');      // a hosted k
 const S = setup();
 export const mint = new PublicKey(S.mint);
 export const ENTRY = 10_000_000;              // 10 test tokens
+export const LEAD = 2500;                    // ms between the seed landing and the clock starting, for the countdown people see
 const botKeys = Array.from({ length: SEATS }, (_, i) => key('player' + i)), botAtas = S.payees.map(x => new PublicKey(x));
 const botEr = Promise.all(botKeys.map(rollup));
 let hostEr = null;
@@ -130,6 +131,7 @@ export class Table {
     for (let k = 0; k < 80; k++) { this.latest = await this.read(); if (this.latest.phase >= 2) break; await sleep(250); }
     if (this.latest.phase < 2) throw new Error('the seed never landed');
     this.say(`  seed landed after ${this.at()}`);
+    if (Object.keys(this.people).length) await sleep(LEAD);      // people's pages count down 3, 2, 1 meanwhile; bots need no countdown
     const began = this.ticks === 'host' ? null : await send(e, 'rollup', 'begin', make.begin(this.a, 25, MAX_TICKS + 20, 100_000), [host], { mayFail: true });
     if (!began?.ok) {
       if (began) this.say('  the crank would not start, so the host ticks instead: ' + began.err);

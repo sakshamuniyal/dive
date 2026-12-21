@@ -147,7 +147,7 @@ input[type=text]{background:#062b30;border:1.5px solid var(--line);border-radius
 <section class="card" id="start">
 <h2>Every climber is a stock. You can short yourself.</h2>
 <p class="lede">Six climbers race up a cliff for 60 seconds while everyone secretly bets on who makes it. Finish with the most chips.</p>
-<div class="modes"><button class="go" id="solo">Play now<small>Against bots. Your first rounds teach you</small></button><button class="alt" id="onchain" hidden>Play on Solana devnet<small>A real table on MagicBlock, test tokens</small></button><button class="alt" id="friends" hidden>Play with friends<small>Send them a link</small></button></div>
+<div class="modes"><button class="go" id="solo">Play now<small>Against bots. Your first rounds teach you</small></button><button class="alt" id="onchain" hidden>Play on Solana devnet<small>A real table on MagicBlock, free test tokens</small></button><button class="alt" id="friends" hidden>Play with friends<small>Send them a link</small></button></div>
 <div class="wallet" id="wallet" hidden><p id="walletsay"></p><div class="wl" id="walletlist" hidden></div></div>
 <label style="margin-top:4px"><input type="checkbox" id="slow"> Half speed</label>
 <ol class="how">
@@ -178,9 +178,9 @@ input[type=text]{background:#062b30;border:1.5px solid var(--line);border-radius
 <section class="card" id="wait" hidden>
 <h2>Your on-chain table</h2>
 <p class="lede" id="waitsay"></p>
-<ol class="steps" id="steps"><li>Test tokens and a seat at a table</li><li>Your entry goes into the vault on Solana</li><li>The table moves to MagicBlock’s private rollup</li><li>Your secret salt for the dice</li><li>Randomness from MagicBlock’s VRF</li></ol>
+<ol class="steps" id="steps"><li>Free DIVE test tokens and a seat at a table</li><li>Your 10 DIVE entry goes into the vault on Solana</li><li>The table moves to MagicBlock’s private rollup</li><li>Your secret salt for the dice</li><li>Randomness from MagicBlock’s VRF</li></ol>
 <div class="row"><button class="alt" id="waitback" hidden>Back to rules</button></div>
-<p class="note">Solana devnet with test tokens: nothing here is real money. Your browser makes a key of its own, keeps it on this device and signs your moves with it, so nothing pops up while you play. With your own wallet connected, the wallet pays the entry and gets the winnings. Your bets stay in a private account that only your key can read until the bell. Bots, labelled as bots, take every seat no person holds.</p>
+<p class="note">Solana devnet with DIVE, a free test token: nothing here is real money. Your browser makes a key of its own, keeps it on this device and signs your moves with it, so nothing pops up while you play. With your own wallet connected, the wallet pays the entry and gets the winnings. Your bets stay in a private account that only your key can read until the bell. Bots, labelled as bots, take every seat no person holds.</p>
 </section>
 
 <style>
@@ -199,6 +199,7 @@ input[type=text]{background:#062b30;border:1.5px solid var(--line);border-radius
 .res .why{line-height:1.25}
 .res .track{height:8px;border-radius:4px;background:#062b30;margin-top:4px;overflow:hidden}.res .track i{display:block;height:100%}
 .res .pay{font-size:27px;text-align:right;font-variant-numeric:tabular-nums}
+.res .pay small{display:block;font:600 14px/1.1 Barlow,system-ui,sans-serif;color:var(--soft);white-space:nowrap}
 .res .top .nm,.res .top .pay{color:var(--sun)}
 #party{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:5}
 @media(max-width:600px){.res>div{grid-template-columns:3.6em minmax(0,1fr) 3.2em;gap:8px}.res .why{font-size:15px}}
@@ -310,7 +311,7 @@ function take(s, me) {                 // a new picture of the round arrives
   else { prev = { h: view.h, p: view.p }; }
   const old = fresh ? null : view;
   view = { ...s, me, mine: me >= 0 && s.priv[me] ? { cash: s.priv[me][0], pos: s.priv[me][1], spent: s.priv[me][2], done: s.priv[me][3], paid: s.priv[me][4] } : null };
-  stamp = performance.now();
+  stamp = performance.now(); if (fresh) countFrom = stamp;
   if (s.tick % RULES.tps === 0 || !hist.length) hist.push(s.p.slice());
   const ago = hist[Math.max(0, hist.length - 2)];
   if (old) for (let j = 0; j < N; j++) if (s.fell[j] < 0 && Math.abs(s.p[j] - ago[j]) >= .05 && !(performance.now() - (flash[j]?.t0 ?? -1e9) < 1500)) flash[j] = { t0: performance.now(), up: s.p[j] > ago[j] };
@@ -426,7 +427,7 @@ function paint() {
     const used = m ? Math.ceil(m.spent[j] / RULES.lot - .01) + (openFor(j) ? queued(j) : 0) : 0; [...x.pips.children].forEach((u, i) => u.className = i < used ? 'on' : ''); x.pips.style.visibility = m && !v.res ? '' : 'hidden';
     const q = m ? m.pos[j] : 0, pl = m && Math.abs(q) > 1 ? Math.round(worth(q, val(v, j)) - m.paid[j]) : 0, key = [q, pl, queued(j), v.res ? 1 : 0, fell].join(); if (x.key !== key) { x.key = key; x.pos.replaceChildren();
       if (m && v.res && v.res.bets[v.me]) { const gain = gains(v)[j]; if (m.spent[j]) x.pos.append(el('span', gain >= 0 ? 'up' : 'dn', (gain >= 0 ? '+' : '−') + num(Math.abs(gain)))); else x.pos.append('no bet'); }
-      else if (Math.abs(q) > 1) x.pos.append(el('span', q > 0 ? 'up' : 'dn', q > 0 ? 'Backed' : 'Shorted'), el('span', pl >= 0 ? 'up' : 'dn', sgn(pl)));
+      else if (Math.abs(q) > 1) x.pos.append(el('span', q > 0 ? 'up' : 'dn', (q > 0 ? 'Backed ' : 'Shorted ') + num(Math.round(m.paid[j]))), el('span', pl >= 0 ? 'up' : 'dn', 'now ' + num(Math.round(m.paid[j] + pl))));
       else if (queued(j)) x.pos.append('Placing…'); }
   });
   const r = racing(); $('push').disabled = $('let').disabled = !r; if (!r && pushing) { pushing = false; $('push').classList.remove('on'); }
@@ -440,10 +441,12 @@ function paint() {
   setText($('let').firstChild, armed ? 'Hold to dive' : 'Hold to let go');
   setText($('let').lastChild, armed ? sgn(Math.round(-m.pos[v.me] - m.paid[v.me])) + ' if nobody calls it' : r && m && v.tick < RULES.close * RULES.tps ? 'Short yourself first to dive' : '');
   // one number: how far up or down you are on today's prices. The loan is explained on the results screen
-  if (m) { const up = Math.round(m.cash + m.pos.reduce((a, q, j) => a + worth(q, val(v, j)), 0) - RULES.chips), now = up + '|' + Math.round(m.cash);
+  if (m) { const up = Math.round(m.cash + m.pos.reduce((a, q, j) => a + worth(q, val(v, j)), 0) - RULES.chips), bets = Math.round(m.pos.reduce((a, q, j) => a + (Math.abs(q) > 1 ? Math.max(0, m.paid[j]) : 0), 0)), now = up + '|' + Math.round(m.cash) + '|' + bets + '|' + mode;
     if ($('purse').dataset.k !== now) { $('purse').dataset.k = now;
-      const a = el('span', '', up > 0 ? 'You’re up ' : up < 0 ? 'You’re down ' : 'You’re even'), c = el('span', '', 'Cash to bet ');
-      if (up) a.append(el('b', up > 0 ? 'up' : 'dn', num(Math.abs(up)))); c.append(el('b', '', num(m.cash))); $('purse').replaceChildren(a, c); } }
+      const a = el('span', '', up > 0 ? 'You’re up ' : up < 0 ? 'You’re down ' : 'You’re even'), c = el('span', '', 'Cash to bet '), b = el('span', '', 'In bets ');
+      if (up) a.append(el('b', up > 0 ? 'up' : 'dn', num(Math.abs(up)))); c.append(el('b', '', num(m.cash))); b.append(el('b', '', num(bets)));
+      const pot = el('span', '', 'Pot '); pot.append(el('b', '', N * ENTRY() + ' DIVE'));
+      $('purse').replaceChildren(...(mode === 'chain' ? [pot] : []), c, ...(bets ? [b] : []), a); } }
   else { $('purse').replaceChildren(); $('purse').dataset.k = ''; }
   const left = Math.max(0, RULES.length - v.tick / RULES.tps); const idle = mode === 'demo' || screen !== 'play'; setText($('clock'), idle ? '' : v.res ? '0' : String(Math.ceil(left))); $('clock').classList.toggle('hot', !idle && !v.res && left > 0 && left <= 10 && !calm);
   setText($('phase'), idle ? '' : v.res ? 'Round over' : left <= 0 ? 'Last calls' : v.tick < RULES.close * RULES.tps ? 'Market open for ' + Math.ceil(RULES.close - v.tick / RULES.tps) + ' s' : 'Bets locked');
@@ -484,13 +487,15 @@ function results() {
   const v = view, r = v.res, me = v.me, x = n => n.toFixed(2) + 'x', order = [...Array(N).keys()].sort((a, b) => r.pay[b] - r.pay[a]);
   const top = Math.max(...r.pay), rank = me < 0 ? 0 : 1 + r.pay.filter((p, i) => i !== me && p > r.pay[me] + .001).length, nth = n => n + (['th', 'st', 'nd', 'rd'][n] || 'th');
   setText($('endhead'), me < 0 ? v.names[order[0]] + ' takes the round with ' + x(r.pay[order[0]]) : rank === 1 ? 'You won the round · ' + x(r.pay[me]) : nth(rank) + ' of ' + N + ' · ' + x(r.pay[me]));
-  setText($('endsub'), me < 0 ? '' : (r.pay[me] >= 1 ? 'You made more than your entry.' : 'You got back less than your entry.') + ' 1.00x is your entry back.');
+  const E = ENTRY(), gotBack = me < 0 ? 0 : r.pay[me] * E;
+  setText($('endsub'), me < 0 ? '' : mode === 'chain' ? `You put in ${E} DIVE and got back ${tok(gotBack)}: ${gotBack >= E ? 'up' : 'down'} ${tok(Math.abs(gotBack - E))}.`
+    : (r.pay[me] >= 1 ? 'You made more than your entry.' : 'You got back less than your entry.') + ' 1.00x is your entry back.');
   const calls = j => r.who.filter((w, i) => w[j] === '1' && i !== j).length;
   $('res').replaceChildren(...order.map(i => {
     const d = el('div', r.pay[i] >= top - .001 ? 'top' : ''), nm = el('div', 'nm n', i === me ? 'You' : v.names[i]), mid = el('div', 'why'), tr = el('div', 'track'), b = el('i'), h = Math.round(falls[i]?.h ?? v.h[i]), q = r.self[i];
     const own = (q <= -RULES.diveMin ? 'shorted ' : q > 1 ? 'backed ' : 'no bet on ') + (i === me ? 'yourself' : 'themselves');
     const c = calls(i); mid.append((r.pay[i] >= top - .001 ? 'Won the round. ' : '') + (v.fell[i] >= 0 ? (r.dive[i] ? 'Dived' : 'Slipped') + ' at ' + h : v.sum[i] ? 'Reached the summit' : 'Finished at ' + h) + ', ' + own + (v.fell[i] < 0 || !c ? '' : r.dive[i] ? '. Called by ' + c : '. Wrongly called by ' + c));
-    b.style.width = Math.min(100, r.pay[i] / Math.max(2, top) * 100) + '%'; b.style.background = COL[i]; tr.append(b); mid.append(tr); d.append(nm, mid, el('div', 'pay n', x(r.pay[i]))); return d;
+    b.style.width = Math.min(100, r.pay[i] / Math.max(2, top) * 100) + '%'; b.style.background = COL[i]; tr.append(b); mid.append(tr); const pay = el('div', 'pay n', x(r.pay[i])); if (mode === 'chain') pay.append(el('small', '', tok(r.pay[i] * ENTRY()))); d.append(nm, mid, pay); return d;
   }));
   for (const id of ['endsub', 'why', 'best', 'more', 'awards']) $(id).hidden = me < 0;
   if (me >= 0) {
@@ -569,8 +574,10 @@ function sums(v) {
   const mine = Math.max(0, r.chips[me] - RULES.loan), all = r.left.reduce((a, b) => a + b, 0), back = all < 1;
   line('Loan repaid', r.chips[me] < RULES.loan ? 'You had less than the loan, so it took everything' : '', signed(-Math.min(RULES.loan, r.chips[me])), 'dn');
   line('Chips left', '', num(mine), 'sum');
-  line('Your share of the pot', back ? 'Nobody had chips left, so every entry is returned' : `The whole table had ${num(all)} chips left. The pot is ${N} entries, split by chips left`, (r.pay[me] / N * 100).toFixed(1) + '%');
-  line('You get', '1.00x is your entry back', r.pay[me].toFixed(2) + 'x', 'sum');
+  const pot = mode === 'chain' ? `${N * ENTRY()} DIVE (${N} entries of ${ENTRY()})` : N + ' entries';
+  line('Your share of the pot', back ? 'Nobody had chips left, so every entry is returned' : `The whole table had ${num(all)} chips left. The pot is ${pot}, split by chips left`, (r.pay[me] / N * 100).toFixed(1) + '%');
+  if (mode === 'chain') line('You get', `${r.pay[me].toFixed(2)}x your ${ENTRY()} DIVE entry, paid on Solana`, tok(r.pay[me] * ENTRY()), 'sum');
+  else line('You get', '1.00x is your entry back', r.pay[me].toFixed(2) + 'x', 'sum');
   $('sums').tBodies[0].replaceChildren(...rows.map(([what, why, n, cls]) => { const tr = el('tr', cls === 'sum' ? 'sum' : ''), th = el('th', '', what), td = el('td', cls === 'sum' ? '' : cls, n); th.scope = 'row'; if (why) th.append(el('small', '', why)); tr.append(th, td); return tr; }));
 }
 
@@ -720,13 +727,13 @@ const wallets = {
     const coins = n => n.toLocaleString('en', { maximumFractionDigits: 2 });
     if (this.w && this.acct) {
       const a = this.acct.address, i = this.icon(this.w);
-      say.replaceChildren(...(i ? [i] : []), el('b', '', `${this.w.name} ${a.slice(0, 4)}…${a.slice(-4)}`), this.coins == null ? '' : this.coins < 10 ? ` · ${this.coins ? coins(this.coins) + ' test tokens, topped up to 100 free' : 'no test tokens yet, 100 free'} when you join` : ` · ${coins(this.coins)} test tokens`, '. It pays your entry on Solana and gets your winnings. ', b('Disconnect', () => this.disconnect()));
+      say.replaceChildren(...(i ? [i] : []), el('b', '', `${this.w.name} ${a.slice(0, 4)}…${a.slice(-4)}`), this.coins == null ? '' : this.coins < 10 ? ` · ${this.coins ? coins(this.coins) + ' DIVE, topped up to 100 free' : 'no DIVE yet, 100 free'} when you join` : ` · ${coins(this.coins)} DIVE`, '. It pays your entry on Solana and gets your winnings. ', b('Disconnect', () => this.disconnect()));
       list.hidden = true; return;
     }
     say.replaceChildren(this.err ? this.err + ' ' : '', 'Solana tables pay from a test wallet this browser makes for you. ', b(this.open ? 'Close' : 'Use my own wallet', () => { this.open = !this.open; this.err = ''; this.paint(); }));
     list.hidden = !this.open; if (!this.open) return;
     list.replaceChildren(...this.found.map(w => { const x = b('', () => this.connect(w), 'alt'), i = this.icon(w); x.replaceChildren(...(i ? [i] : []), w.name); return x; }),
-      el('p', 'hint', this.found.length ? 'Set it to devnet first. Each round it asks you to approve one thing: the 10-token entry. Your winnings land in it, and a new wallet gets 100 free test tokens. No SOL needed.' : 'No Solana wallet found in this browser. Install Phantom, Solflare or Backpack and reload, or play without one.'));
+      el('p', 'hint', this.found.length ? 'Set it to devnet first. Each round it asks you to approve one thing: the 10 DIVE entry. Your winnings land in it, and a new wallet gets 100 DIVE free (a test token, no value). No SOL needed.' : 'No Solana wallet found in this browser. Install Phantom, Solflare or Backpack and reload, or play without one.'));
   }
 };
 wallets.init();
@@ -746,9 +753,20 @@ const chain = {
   stop() { this.run++; this.onDeal = null; if (location.search) history.replaceState(null, '', location.pathname); },
   say(text, step) { $('waitsay').textContent = text; if (step != null) [...$('steps').children].forEach((li, i) => li.className = i < step ? 'done' : i === step ? 'now' : ''); },
   // the Solana libraries come from a CDN, and only when you play on-chain
+  // (a CDN can fail for a moment: try three times, each a fresh fetch, and never keep a failure for next time)
   libs() {
-    return this.lib ??= Promise.all([import('https://esm.sh/@solana/web3.js@1.99.0'), import('https://esm.sh/tweetnacl@1.0.3'), import('https://esm.sh/bs58@6.0.0')])
-      .then(([w3, nacl, bs58]) => ({ ...w3, nacl: nacl.default ?? nacl, bs58: bs58.default ?? bs58 }));
+    return this.lib ??= (async () => {
+      for (let k = 0; ; k++) {
+        const again = k ? '#try' + k : '';
+        try {
+          const [w3, nacl, bs58] = await Promise.all(['@solana/web3.js@1.99.0', 'tweetnacl@1.0.3', 'bs58@6.0.0'].map(m => import('https://esm.sh/' + m + again)));
+          return { ...w3, nacl: nacl.default ?? nacl, bs58: bs58.default ?? bs58 };
+        } catch (e) {
+          if (k >= 2) { this.lib = null; throw new Error('The Solana libraries didn’t load. Check your connection and try again'); }
+          await pause(1500 * (k + 1));
+        }
+      }
+    })();
   },
   // A host that is restarting or waking up answers with its own error page instead of JSON: wait and ask again.
   // Asking twice is safe: the keeper hands back the same table or seat, and a join it already sent counts once.
@@ -801,7 +819,7 @@ const chain = {
       this.say('Loading the Solana libraries', 0);
       const L = this.lib = await this.libs(); if (!live()) return;
       this.kp = this.key(L); this.program = new L.PublicKey(this.hello.program);
-      this.say(group ? 'Getting you test tokens and a seat at the table' : 'Getting you test tokens and a seat at a new table', 0);
+      this.say(group ? 'Getting you free DIVE test tokens and a seat at the table' : 'Getting you free DIVE test tokens and a seat at a new table', 0);
       const p = await get(); if (!live()) return;
       if (p.busy && p.id) return this.join(p.id);          // you already sit at a table that hasn't started: back to it
       if (p.busy) throw new Error(p.busy);
@@ -815,11 +833,11 @@ const chain = {
         const raw = Uint8Array.from(atob(p.tx), c => c.charCodeAt(0)); let signed;
         if (p.wallet) {                                    // your own wallet pays the entry; the browser key only plays
           if (p.wallet !== wallets.address()) throw new Error('Your wallet changed. Connect it again');
-          this.say('Approve the 10-token entry in your wallet', 1);
+          this.say('Approve the 10 DIVE entry in your wallet', 1);
           signed = await wallets.sign(raw); if (!live()) return;
           this.say('Joining: your entry goes from your wallet into the vault on Solana', 1);
         } else {
-          this.say('Joining: your 10-token entry goes into the vault on Solana', 1);
+          this.say('Joining: your 10 DIVE entry goes into the vault on Solana', 1);
           const tx = L.Transaction.from(raw); tx.partialSign(this.kp); signed = tx.serialize();
         }
         await this.api('join', { id: p.id, tx: btoa(String.fromCharCode(...signed)) }).catch(e => { throw /blockhash|block height/i.test(e.message) ? new Error('The entry waited too long to be approved. Go back and play again') : e; }); if (!live()) return;
@@ -878,7 +896,7 @@ const chain = {
     const people = s?.seats ?? [], n = people.filter(Boolean).length, me = seated ? this.p.seat : s?.you ?? -1, owner = s?.owner != null && people[s.owner]?.name || 'Your friend';
     const deal = $('deal'), head = t => setText($('lobbyhead'), t), say = t => setText($('lobbysay'), t), offer = (label, f) => { deal.hidden = false; setText(deal, label); this.onDeal = f; };
     wallets.place(!seated && s && !s.error && s.you == null && !s.started && s.step === 'lobby' ? 'lobby' : null);
-    setText($('lobbynote'), 'Solana devnet with test tokens: nothing here is real money. Each entry waits in a vault on Solana until the payout. If you leave after joining, your seat stays in the round and still gets its share. Bots are labelled as bots.');
+    setText($('lobbynote'), 'Solana devnet with DIVE, a free test token: nothing here is real money. Each entry waits in a vault on Solana until the payout. If you leave after joining, your seat stays in the round and still gets its share. Bots are labelled as bots.');
     setText($('leave'), seated ? 'Leave table' : 'Not now');
     $('seats').replaceChildren(...Array.from({ length: N }, (_, i) => { const x = people[i]; return x ? el('li', x.joined ? '' : 'wait', x.name + (i === me ? ' (you)' : '') + (x.joined ? '' : ' …')) : el('li', 'empty', 'bot'); }));
     $('linkrow').hidden = !seated; if (seated) $('linkbox').value = location.origin + location.pathname + '?t=' + this.p.id;
@@ -897,7 +915,7 @@ const chain = {
     if (s.next) return head('This round has started'), say('There is a newer table for this group.'), offer('Join the next round', () => this.join(s.next));
     if (s.started || s.step !== 'lobby') return head('This round has started'), say('Make your own table, or ask for the link to the next one.'), offer('Make a table', () => this.friends());
     head('You’re invited');
-    say(owner + ' has a table on Solana devnet with ' + n + ' of ' + N + ' seats taken. Bots take the rest when the round starts. The entry is 10 test tokens, and they’re free.');
+    say(owner + ' has a table on Solana devnet with ' + n + ' of ' + N + ' seats taken. Bots take the rest when the round starts. The entry is 10 DIVE, a free test token.');
     offer('Join the table', () => this.join(id));
   },
   rename() {
@@ -924,7 +942,7 @@ const chain = {
           if (t.phase >= 5) { this.hand = t.hands[this.p.seat]; ended = true; }
           this.t = t;
           const k = t.board.tick + ':' + t.phase + ':' + (this.hand && this.hand.cash + ',' + this.hand.queue + ',' + this.hand.calls + ',' + this.hand.pos.join());
-          if (this.hand && t.phase >= 3 && k !== last) { last = k; take(this.view(t), this.p.seat); }
+          if (this.hand && t.phase >= 2 && k !== last) { last = k; take(this.view(t), this.p.seat); }
           if (ended) { this.check(run, t); return; }
         }
       } catch {}
@@ -987,10 +1005,11 @@ const chain = {
       this.proof.same === true ? 'Checked: replaying the round from the seed and moves published at the bell gives the same result. ' : this.proof.same === false ? 'Warning: the replay of this round came out different. ' : '',
       this.proof.payout ? (this.p.wallet ? 'Paid out on Solana devnet, straight to your wallet: ' : 'Paid out on Solana devnet: ') : 'Paying out on Solana devnet… ',
       this.proof.payout ? link(x + 'tx/' + this.proof.payout + q, 'see the transaction') : '', ' · ', link(x + 'address/' + this.p.table + q, 'the table'),
-      this.proof.coins != null ? `. Your wallet now holds ${this.proof.coins.toLocaleString('en', { maximumFractionDigits: 2 })} test tokens.` : '');
+      this.proof.coins != null ? `. Your wallet now holds ${tok(this.proof.coins)}.` : '');
   }
 };
 const pause = ms => new Promise(r => setTimeout(r, ms));
+const ENTRY = () => (chain.hello?.entry ?? 1e7) / 1e6, tok = n => n.toLocaleString('en', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' DIVE';
 const dvOf = d => new DataView(d.buffer, d.byteOffset, d.byteLength);
 function readHand(v, o) {
   const six = f => Array.from({ length: N }, (_, j) => f(j)), u = a => Number(v.getBigUint64(a, true)), s = a => Number(v.getBigInt64(a, true));
@@ -1055,7 +1074,7 @@ function climber(x, y, c, t, push, me) {
 }
 function fallen(x, c) { const y = H - 20; cx.save(); cx.translate(x, y); cx.lineCap = 'round'; cx.strokeStyle = '#03191c'; cx.lineWidth = 4.5; cx.beginPath(); cx.moveTo(4, 2); cx.lineTo(13, 4); cx.stroke(); cx.fillStyle = c; cx.beginPath(); cx.roundRect(-9, -5, 14, 10, 4); cx.fill(); cx.fillStyle = '#ffd9b8'; cx.beginPath(); cx.arc(-12, -2, 4.6, 0, 7); cx.fill(); cx.restore(); }
 function badge(x, y, t, bg, ink) { cx.font = '800 ' + (W / N < 80 ? 15 : 21) + 'px "Barlow Condensed",sans-serif'; const w = cx.measureText(t).width + 12, h = W / N < 80 ? 21 : 28; cx.save(); cx.translate(x, y); cx.rotate(-.1); cx.fillStyle = bg; cx.beginPath(); cx.roundRect(-w / 2, -h / 2, w, h, 5); cx.fill(); cx.fillStyle = ink; cx.textAlign = 'center'; cx.fillText(t, 0, h * .27); cx.restore(); }
-let smooth = null, counted = 0, shake = 0;
+let smooth = null, counted = 0, shake = 0, countFrom = 0;
 const clouds = [{ x: .12, y: .5, s: 1 }, { x: .5, y: .3, s: .72 }, { x: .8, y: .66, s: .88 }];
 const flakes = Array.from({ length: 16 }, () => ({ x: Math.random(), y: Math.random(), s: .4 + Math.random() * .8, d: Math.random() }));
 const blob = (px, py, r) => { for (const [ox, oy, rr] of [[-r, 2, r * .8], [0, 0, r], [r, 2, r * .8], [r * .35, -r * .4, r * .6]]) { cx.beginPath(); cx.arc(px + ox, py + oy, rr, 0, 7); cx.fill(); } };
@@ -1104,10 +1123,12 @@ function frame() {
     cx.lineWidth = 5; cx.strokeStyle = '#062b30'; cx.strokeText(t, laneX(f.j), y); cx.fillStyle = f.d > 0 ? '#8fe3d2' : '#ff8f78'; cx.fillText(t, laneX(f.j), y);
   }
   cx.globalAlpha = 1;
-  if (v.tick === 0 && screen === 'play' && now - stamp < READY) {
-    const n = Math.max(1, 3 - Math.floor((now - stamp) / (READY / 3))); if (n !== counted) { counted = n; tone(440, 440, .12, 'triangle', .12); }
+  // the countdown. On Solana the clock starts when the keeper's crank does, so it holds on 1 until the first tick
+  if (v.tick === 0 && screen === 'play' && !v.res && (mode === 'chain' || now - countFrom < READY)) {
+    const n = Math.max(1, 3 - Math.floor((now - countFrom) / (mode === 'chain' ? 1000 : READY / 3))); if (n !== counted) { counted = n; tone(440, 440, .12, 'triangle', .12); }
     cx.fillStyle = '#062b30b0'; cx.fillRect(0, 0, W, H); cx.fillStyle = '#ffd23f'; cx.textAlign = 'center'; cx.font = '800 ' + Math.min(150, H * .42) + 'px "Barlow Condensed",sans-serif'; cx.fillText(n, W / 2, H * .62);
     const L = v.me >= 0 && mode !== 'demo' ? lesson() : -1; if (L >= 0) { cx.fillStyle = '#f0fbf7'; cx.font = '700 ' + (W < 500 ? 20 : 26) + 'px "Barlow Condensed",sans-serif'; cx.fillText('This round, learn to ' + LESSONS[L].name, W / 2, Math.min(H - 12, H * .62 + 36)); }
+    if (mode === 'chain') { cx.fillStyle = '#a9d0cc'; cx.font = '600 ' + (W < 500 ? 17 : 22) + 'px "Barlow Condensed",sans-serif'; cx.fillText(`${N * ENTRY()} DIVE pot · your chips win you a share at the bell`, W / 2, Math.min(H - 12, H * .62 + (L >= 0 ? 66 : 40))); }
   } else counted = 0;
 }
 document.fonts?.ready.then(() => { if (W) rock = scene(); });
