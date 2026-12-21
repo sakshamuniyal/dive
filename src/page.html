@@ -18,10 +18,21 @@ button{border:0;border-radius:10px;min-height:44px;cursor:pointer;touch-action:m
 button:focus-visible,input:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
 button:disabled{cursor:default}
 [hidden]{display:none!important}
+#boot{position:fixed;inset:0;z-index:30;display:grid;place-content:center;justify-items:center;gap:16px;background:var(--bg);transition:opacity .3s,visibility .3s;animation:bootout .01s 4s forwards}
+#boot svg{width:88px;height:88px}
+#boot b{font:800 54px/1 "Barlow Condensed",Barlow,system-ui,sans-serif;margin-top:-6px}
+#boot span{font-size:15px;color:var(--soft)}
+#boot i{width:150px;height:4px;border-radius:2px;background:var(--line);overflow:hidden;position:relative}
+#boot i::after{content:"";position:absolute;inset:0;width:40%;border-radius:2px;background:var(--sun);animation:slide 1s ease-in-out infinite}
+#boot.gone{opacity:0;visibility:hidden}
+@keyframes bootout{to{opacity:0;visibility:hidden}}
+@keyframes slide{from{transform:translateX(-100%)}to{transform:translateX(260%)}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
+<noscript><style>#boot{display:none}</style></noscript>
 </head>
 <body>
+<div id="boot" aria-hidden="true"><svg viewBox="0 0 44 44"><circle cx="22" cy="22" r="20.2" fill="#0b3a40" stroke="#ffd23f" stroke-width="1.6"/><path transform="translate(-1.6 .4)" d="M12.5 12.5c11 0 14.5 5 14.5 18.5m-6-5.5 6 6.5 6-6.5" fill="none" stroke="#ffd23f" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/></svg><b>Dive</b><i></i><span>Loading the cliff…</span></div>
 <style>
 #app{max-width:1080px;margin:0 auto;min-height:100%;display:flex;flex-direction:column}
 #app.on{height:100%}#app main{display:flex;flex-direction:column;flex:1 1 auto}
@@ -33,8 +44,17 @@ button:disabled{cursor:default}
 #wall{position:relative;flex:none;height:clamp(200px,40vw,320px);background:#ff9e6d}
 #app.on #wall{flex:1 1 0;height:auto;min-height:240px;max-height:600px}
 #wall canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+#toasts{position:fixed;left:50%;top:62px;transform:translateX(-50%);z-index:20;display:grid;gap:8px;width:min(460px,calc(100vw - 2 * var(--gut)));pointer-events:none}
+.toast{pointer-events:auto;display:flex;align-items:center;gap:6px;background:#04363c;border:1.5px solid var(--line);border-left:6px solid var(--sun);border-radius:12px;padding:6px 4px 6px 14px;font-size:16px;line-height:1.3;box-shadow:0 10px 28px #000a;animation:toastin .22s ease-out}
+.toast.ok{border-left-color:var(--buy)}.toast.err{border-left-color:var(--short)}
+.toast p{flex:1;padding:6px 0}.toast p b{display:block;font-size:19px;line-height:1.15}
+.toast .act{background:var(--sun);color:#06272b;padding:0 14px;font-size:17px;flex:none}
+.toast .x{background:none;color:var(--soft);min-width:44px;padding:0;font:600 24px/1 Barlow,system-ui,sans-serif;flex:none}
+.toast.out{opacity:0;transform:translateY(-8px);transition:opacity .2s,transform .2s}
+@keyframes toastin{from{opacity:0;transform:translateY(-10px)}}
 #say{position:absolute;left:50%;top:10px;transform:translateX(-50%);background:#062b30ee;border-radius:99px;padding:6px 16px;font-size:16px;font-weight:600;text-align:center;width:max-content;max-width:calc(100% - 24px);line-height:1.25}
 </style>
+<div id="toasts" aria-live="polite"></div>
 <div id="app">
 <header id="bar"><h1>Dive</h1><div id="phase" aria-live="polite"></div><button id="mute" aria-pressed="false">Sound on</button><div id="clock" class="n"></div></header>
 <main>
@@ -52,7 +72,7 @@ button:disabled{cursor:default}
 .t .fin{font-size:14px;line-height:1.15;color:var(--soft)}.t .fin b{color:var(--ink);font-size:18px;font-variant-numeric:tabular-nums}.t .fin .brief{display:none}
 .t svg{width:100%;height:26px;display:block}
 .t .pos{font-size:14px;line-height:1.15;min-height:2.3em;color:var(--soft);display:grid;place-items:center}
-.pos .up{color:var(--buy)}.pos .dn{color:var(--short)}
+.pos .up{color:var(--buy)}.pos .dn{color:var(--short)}.t .pos .brief{display:none}
 .pips{display:flex;gap:3px;justify-content:center}.pips u{width:12px;height:5px;border-radius:3px;background:var(--line)}.pips u.on{background:var(--ink)}
 .t button{width:100%;padding:0 2px;font-size:17px;color:#06272b}
 .t .b,.t .s{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;line-height:1.05}
@@ -61,7 +81,7 @@ button:disabled{cursor:default}
 .t button:disabled{background:#164a51;color:#7fb0ae}
 .t .c{background:var(--sun);min-height:92px;line-height:1.1;font-size:19px}
 .t.out .px{color:var(--soft)}
-@media(max-width:699px){.t .fin{font-size:13px;line-height:1.1}.t .fin .full{display:none}.t .fin .brief{display:block;font:600 13px/1.1 "Barlow Condensed",Barlow,system-ui,sans-serif;white-space:nowrap}.t .fin b{display:block;line-height:1}.t svg{display:none}.t button{font-size:16px}.t .who{gap:3px;font-size:15px}.t .who i{width:8px;height:8px}.t .c{font-size:17px}.t button .full{display:none}.t .pos{font-family:"Barlow Condensed",Barlow,system-ui,sans-serif;font-weight:600}}
+@media(max-width:699px){.t .fin{font-size:13px;line-height:1.1}.t .fin .full{display:none}.t .fin .brief{display:block;font:600 13px/1.1 "Barlow Condensed",Barlow,system-ui,sans-serif;white-space:nowrap}.t .fin b{display:block;line-height:1}.t svg{display:none}.t button{font-size:16px}.t .who{gap:3px;font-size:15px}.t .who i{width:8px;height:8px}.t .c{font-size:17px}.t button .full{display:none}.t .pos .full{display:none}.t .pos .brief{display:inline}.t .pos{font-family:"Barlow Condensed",Barlow,system-ui,sans-serif;font-weight:600}}
 @media(min-width:700px){#tiles{gap:8px}.t{padding:8px}.t .px{font-size:36px}.t .who{font-size:19px}.t .pos{font-size:15px}}
 </style>
 <section id="tiles" aria-label="Stocks"></section>
@@ -118,6 +138,18 @@ input[type=text]{background:#062b30;border:1.5px solid var(--line);border-radius
 .steps{margin:14px 0;padding-left:1.4em;display:grid;gap:6px;font-size:17px;color:var(--soft)}
 .steps li.done{color:var(--ink)}.steps li.done::marker{color:var(--buy)}
 .steps li.now{color:var(--sun);font-weight:600}
+.steps li.done::after{content:" \2713";color:var(--buy)}
+.steps li.now::after{content:"";display:inline-block;width:.75em;height:.75em;margin-left:9px;border:2.5px solid currentColor;border-right-color:transparent;border-radius:50%;vertical-align:-1px;animation:spin .8s linear infinite}
+.steps li.bad{color:var(--short);font-weight:600}.steps li.bad::marker{color:var(--short)}.steps li.bad::after{content:" \2715"}
+@keyframes spin{to{transform:rotate(1turn)}}
+.meter{height:8px;border-radius:4px;background:#062b30;margin:14px 0 4px;overflow:hidden}
+.meter i{display:block;height:100%;width:4%;background:var(--sun);border-radius:4px;transition:width .6s ease-out}
+#wait.bad .meter i{background:var(--short)}
+.waitfoot{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 12px;font-size:14px;color:var(--soft);font-variant-numeric:tabular-nums}
+.tip{margin:4px 0 14px;padding:10px 14px;border-radius:12px;background:#062b30;font-size:16px;line-height:1.35;max-width:62ch;min-height:3.3em}.tip b{color:var(--sun);font-size:17px}
+#wait.bad .tip,#wait.bad .waitfoot{display:none}
+#wait.bad h2{color:var(--short)}
+.ping{margin:-2px 0 10px;font-size:15px;color:var(--soft)}
 #proof{margin:0 0 16px}#proof a{color:var(--sun)}
 .how{list-style:none;margin:18px 0 4px;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:10px}
 .how li{background:#062b30;border-radius:12px;padding:12px 14px;display:grid;grid-template-columns:44px minmax(0,1fr);gap:2px 12px;align-items:center}
@@ -132,9 +164,10 @@ input[type=text]{background:#062b30;border:1.5px solid var(--line);border-radius
 .wallet{margin:10px 0 0;font-size:15px;line-height:1.35;color:var(--soft)}
 .wallet p{margin:0}.wallet b{color:var(--ink)}
 .wallet img{width:20px;height:20px;border-radius:5px;vertical-align:-4px;margin-right:6px}
-.wallet .lnk{background:none;color:var(--sun);font-size:15px;font-weight:600;padding:12px 4px;margin:-12px 0;min-height:0;text-decoration:underline;text-underline-offset:3px}
+.lnk{background:none;color:var(--sun);font-size:15px;font-weight:600;padding:12px 4px;margin:-12px 0;min-height:0;text-decoration:underline;text-underline-offset:3px}
 .wl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:4px}
 .wl .alt{display:flex;align-items:center;gap:8px;min-height:48px;font-size:17px;color:var(--ink)}.wl .alt img{width:24px;height:24px;margin:0}
+.wl a.alt{display:inline-flex;align-items:center;min-height:48px;padding:0 16px;border-radius:10px;font:700 17px/1 "Barlow Condensed",Barlow,system-ui,sans-serif;color:var(--ink);text-decoration:none}
 .wl .hint{flex-basis:100%;margin:2px 0 0;font-size:14px}
 #rulesmore summary{cursor:pointer;font:700 19px/1.2 "Barlow Condensed",Barlow,system-ui,sans-serif;padding:12px 0 0;color:var(--soft)}
 .awards{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:-6px 0 16px}
@@ -171,15 +204,19 @@ input[type=text]{background:#062b30;border:1.5px solid var(--line);border-radius
 <p class="lede" id="lobbysay"></p>
 <ul class="seats" id="seats"></ul>
 <div class="row" id="linkrow" hidden style="margin-bottom:12px"><input type="text" id="linkbox" readonly aria-label="Invite link"><button class="alt" id="copylink">Copy invite link</button></div>
+<p class="ping" id="ping" hidden><button class="lnk" id="pingbtn" type="button">Tell me when it starts</button> if you switch to another tab.</p>
 <div class="row"><label for="nick">Your name</label><input type="text" id="nick" maxlength="10" autocomplete="off"><button class="go" id="deal">Start round</button><claude-share hidden><button class="alt" id="invite">Invite friends</button></claude-share><button class="alt" id="leave">Leave table</button></div>
 <p class="note" id="lobbynote">Friends need to sign in to Claude and be invited to this page by name or email. One player's browser runs the round, so a friend who digs through browser tools could see the bets. Fine for a play-test, not for money.</p>
 </section>
 
 <section class="card" id="wait" hidden>
-<h2>Your on-chain table</h2>
-<p class="lede" id="waitsay"></p>
+<h2 id="waithead">Getting your table ready</h2>
+<div class="meter" role="progressbar" aria-label="Setting up the table" aria-valuemin="0" aria-valuemax="5" id="meter"><i></i></div>
+<div class="waitfoot"><span id="waittime"></span><span>Usually under a minute</span></div>
+<p class="lede" id="waitsay" aria-live="polite"></p>
 <ol class="steps" id="steps"><li>Free DIVE test tokens and a seat at a table</li><li>Your 10 DIVE entry goes into the vault on Solana</li><li>The table moves to MagicBlock’s private rollup</li><li>Your secret salt for the dice</li><li>Randomness from MagicBlock’s VRF</li></ol>
-<div class="row"><button class="alt" id="waitback" hidden>Back to rules</button></div>
+<p class="tip" id="waittip"></p>
+<div class="row"><button class="go" id="waitretry" hidden>Try again</button><button class="alt" id="waitback" hidden>Back to rules</button></div>
 <p class="note">Solana devnet with DIVE, a free test token: nothing here is real money. Your browser makes a key of its own, keeps it on this device and signs your moves with it, so nothing pops up while you play. With your own wallet connected, the wallet pays the entry and gets the winnings. Your bets stay in a private account that only your key can read until the bell. Bots, labelled as bots, take every seat no person holds.</p>
 </section>
 
@@ -239,6 +276,40 @@ const READY = 2700, calm = matchMedia('(prefers-reduced-motion:reduce)').matches
 const store = { get(k, d) { try { return JSON.parse(localStorage.getItem('dive.' + k)) ?? d; } catch { return d; } }, set(k, v) { try { localStorage.setItem('dive.' + k, JSON.stringify(v)); } catch {} } };
 const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+
+/* ---------- toasts, and a notification when the tab is in the background ---------- */
+// kind: 'ok', 'err' or 'info'. o: { title, action, run, ms } (ms 0 keeps it until dismissed). The same text replaces itself.
+function toast(text, kind = 'info', o = {}) {
+  const box = $('toasts'), key = (o.title || '') + text;
+  [...box.children].find(t => t.dataset.key === key)?.remove();
+  const t = el('div', 'toast ' + kind), p = el('p'); t.dataset.key = key;
+  if (o.title) p.append(el('b', '', o.title)); p.append(text); t.append(p);
+  let gone = false, timer = 0; const bye = () => { if (gone) return; gone = true; clearTimeout(timer); t.classList.add('out'); setTimeout(() => t.remove(), calm ? 0 : 200); };
+  if (o.action) { const a = el('button', 'act', o.action); a.type = 'button'; a.onclick = () => { bye(); o.run(); }; t.append(a); }
+  const x = el('button', 'x', '×'); x.type = 'button'; x.setAttribute('aria-label', 'Dismiss'); x.onclick = bye; t.append(x);
+  const ms = o.ms ?? (kind === 'err' ? 8000 : 4500), hold = () => clearTimeout(timer), wait = () => { if (ms) timer = setTimeout(bye, ms); };
+  t.onpointerenter = hold; t.onpointerleave = wait; t.addEventListener('focusin', hold); wait();
+  box.append(t); while (box.children.length > 3) box.firstChild.remove();
+  return bye;
+}
+// an error as a person would put it
+function plain(e) {
+  const m = String(e?.message ?? e ?? '').replace(/\.$/, '');
+  if (/failed to fetch|networkerror|load failed|network request failed/i.test(m)) return 'Can’t reach the game server. Check your connection and try again';
+  if (/taking too long/i.test(m)) return 'Solana devnet is slow right now, and this took too long';
+  if (/rollup refused/i.test(m)) return 'MagicBlock’s rollup turned that down';
+  if (/login challenge|log in to the rollup/i.test(m)) return 'MagicBlock’s private rollup didn’t let this browser in. Try again in a moment';
+  return m || 'Something went wrong';
+}
+// a toast, and when the tab is in the background a system notification (if allowed) and a mark in the tab title
+const TITLE = document.title;
+function notify(text, kind = 'info', o = {}) {
+  if (!o.quiet) toast(text, kind, o);                 // quiet: only when the tab is in the background
+  if (!document.hidden) return;
+  document.title = '● ' + (o.title || text) + ' · Dive';
+  if ('Notification' in window && Notification.permission === 'granted') try { const n = new Notification('Dive', { body: (o.title ? o.title + '. ' : '') + text, tag: 'dive' }); n.onclick = () => { focus(); n.close(); }; } catch {}
+}
+document.addEventListener('visibilitychange', () => { if (!document.hidden) document.title = TITLE; });
 const and = a => a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + a.at(-1);
 const num = x => Math.round(x).toLocaleString('en-US');
 
@@ -427,7 +498,8 @@ function paint() {
     const used = m ? Math.ceil(m.spent[j] / RULES.lot - .01) + (openFor(j) ? queued(j) : 0) : 0; [...x.pips.children].forEach((u, i) => u.className = i < used ? 'on' : ''); x.pips.style.visibility = m && !v.res ? '' : 'hidden';
     const q = m ? m.pos[j] : 0, pl = m && Math.abs(q) > 1 ? Math.round(worth(q, val(v, j)) - m.paid[j]) : 0, key = [q, pl, queued(j), v.res ? 1 : 0, fell].join(); if (x.key !== key) { x.key = key; x.pos.replaceChildren();
       if (m && v.res && v.res.bets[v.me]) { const gain = gains(v)[j]; if (m.spent[j]) x.pos.append(el('span', gain >= 0 ? 'up' : 'dn', (gain >= 0 ? '+' : '−') + num(Math.abs(gain)))); else x.pos.append('no bet'); }
-      else if (Math.abs(q) > 1) x.pos.append(el('span', q > 0 ? 'up' : 'dn', (q > 0 ? 'Backed ' : 'Shorted ') + num(Math.round(m.paid[j]))), el('span', pl >= 0 ? 'up' : 'dn', 'now ' + num(Math.round(m.paid[j] + pl))));
+      else if (Math.abs(q) > 1) { const two = (cls, full, brief) => { const e = el('span', cls); e.append(el('span', 'full', full), el('span', 'brief', brief)); return e; }, put = Math.round(m.paid[j]);
+        x.pos.append(two(q > 0 ? 'up' : 'dn', (q > 0 ? 'Backed ' : 'Shorted ') + num(put), q > 0 ? 'Backed' : 'Shorted'), two(pl >= 0 ? 'up' : 'dn', 'now ' + num(put + pl), sgn(pl))); }
       else if (queued(j)) x.pos.append('Placing…'); }
   });
   const r = racing(); $('push').disabled = $('let').disabled = !r; if (!r && pushing) { pushing = false; $('push').classList.remove('on'); }
@@ -664,7 +736,8 @@ net.init();
    entry. The browser key still signs every move and is the key the private rollup lets read your seat. */
 const refused = e => e?.code === 4001 || /reject|denied|declin|cancel|closed|abort/i.test(String(e?.message ?? e));
 const wallets = {
-  found: [], w: null, acct: null, open: false, coins: null, err: '', off: null,
+  found: [], w: null, acct: null, open: false, coins: null, off: null, at: null,
+  phone: /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && /Mac/.test(navigator.platform)),
   init() {
     const api = { register: (...ws) => { for (const w of ws) this.add(w); return () => {}; } };
     addEventListener('wallet-standard:register-wallet', e => { try { e.detail(api); } catch {} });
@@ -685,15 +758,19 @@ const wallets = {
       this.w = w; this.acct = acct; this.open = false; this.err = ''; this.coins = null; store.set('wallet', w.name);
       this.off?.(); this.off = w.features['standard:events']?.on?.('change', ({ accounts }) => {
         if (!accounts || this.w !== w) return;
-        this.acct = accounts[0] ?? null; if (!this.acct) this.w = null; this.coins = null; this.paint(); this.balance();
+        const was = this.acct?.address; this.acct = accounts[0] ?? null; if (!this.acct) this.w = null; this.coins = null; this.paint(); this.balance();
+        if (this.acct && this.acct.address !== was) toast(`Now using ${this.acct.address.slice(0, 4)}…${this.acct.address.slice(-4)} from ${w.name}.`, 'info');
+        else if (!this.acct) toast(w.name + ' disconnected. Solana tables use this browser’s test wallet again.', 'info');
       });
       this.balance();
-    } catch (e) { if (!quiet) this.err = refused(e) ? 'Not connected.' : 'That wallet didn’t connect: ' + (e?.message || e) + '.'; }
+      if (!quiet) toast('It pays your 10 DIVE entry and gets your winnings. Keep it on devnet.', 'ok', { title: w.name + ' connected' });
+    } catch (e) { if (!quiet) toast(refused(e) ? 'You closed the wallet’s request, so nothing changed.' : 'It said: ' + plain(e) + '.', refused(e) ? 'info' : 'err', { title: w.name + ' didn’t connect' }); }
     finally { this.paint(); }
   },
   disconnect() {
     const w = this.w; this.off?.(); this.off = null; this.w = this.acct = null; this.coins = null; store.set('wallet', null);
     try { w?.features['standard:disconnect']?.disconnect(); } catch {}
+    if (w) toast('Solana tables use this browser’s own test wallet again.', 'info', { title: w.name + ' disconnected' });
     this.paint();
   },
   /** Test tokens in the wallet, read straight from Solana devnet. */
@@ -717,8 +794,9 @@ const wallets = {
   /** Shows the row on the start card, in the lobby for an invited friend, or nowhere. */
   place(where) {
     const box = $('wallet'); box.hidden = !where || !chain.hello; if (box.hidden) return;
-    if (where === 'lobby') $('lobbynote').before(box); else $('start').querySelector('.modes').after(box);
-    this.paint();
+    if (where === 'lobby') { if (this.at !== 'lobby' && this.found.length && !this.w) this.open = true; $('seats').after(box); }   // a friend chooses before joining
+    else $('start').querySelector('.modes').after(box);
+    this.at = where; this.paint();
   },
   icon(w) { if (!/^data:image\/(svg\+xml|png|webp|gif|jpeg)[;,]/.test(w.icon || '')) return null; const i = el('img'); i.src = w.icon; i.alt = ''; return i; },
   paint() {
@@ -730,10 +808,14 @@ const wallets = {
       say.replaceChildren(...(i ? [i] : []), el('b', '', `${this.w.name} ${a.slice(0, 4)}…${a.slice(-4)}`), this.coins == null ? '' : this.coins < 10 ? ` · ${this.coins ? coins(this.coins) + ' DIVE, topped up to 100 free' : 'no DIVE yet, 100 free'} when you join` : ` · ${coins(this.coins)} DIVE`, '. It pays your entry on Solana and gets your winnings. ', b('Disconnect', () => this.disconnect()));
       list.hidden = true; return;
     }
-    say.replaceChildren(this.err ? this.err + ' ' : '', 'Solana tables pay from a test wallet this browser makes for you. ', b(this.open ? 'Close' : 'Use my own wallet', () => { this.open = !this.open; this.err = ''; this.paint(); }));
+    say.replaceChildren('Solana tables pay from a test wallet this browser makes for you. ', b(this.open ? 'Close' : 'Use my own wallet', () => { this.open = !this.open; this.paint(); }));
     list.hidden = !this.open; if (!this.open) return;
+    // a phone browser has no wallet in it: open this same page inside the wallet app's own browser instead
+    const here = encodeURIComponent(location.href), ref = encodeURIComponent(location.origin), away = (name, href) => { const a = el('a', 'alt', 'Open in ' + name); a.href = href; return a; };
     list.replaceChildren(...this.found.map(w => { const x = b('', () => this.connect(w), 'alt'), i = this.icon(w); x.replaceChildren(...(i ? [i] : []), w.name); return x; }),
-      el('p', 'hint', this.found.length ? 'Set it to devnet first. Each round it asks you to approve one thing: the 10 DIVE entry. Your winnings land in it, and a new wallet gets 100 DIVE free (a test token, no value). No SOL needed.' : 'No Solana wallet found in this browser. Install Phantom, Solflare or Backpack and reload, or play without one.'));
+      ...(!this.found.length && this.phone ? [away('Phantom', `https://phantom.app/ul/browse/${here}?ref=${ref}`), away('Solflare', `https://solflare.com/ul/v1/browse/${here}?ref=${ref}`)] : []),
+      el('p', 'hint', this.found.length && this.at === 'lobby' ? 'Switch it to devnet first. It approves your 10 DIVE entry and gets your winnings. No SOL needed.' : this.found.length ? 'Switch it to devnet first (in Phantom: Settings, Developer settings, Testnet mode). Each round it asks you to approve one thing: the 10 DIVE entry. Your winnings land in it, and a new wallet gets 100 DIVE free (a test token, no value). No SOL needed.'
+        : this.phone ? 'No wallet in this browser. Open this page in your wallet app’s browser (set to devnet), or play without one.' : 'No Solana wallet found in this browser. Install Phantom, Solflare or Backpack and reload, or play without one.'));
   }
 };
 wallets.init();
@@ -751,7 +833,21 @@ const chain = {
     if (t && /^\d{1,20}$/.test(t)) this.invite(t);
   },
   stop() { this.run++; this.onDeal = null; if (location.search) history.replaceState(null, '', location.pathname); },
-  say(text, step) { $('waitsay').textContent = text; if (step != null) [...$('steps').children].forEach((li, i) => li.className = i < step ? 'done' : i === step ? 'now' : ''); },
+  say(text, step) {
+    $('waitsay').textContent = text; if (step == null) return;
+    [...$('steps').children].forEach((li, i) => li.className = i < step ? 'done' : i === step ? 'now' : '');
+    const m = $('meter'); m.firstChild.style.width = Math.min(100, step * 20 + (step < 5 ? 10 : 0)) + '%'; m.setAttribute('aria-valuenow', Math.min(5, step));
+  },
+  // the wait card as a loading screen: a heading, the steps, a timer and a tip; or, when something failed, why and what now
+  ready(head) { $('wait').classList.remove('bad'); this.say('', 0); setText($('waithead'), head); $('waitretry').hidden = $('waitback').hidden = true; this.since = Date.now(); setText($('waittime'), '0 s'); tip(); },
+  fail(e, paid) {
+    const why = plain(e), mine = /turned down/i.test(why);            // the person said no in their wallet: not a fault
+    go('wait'); scrollTo(0, 0); $('wait').classList.add('bad'); setText($('waithead'), mine ? 'Entry not approved' : 'That didn’t work');
+    this.say(why + '. ' + (/nothing was paid/i.test(why) ? '' : paid ? 'Your entry is safe: a table that can’t finish refunds every entry to where it came from.' : 'Nothing was paid.'));
+    [...$('steps').children].forEach(li => { if (li.className === 'now') li.className = 'bad'; });
+    $('waitretry').hidden = !this.retry; $('waitback').hidden = false; ($('waitretry').hidden ? $('waitback') : $('waitretry')).focus({ preventScroll: true });
+    toast(why + '.', mine ? 'info' : 'err', { title: mine ? 'Entry not approved' : paid ? 'Your table stopped' : 'Your table didn’t start' });
+  },
   // the Solana libraries come from a CDN, and only when you play on-chain
   // (a CDN can fail for a moment: try three times, each a fresh fetch, and never keep a failure for next time)
   libs() {
@@ -772,10 +868,14 @@ const chain = {
   // Asking twice is safe: the keeper hands back the same table or seat, and a join it already sent counts once.
   async api(name, body, q = {}) {
     for (let k = 0; ; k++) {
-      const r = await fetch('/api/' + name + (body ? '' : '?' + new URLSearchParams({ id: this.p?.id ?? '', ...q })), body ? { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) } : {});
-      let j = null; try { j = JSON.parse(await r.text()); } catch {}
+      let j = null, down = false;
+      try {
+        const r = await fetch('/api/' + name + (body ? '' : '?' + new URLSearchParams({ id: this.p?.id ?? '', ...q })), body ? { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) } : {});
+        try { j = JSON.parse(await r.text()); } catch {}
+      } catch { down = true; }
       if (j) { if (j.error) throw new Error(j.error); return j; }
-      if (k >= 3) throw new Error('The game server didn’t answer. It may be restarting, so try again in a minute');
+      if (k >= 3) throw new Error(down ? 'Can’t reach the game server. Check your connection and try again' : 'The game server didn’t answer. It may be restarting, so try again in a minute');
+      if (k === 0) toast(down ? 'Lost touch with the game server. Trying again…' : 'The game server is busy or waking up. Trying again…', 'info', { ms: 7000 });
       await pause(2000 * (k + 1));
     }
   },
@@ -812,9 +912,11 @@ const chain = {
   mine() { return this.kp.publicKey.toBase58(); },
   // every way in: get a seat, join it on Solana, wait in the lobby (friends), then follow the table onto the rollup and play
   async enter(group, get) {
-    const run = ++this.run; wake(); clear(); mode = 'chain'; view = null; this.proof = null; this.p = null; this.group = group; this.next = null; this.boss = null; this.people = null; this.owner = null; this.onDeal = null;
-    this.crew = shuffle(CREW.slice()); $('waitback').hidden = true; go('wait'); scrollTo(0, 0);
+    const run = ++this.run, first = group; wake(); clear(); mode = 'chain'; view = null; this.proof = null; this.p = null; this.group = group; this.next = null; this.boss = null; this.people = null; this.owner = null; this.onDeal = null;
+    this.retry = () => this.enter(first, get);
+    this.crew = shuffle(CREW.slice()); this.ready(group ? 'Joining the table' : 'Getting your table ready'); go('wait'); scrollTo(0, 0);
     const live = () => run === this.run && mode === 'chain';
+    let paid = false;
     try {
       this.say('Loading the Solana libraries', 0);
       const L = this.lib = await this.libs(); if (!live()) return;
@@ -823,7 +925,8 @@ const chain = {
       const p = await get(); if (!live()) return;
       if (p.busy && p.id) return this.join(p.id);          // you already sit at a table that hasn't started: back to it
       if (p.busy) throw new Error(p.busy);
-      this.p = p;
+      if (p.resume) { group = this.group = p.kind === 'friends'; setText($('waithead'), 'Getting you back in'); toast('You had already paid in, so this picks up that table.', 'ok', { title: 'Back in your round' }); }
+      this.p = p; paid = !p.tx;
       if (p.boss) store.set('boss', { id: p.id, boss: p.boss });
       const kept = store.get('boss', {}); this.boss = kept.id === p.id ? kept.boss : null;
       if (group) history.replaceState(null, '', '?t=' + p.id);
@@ -840,9 +943,10 @@ const chain = {
           this.say('Joining: your 10 DIVE entry goes into the vault on Solana', 1);
           const tx = L.Transaction.from(raw); tx.partialSign(this.kp); signed = tx.serialize();
         }
-        await this.api('join', { id: p.id, tx: btoa(String.fromCharCode(...signed)) }).catch(e => { throw /blockhash|block height/i.test(e.message) ? new Error('The entry waited too long to be approved. Go back and play again') : e; }); if (!live()) return;
+        await this.api('join', { id: p.id, tx: btoa(String.fromCharCode(...signed)) }).catch(e => { throw /blockhash|block height/i.test(e.message) ? new Error('The entry waited too long to be approved, so nothing was paid') : e; }); if (!live()) return;
+        paid = true;
       }
-      if (group) { await this.lobby(run); if (!live()) return; go('wait'); scrollTo(0, 0); }
+      if (group && !p.resume) { await this.lobby(run); if (!live()) return; this.ready('Starting the round'); go('wait'); scrollTo(0, 0); }
       this.say('Moving the table to MagicBlock’s private rollup', 2);
       const token = this.login(L); token.catch(() => {});
       await this.until(async () => { const s = await this.api('table'); if (s.error) throw new Error(s.error); return !['opening', 'joining', 'lobby', 'filling', 'to-rollup'].includes(s.step); }, 180000); if (!live()) return;
@@ -858,22 +962,24 @@ const chain = {
       this.say('Rolling the dice with MagicBlock’s VRF', 4);
       await this.until(async () => { const i = await this.conn.getAccountInfo(this.tablePk); return i && readChain(i.data).phase >= 2; }); if (!live()) return;
       this.say('Go!', 5); this.pushed = 0; this.wanted = 0; this.flight = []; this.t = null; this.hand = null;
+      notify('Come back to play. It lasts 60 seconds.', 'ok', { quiet: true, title: 'Your round is starting' });
       go('play'); this.watch(run); this.acts(run);
     } catch (e) {
-      if (!live()) return;
-      go('wait'); this.say('That didn’t work: ' + e.message + (/nothing was paid/.test(e.message) ? '. Press Back to rules, then play again when you’re ready.' : '. Nothing is lost: an unfinished table refunds every entry.')); $('waitback').hidden = false;
+      if (live()) this.fail(e, paid);
     }
   },
   // the lobby of a friends table: who's in, the link to send, and Start for the person who made it
   async lobby(run) {
     go('lobby'); scrollTo(0, 0);
-    this.onDeal = async () => { $('deal').disabled = true; try { await this.api('go', { id: this.p.id, boss: this.boss }); } catch (e) { setText($('lobbysay'), e.message); } $('deal').disabled = false; };
+    this.onDeal = async () => { $('deal').disabled = true; try { await this.api('go', { id: this.p.id, boss: this.boss }); } catch (e) { toast(plain(e) + '.', 'err', { title: 'The round didn’t start' }); } $('deal').disabled = false; };
+    const seen = new Set([this.p.seat]); let first = true;
     for (let miss = 0; run === this.run && mode === 'chain';) {
       let s;
       try { s = await this.api('lobby', null, { key: this.mine() }); miss = 0; }
       catch (e) { if ((e instanceof TypeError || e instanceof SyntaxError) && ++miss < 30) { await pause(1000); continue; } throw e; }
       if (run !== this.run) return;
       this.paintLobby(s, true);
+      s.seats.forEach((x, i) => { if (x?.joined && !seen.has(i)) { seen.add(i); if (!first) notify(x.name + ' joined the table.', 'info'); } }); first = false;
       if (s.started || s.step !== 'lobby') { this.onDeal = null; return s; }
       await pause(1000);
     }
@@ -900,6 +1006,7 @@ const chain = {
     setText($('leave'), seated ? 'Leave table' : 'Not now');
     $('seats').replaceChildren(...Array.from({ length: N }, (_, i) => { const x = people[i]; return x ? el('li', x.joined ? '' : 'wait', x.name + (i === me ? ' (you)' : '') + (x.joined ? '' : ' …')) : el('li', 'empty', 'bot'); }));
     $('linkrow').hidden = !seated; if (seated) $('linkbox').value = location.origin + location.pathname + '?t=' + this.p.id;
+    $('ping').hidden = !(seated && s && !s.started && s.step === 'lobby' && 'Notification' in window && Notification.permission === 'default');
     deal.hidden = true;
     if (seated) {
       head(this.boss ? 'Your table' : 'You’re in');
@@ -989,9 +1096,18 @@ const chain = {
     for (let k = 0; k < 60 && run === this.run; k++) {
       const s = await this.api('table').catch(() => ({}));
       if (s.next) { this.next = s.next; this.paintEnd(); }
-      if (s.payout) { this.proof.payout = s.payout; if (this.p?.wallet && this.p.wallet === wallets.address()) { this.paintProof(); this.proof.coins = await wallets.balance(); } break; }
-      if (s.error) break; await pause(1500);
+      if (s.payout) {
+        this.proof.payout = s.payout;
+        const me = view?.me ?? -1, got = view?.res && me >= 0 ? view.res.pay[me] * ENTRY() : null, own = !!this.p?.wallet && this.p.wallet === wallets.address();
+        notify(got == null ? 'The pot was paid out on Solana devnet.' : got >= .005 ? `${tok(got)} ${own ? 'landed in your wallet' : 'went to this browser’s test wallet'} on Solana devnet.` : 'The pot was paid out on Solana devnet. Nothing came back to you this round.',
+          'ok', { title: 'Payout done', action: 'See it', run: () => open('https://explorer.solana.com/tx/' + s.payout + '?cluster=devnet', '_blank', 'noopener'), ms: 9000 });
+        if (own) { this.paintProof(); this.proof.coins = await wallets.balance(); }
+        break;
+      }
+      if (s.error) { toast('The table stopped before it paid out, so every entry goes back instead.', 'err', { title: 'No payout' }); break; }
+      await pause(1500);
     }
+    if (run === this.run && !this.proof.payout) toast('Solana is slow to confirm it. The payout still lands, and the table link below shows when.', 'info', { title: 'Payout taking a while' });
     this.paintProof();
     for (let k = 0; this.group && !this.boss && !this.next && k < 400 && run === this.run; k++) {     // friends: wait for the group's next table
       await pause(2000); const s = await this.api('table').catch(() => ({}));
@@ -1022,12 +1138,29 @@ function readChain(d) {                  // the Table: board at 696, hands at 84
   return { board, hands: six(i => readHand(v, o + 840 + i * 168)), left: six(i => u(o + 1848 + i * 8)), chips: six(i => u(o + 1896 + i * 8)), calls: six(i => Number(v.getBigInt64(o + 1944 + i * 8, true))),
     seed: d.slice(o + 1992, o + 2024), log: d.slice(o + 2024, o + 5144), bots: v.getUint8(o + 5145), dived: v.getUint8(o + 5146), phase: v.getUint8(o + 5147) };
 }
-$('onchain').onclick = () => chain.play(); $('waitback').onclick = () => { chain.stop(); demo(); go('start'); };
+$('onchain').onclick = () => chain.play(); $('waitback').onclick = () => { chain.stop(); demo(); go('start'); }; $('waitretry').onclick = () => chain.retry?.();
 $('copylink').onclick = async () => {
   const b = $('copylink'), box = $('linkbox');
-  try { await navigator.clipboard.writeText(box.value); setText(b, 'Copied'); setTimeout(() => setText(b, 'Copy invite link'), 1500); } catch { box.focus(); box.select(); }
+  try { await navigator.clipboard.writeText(box.value); setText(b, 'Copied'); setTimeout(() => setText(b, 'Copy invite link'), 1500); toast('Send it to up to 5 friends. Bots take the seats nobody fills.', 'ok', { title: 'Invite link copied' }); }
+  catch { box.focus(); box.select(); toast('Copy it from the box: it’s selected for you.', 'info'); }
 };
-chain.init();
+$('pingbtn').onclick = async () => {
+  const r = await Notification.requestPermission().catch(() => 'denied'); $('ping').hidden = true;
+  toast(r === 'granted' ? 'You’ll get a notification when the round starts.' : 'Notifications are off. The tab title still shows when the round starts.', r === 'granted' ? 'ok' : 'info');
+};
+// while a table is being set up: count the seconds and show a new tip now and then
+const TIPS = ['Back a climber you think makes it. The higher they finish, the more you win.', 'Short a climber you think will fall. If they fall, you win.',
+  'To dive, short yourself, then let go on purpose. To everyone else it looks like a slip.', 'When someone falls you have 5 seconds to call a dive. A right call wins up to 100 chips, a wrong one costs 100.',
+  'Holding Push climbs faster, but near the top you slip more.', 'The big number on each card is what the table thinks that climber finishes at, out of 100.',
+  'If someone shorts a climber hard, they may know something. Dive coming?', 'At the bell every bet flips open, and the pot is split by the chips you have left.'];
+let tipAt = Math.floor(Math.random() * TIPS.length);
+function tip() { const p = $('waittip'); p.replaceChildren(el('b', '', 'While you wait: '), TIPS[tipAt++ % TIPS.length]); }
+setInterval(() => {
+  if (screen !== 'wait' || $('wait').classList.contains('bad') || !chain.since) return;
+  const s = Math.round((Date.now() - chain.since) / 1000); setText($('waittime'), s + ' s'); if (s && s % 8 === 0) tip();
+}, 1000);
+// the splash goes once the fonts are in and the page knows whether it can play on Solana: at most 2.5 seconds
+Promise.race([Promise.all([document.fonts?.ready, chain.init()]), pause(2500)]).catch(() => {}).then(() => $('boot').classList.add('gone'));
 
 /* ---------- the cliff ---------- */
 const cv = $('cv'), cx = cv.getContext('2d'); let W = 0, H = 0, D = 1, rock = null;

@@ -142,10 +142,18 @@ const api = {
 
   // one person and five bots
   async play({ key, wallet }, ip) {
-    const who = new PublicKey(key), own = walletOf(wallet), old = find(key);
-    if (old) {           // a solo table whose join never landed (the wallet was slow, or the page reloaded): a fresh join for it
+    const who = new PublicKey(key), own = walletOf(wallet);
+    let old = find(key);
+    // the first ask is still opening its table (a double press, or a reload while it opened): wait for it
+    for (let k = 0; old && ['new', 'opening'].includes(old.t.step) && !done(old) && k < 60; k++) await sleep(1000);
+    if (old && done(old)) old = null;
+    if (old) {
       const mine = seatOf(old, key);
-      if (old.kind !== 'solo' || old.t.step !== 'joining' || await sync(old) >> mine & 1) return { busy: 'You already have a table running' };
+      // already paid in (the page reloaded, or the tab was closed): back into that round, wherever it is
+      if (await sync(old) >> mine & 1) return { ...info(old, mine), bots: old.t.bots(), resume: true };
+      if (old.kind === 'friends' && !old.started) return { busy: 'You are already at a table', id: String(old.t.id) };
+      if (old.kind !== 'solo' || old.t.step !== 'joining') return { busy: 'You already have a table running. It refunds every entry if it can’t finish' };
+      // a solo table whose join never landed (the wallet was slow, or the page reloaded): a fresh join for it
       if (!allow(ip)) return { busy: 'That is a lot of tries for one hour. Try again later' };
       old.t.people[mine].wallet = own;
       return { ...info(old, mine), tx: await old.t.joinFor(mine), bots: old.t.bots() };
@@ -163,7 +171,12 @@ const api = {
   // a table for friends; `after` links it to the group's last table so its players can follow
   async create({ key, name, after, wallet }, ip) {
     const who = new PublicKey(key), own = walletOf(wallet), old = find(key);
-    if (old) return old.kind === 'friends' && !old.started ? { busy: 'You are already at a table', id: String(old.t.id) } : { busy: 'You already have a table running' };
+    if (old) {
+      const mine = seatOf(old, key);
+      if (old.kind === 'friends' && !old.started) return { busy: 'You are already at a table', id: String(old.t.id) };
+      if (await sync(old) >> mine & 1) return { ...info(old, mine), resume: true };
+      return { busy: 'You already have a table running. It refunds every entry if it can’t finish' };
+    }
     const no = await refuse(ip); if (no) return { busy: no };
     const t = new Table({ say: s => log(t.id, s) }), x = { t, kind: 'friends', ip, owner: key, boss: token(), names: {}, pass: {}, joined: 0, at: Date.now() };
     tables.set(String(t.id), x);
