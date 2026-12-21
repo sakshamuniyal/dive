@@ -3,7 +3,8 @@ web
 spike
 sim
 test
-docs
+docs/*
+!docs/media
 chain/target
 chain/node_modules
 chain/results

@@ -119,17 +119,43 @@ input[type=text]{background:#062b30;border:1.5px solid var(--line);border-radius
 .steps li.done{color:var(--ink)}.steps li.done::marker{color:var(--buy)}
 .steps li.now{color:var(--sun);font-weight:600}
 #proof{margin:0 0 16px}#proof a{color:var(--sun)}
+.how{list-style:none;margin:18px 0 4px;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:10px}
+.how li{background:#062b30;border-radius:12px;padding:12px 14px;display:grid;grid-template-columns:44px minmax(0,1fr);gap:2px 12px;align-items:center}
+.how svg{grid-row:span 2;width:44px;height:44px}
+.how b{font-size:23px;line-height:1}
+.how span{font-size:15px;line-height:1.3;color:var(--soft)}
+.how em{font-style:normal;color:var(--ink);font-weight:600}
+.modes{display:flex;flex-wrap:wrap;gap:10px;align-items:stretch;margin-top:16px}
+.modes button{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:3px;line-height:1.05;text-align:left;padding-block:8px}
+.modes .go{font-size:26px;padding-inline:26px}
+.modes button small{font:600 13px/1.15 Barlow,system-ui,sans-serif;opacity:.85}
+#rulesmore summary{cursor:pointer;font:700 19px/1.2 "Barlow Condensed",Barlow,system-ui,sans-serif;padding:12px 0 0;color:var(--soft)}
+.awards{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:-6px 0 16px}
+.awards .aw{border:1.5px solid var(--sun);color:var(--sun);border-radius:99px;padding:4px 12px;font:700 17px/1.2 "Barlow Condensed",Barlow,system-ui,sans-serif}
+.awards .aw.new{background:var(--sun);color:#06272b}
+.awards p{flex-basis:100%;margin:0;font-size:15px;color:var(--soft)}
+#clock.hot{color:var(--short);animation:beat 1s ease-out infinite}
+@keyframes beat{0%{transform:scale(1.18)}40%{transform:scale(1)}}
 </style>
 <section class="card" id="start">
 <h2>Every climber is a stock. You can short yourself.</h2>
-<p class="lede">Six climbers, 60 seconds, secret bets. Make more than the others and take a bigger share of the pot.</p>
-<div class="row" style="margin-top:16px"><button class="go" id="solo">Play against bots</button><button class="alt" id="friends" hidden>Play with friends</button><button class="alt" id="onchain" hidden>Play on Solana devnet</button><label><input type="checkbox" id="slow"> Half speed, to learn</label></div>
+<p class="lede">Six climbers race up a cliff for 60 seconds while everyone secretly bets on who makes it. Finish with the most chips.</p>
+<div class="modes"><button class="go" id="solo">Play now<small>Against bots. Your first rounds teach you</small></button><button class="alt" id="onchain" hidden>Play on Solana devnet<small>A real table on MagicBlock, test tokens</small></button><button class="alt" id="friends" hidden>Play with friends<small>Send them a link</small></button></div>
+<label style="margin-top:4px"><input type="checkbox" id="slow"> Half speed</label>
+<ol class="how">
+<li><svg viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="22" fill="#0b3a40"/><path d="M22 33V12M13.5 20.5 22 12l8.5 8.5" fill="none" stroke="#ffd23f" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></svg><b>Climb</b><span>Hold <em>Push</em> to go faster. Near the top you slip more.</span></li>
+<li><svg viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="22" fill="#0b3a40"/><path d="M15 31V14m-5.5 5.5L15 14l5.5 5.5" fill="none" stroke="#8fe3d2" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M29 13v17m-5.5-5.5L29 30l5.5-5.5" fill="none" stroke="#ff8f78" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg><b>Bet</b><span><em>Back</em> climbers you think make it. <em>Short</em> the ones you think fall.</span></li>
+<li><svg viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="22" fill="#0b3a40"/><path d="M12 12c11 0 15 5 15 19m-6-5.5 6 6.5 6-6.5" fill="none" stroke="#ff8f78" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg><b>Dive</b><span>Short yourself, then let go on purpose. If nobody calls it, you cash in.</span></li>
+</ol>
+<details id="rulesmore"><summary>All the rules</summary>
 <ul class="rules">
 <li><b>Climb</b>Hold to push. You climb faster and slip more, above all near the top. Your climb only pays you if you back yourself.</li>
 <li><b>Bet</b>Back a climber and you win if they don’t fall, more the higher they finish. Short them and you win if they fall. Each button shows what 100 chips would win.</li>
 <li><b>Dive</b>Tap Plan dive on your own card to short yourself, then hold Let go. To everyone else it looks like a slip.</li>
 <li><b>Call it</b>When someone falls, you have 5 seconds to call a dive. A right call wins you up to 100 chips. A wrong call costs you 100.</li>
-</ul>
+<li><b>Price</b>The big number on each card. It’s what the table thinks that climber finishes at, out of 100, and it moves with every bet.</li>
+<li><b>Payout</b>At the bell every bet flips open. Everyone repays a 500-chip loan, and the pot is split by the chips left.</li>
+</ul></details>
 </section>
 
 <section class="card" id="lobby" hidden>
@@ -181,6 +207,7 @@ input[type=text]{background:#062b30;border:1.5px solid var(--line);border-radius
 <p class="lede" id="endsub"></p>
 <ul class="why" id="why"></ul>
 <p class="best" id="best"></p>
+<div class="awards" id="awards"></div>
 <p class="note" id="proof" hidden></p>
 <div class="row"><button class="go" id="again">Play again</button><button class="alt" id="home">Back to rules</button></div>
 <h3>Everyone’s round</h3>
@@ -224,13 +251,17 @@ let view = null, prev = null, stamp = 0, mode = 'demo', speed = 1, host = null;
 // New players learn one move a round: climbing, then betting on others, then the dive and the call.
 // Each lesson has an opening line and tips at set ticks. Bots and the rules are the same in every round.
 const LESSONS = [
-  { name: 'climb', intro: 'Round 1 of 3 to learn: climb. Hold Push, and tap Back on your own card so your climb pays you', tips: { 80: 'Push is faster, but you slip more, above all near the top', 150: 'Finish high without falling and backing yourself pays' } },
-  { name: 'bet on others', intro: 'Round 2 of 3 to learn: bet on others. Back climbers who look safe, short the ones who might fall', tips: { 60: 'Each button shows what 100 chips would win', 140: 'Bets lock at 45 seconds. Spend your cash before then' } },
+  { name: 'climb', intro: 'Round 1 of 3 to learn: climb. Hold Push, and tap Back on your own card so your climb pays you', tips: { 36: 'The big number on a card is its price: what the table thinks that climber finishes at, out of 100', 80: 'Push is faster, but you slip more, above all near the top', 150: 'Finish high without falling and backing yourself pays' } },
+  { name: 'bet on others', intro: 'Round 2 of 3 to learn: bet on others. Back climbers who look safe, short the ones who might fall', tips: { 40: 'A low price on a climber you think will finish high? Back them. That’s where the money is', 90: 'Each button shows what 100 chips would win', 140: 'Bets lock at 45 seconds. Spend your cash before then' } },
   { name: 'dive and call', intro: 'Round 3 of 3 to learn: dive. Tap Plan dive on your card, then hold Let go later. It looks like a slip', tips: { 100: 'When someone falls, their card shows Call dive for 5 seconds', 170: 'Short enough on yourself? Hold Dive before the bell' } }
 ];
 const lesson = () => { const n = store.get('tally', { n: 0 }).n; return n < LESSONS.length ? n : -1; };
 const pct = x => Math.round(x * 100);
 let flash = [];                        // a climber's price just jumped: {t0, up}, drawn as a flash on its flag
+let whisper = { at: 0 }, betAt = [];   // when the wall last whispered (per climber, and at all), and when you last bet on each climber
+// Awards: small goals to collect across rounds, kept on this device. [id, name, how to get it]
+const AWARDS = [['summit', 'Summit', 'reach the top'], ['actor', 'Actor', 'dive and get away with it'], ['detective', 'Detective', 'catch someone diving'], ['oracle', 'Oracle', 'win every bet you make, at least two'],
+  ['shark', 'Shark', 'short a climber who falls'], ['winner', 'Top of the table', 'win a round'], ['comeback', 'Comeback', 'slip and still end in profit'], ['busted', 'Busted', 'get caught diving']];
 let hist = [], falls = {}, sent = [], mycalls = new Set(), pushing = false, lettingGo = false, shown = 0, revealAt = 0, floats = [];
 
 /* the browser that runs the round */
@@ -267,7 +298,7 @@ class Host {
 function take(s, me) {                 // a new picture of the round arrives
   const fresh = !view || view.id !== s.id;
   if (!fresh && s.tick < view.tick) return;
-  if (fresh) { hist = []; flash = []; falls = {}; sent = []; mycalls = new Set(); pushing = lettingGo = false; shown = 0; revealAt = 0; floats = []; prev = null; paint.key = ''; $('push').classList.remove('on'); }
+  if (fresh) { hist = []; flash = []; whisper = { at: 0 }; betAt = []; falls = {}; sent = []; mycalls = new Set(); pushing = lettingGo = false; shown = 0; revealAt = 0; floats = []; prev = null; paint.key = ''; $('push').classList.remove('on'); }
   else { prev = { h: view.h, p: view.p }; }
   const old = fresh ? null : view;
   view = { ...s, me, mine: me >= 0 && s.priv[me] ? { cash: s.priv[me][0], pos: s.priv[me][1], spent: s.priv[me][2], done: s.priv[me][3], paid: s.priv[me][4] } : null };
@@ -285,6 +316,19 @@ function take(s, me) {                 // a new picture of the round arrives
       if (at(4)) say(LESSONS[L].intro, 6500);
       else for (const [k, tip] of Object.entries(LESSONS[L].tips)) if (at(+k) && $('say').hidden) say(tip, 4000); }
     if (old.tick < c && s.tick >= c) { sfx.close(); try { navigator.vibrate?.(25); } catch {} say('Bets locked. 15 seconds to the bell'); }
+    if (old.tick < c - 5 * RULES.tps && s.tick >= c - 5 * RULES.tps && me >= 0 && $('say').hidden) say('Bets lock in 5 seconds', 2500);
+    // the last five seconds before bets lock and before the bell tick out loud
+    for (const end of [c, e]) { const was = Math.ceil((end - old.tick) / RULES.tps), now = Math.ceil((end - s.tick) / RULES.tps); if (now !== was && now >= 1 && now <= 5) tone(end === e ? 1320 : 990, end === e ? 1320 : 990, .05, 'square', .035); }
+    // whispers: a price moving fast is the table talking. Said out loud a few times a round, never about your own trades
+    if (me >= 0 && s.tick >= 8 * RULES.tps && s.tick < c && $('say').hidden && performance.now() - whisper.at > 8000) {
+      const back = hist.at(-4), t = performance.now();
+      if (back) for (let j = 0; j < N; j++) {
+        const d = s.p[j] - back[j];
+        if (s.fell[j] >= 0 || s.sum[j] || Math.abs(d) < .08 || t - (betAt[j] ?? -1e9) < 4000 || t - (whisper[j] ?? -1e9) < 15000 || (j === me && view.mine && view.mine.pos[me] < -1)) continue;
+        say(d < 0 ? (j === me ? 'Someone is shorting you. Do they know something?' : `Someone is shorting ${s.names[j]} hard. Dive coming?`) : (j === me ? 'Big money on you. Don’t fall' : `Big money on ${s.names[j]}`), 3500);
+        whisper.at = whisper[j] = t; break;
+      }
+    }
     if (old.tick < e && s.tick >= e && !s.res) { sfx.bell(); try { navigator.vibrate?.([40, 40, 40]); } catch {} say('The bell! Last calls'); }
     if (!old.res && s.res) { sfx.bell(); try { navigator.vibrate?.([40, 40, 40]); } catch {} revealAt = performance.now() + 500; say('Everyone shows their bets'); }
     for (let j = 0; j < N; j++) if (s.sum[j] && !old.sum[j]) say((j === me ? 'You' : s.names[j]) + ' reached the summit');
@@ -314,7 +358,7 @@ const openFor = j => view && view.mine && !view.res && view.tick < RULES.close *
 const queued = j => view?.mine && openFor(j) ? sent.slice(view.mine.done).filter(o => o[0] === j).length : 0;
 const canBet = j => openFor(j) && view.mine.spent[j] + queued(j) * RULES.lot < RULES.cap && view.mine.cash - (sent.length - view.mine.done) * RULES.lot >= 1 && sent.length - view.mine.done < 4;
 const callable = j => view && view.mine && !view.res && j !== view.me && view.fell[j] >= 0 && view.tick < view.fell[j] + RULES.callWindow * RULES.tps;
-function bet(j, side) { if (!canBet(j)) return; sent.push([j, side]); sfx.bet(); act(); paint(); }
+function bet(j, side) { if (!canBet(j)) return; sent.push([j, side]); betAt[j] = performance.now(); sfx.bet(); act(); paint(); }
 function callDive(j) { if (!callable(j) || mycalls.has(j)) return; mycalls.add(j); sfx.call(); act(); paint(); }
 function setPush(on) { on = on && racing(); if (on === pushing) return; pushing = on; $('push').classList.toggle('on', on); act(); }
 let letTimer = 0;
@@ -393,7 +437,7 @@ function paint() {
       const a = el('span', '', up > 0 ? 'You’re up ' : up < 0 ? 'You’re down ' : 'You’re even'), c = el('span', '', 'Cash to bet ');
       if (up) a.append(el('b', up > 0 ? 'up' : 'dn', num(Math.abs(up)))); c.append(el('b', '', num(m.cash))); $('purse').replaceChildren(a, c); } }
   else { $('purse').replaceChildren(); $('purse').dataset.k = ''; }
-  const left = Math.max(0, RULES.length - v.tick / RULES.tps); const idle = mode === 'demo' || screen !== 'play'; setText($('clock'), idle ? '' : v.res ? '0' : String(Math.ceil(left)));
+  const left = Math.max(0, RULES.length - v.tick / RULES.tps); const idle = mode === 'demo' || screen !== 'play'; setText($('clock'), idle ? '' : v.res ? '0' : String(Math.ceil(left))); $('clock').classList.toggle('hot', !idle && !v.res && left > 0 && left <= 10 && !calm);
   setText($('phase'), idle ? '' : v.res ? 'Round over' : left <= 0 ? 'Last calls' : v.tick < RULES.close * RULES.tps ? 'Market open for ' + Math.ceil(RULES.close - v.tick / RULES.tps) + ' s' : 'Bets locked');
   screens(rev);
 }
@@ -440,16 +484,38 @@ function results() {
     const c = calls(i); mid.append((r.pay[i] >= top - .001 ? 'Won the round. ' : '') + (v.fell[i] >= 0 ? (r.dive[i] ? 'Dived' : 'Slipped') + ' at ' + h : v.sum[i] ? 'Reached the summit' : 'Finished at ' + h) + ', ' + own + (v.fell[i] < 0 || !c ? '' : r.dive[i] ? '. Called by ' + c : '. Wrongly called by ' + c));
     b.style.width = Math.min(100, r.pay[i] / Math.max(2, top) * 100) + '%'; b.style.background = COL[i]; tr.append(b); mid.append(tr); d.append(nm, mid, el('div', 'pay n', x(r.pay[i]))); return d;
   }));
-  for (const id of ['endsub', 'why', 'best', 'more']) $(id).hidden = me < 0;
+  for (const id of ['endsub', 'why', 'best', 'more', 'awards']) $(id).hidden = me < 0;
   if (me >= 0) {
     sums(v); why(v);
-    const t = store.get('tally', { n: 0, s: 0 }), b = store.get('best', { x: 0, run: 0, fresh: false });
-    if (store.get('last') !== v.id) { t.n++; t.s += r.pay[me]; b.fresh = t.n > 1 && r.pay[me] > b.x + .001; b.x = Math.max(b.x, r.pay[me]); b.run = r.pay[me] > 1 ? b.run + 1 : 0; store.set('tally', t); store.set('best', b); store.set('last', v.id); if (rank === 1 || b.fresh && r.pay[me] >= 1) party(); }
+    const t = store.get('tally', { n: 0, s: 0 }), b = store.get('best', { x: 0, run: 0, fresh: false }), first = store.get('last') !== v.id;
+    const got = earned(v, rank), had = new Set(store.get('awards', [])), fresh = got.filter(a => !had.has(a));
+    if (first && fresh.length) { store.set('awards', [...had, ...fresh]); sfx.cash(); }
+    paintAwards(got, first ? fresh : [], new Set([...had, ...got]));
+    if (first) { t.n++; t.s += r.pay[me]; b.fresh = t.n > 1 && r.pay[me] > b.x + .001; b.x = Math.max(b.x, r.pay[me]); b.run = r.pay[me] > 1 ? b.run + 1 : 0; store.set('tally', t); store.set('best', b); store.set('last', v.id); if (rank === 1 || b.fresh && r.pay[me] >= 1) party(); }
     const next = t.n < LESSONS.length ? 'Next round you learn: ' + LESSONS[t.n].name : t.n === LESSONS.length ? 'You’ve tried every move. Now beat your best' : '';
     const bits = [...(t.n === 1 ? ['Your first round'] : ['Your best ' + x(b.x), x(t.s / t.n) + ' on average over ' + t.n + ' rounds', b.run > 1 && b.run + ' rounds in profit in a row']), next].filter(Boolean);
     $('best').replaceChildren(b.fresh ? el('b', '', 'New best! ') : '', bits.join(' · '));
   }
   net.paintEnd(); chain.paintEnd(); chain.paintProof();
+}
+
+// which awards this round earned you
+function earned(v, rank) {
+  const r = v.res, me = v.me, m = v.mine, made = gains(v), got = [], bets = m.spent.map((x, j) => x ? made[j] : null).filter(x => x !== null);
+  const calledMe = r.who.some((w, i) => i !== me && w[me] === '1');
+  if (v.sum[me]) got.push('summit');
+  if (r.dive[me]) got.push(calledMe ? 'busted' : 'actor');
+  if ([...r.who[me]].some((c, j) => c === '1' && j !== me && r.dive[j])) got.push('detective');
+  if (bets.length >= 2 && bets.every(x => x > 0)) got.push('oracle');
+  if (m.pos.some((q, j) => j !== me && q < -1 && v.fell[j] >= 0 && made[j] > 0)) got.push('shark');
+  if (rank === 1) got.push('winner');
+  if (v.fell[me] >= 0 && !r.dive[me] && r.pay[me] > 1) got.push('comeback');
+  return got;
+}
+function paintAwards(got, fresh, all) {
+  const name = id => AWARDS.find(a => a[0] === id)[1], left = AWARDS.filter(a => !all.has(a[0])), hint = left[0];
+  $('awards').replaceChildren(...got.map(id => el('span', 'aw' + (fresh.includes(id) ? ' new' : ''), (fresh.includes(id) ? 'New award: ' : '★ ') + name(id))),
+    el('p', '', `Awards found: ${all.size} of ${AWARDS.length}` + (hint ? `. Next to find: ${hint[1]}, ${hint[2]}` : '. You found them all')));
 }
 
 // confetti when you win the round or beat your best
@@ -923,7 +989,7 @@ function frame() {
       if (q < 1) { const y = y0 + (H - 24 - y0) * q * q; cx.save(); cx.translate(bx, y); cx.rotate(calm ? 0 : q * 9); cx.translate(-bx, -y); climber(bx, y, c, t * 3, false, false); cx.restore(); }
       else { fallen(x, c); if (q < 1.5 && !calm) { cx.fillStyle = '#ffe9c9' + Math.round((1.5 - q) * 400).toString(16).padStart(2, '0').slice(-2); for (let k = -2; k < 3; k++) { cx.beginPath(); cx.arc(x + k * 9 * q, H - 20 - (2 - Math.abs(k)) * 5 * q, 5, 0, 7); cx.fill(); } } }
       const k = order.indexOf(j);
-      if (v.res && mode !== 'demo' && nShow >= k) { const d = v.res.dive[j]; badge(x, Math.min(H - 60, yOf(fl.h)), d ? 'DIVED' : 'SLIPPED', d ? '#ff8f78' : '#f0fbf7', '#062b30'); }
+      if (v.res && mode !== 'demo' && nShow >= k) { const d = v.res.dive[j]; const caught = d && v.res.who.some((w, i) => i !== j && w[j] === '1'); badge(x, Math.min(H - 60, yOf(fl.h)), caught ? 'CAUGHT' : d ? 'DIVED' : 'SLIPPED', caught ? '#ffd23f' : d ? '#ff8f78' : '#f0fbf7', '#062b30'); }
       else if (!v.res && now - fl.at < 5000 && now - fl.at > 0 && mode !== 'demo') badge(x, Math.min(H - 60, y0), '?', '#ffd23f', '#062b30');
     }
   }

@@ -1,0 +1,16 @@
+# Render blueprint for the keeper: New > Blueprint, pick this repo, paste DIVE_KEYS_JSON when asked.
+# Devnet and test tokens only. See docs/hosting.md.
+services:
+  - type: web
+    name: dive
+    runtime: docker
+    plan: free
+    region: singapore
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /api/hello
+    numInstances: 1          # tables live in the keeper's memory: never more than one
+    envVars:
+      - key: DIVE_KEYS_JSON  # the contents of ~/.dive-server/DIVE_KEYS_JSON.txt; a secret, never committed
+        sync: false
+      - key: TABLES
+        value: "3"

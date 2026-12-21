@@ -18,7 +18,8 @@ const PORT = +process.env.PORT || 5174, MAX_TABLES = +process.env.TABLES || 4, L
 // Every table and every new seat costs the host a little test SOL, so each address gets PER_IP of those an
 // hour and at most 2 live tables, and new tables wait while the host is below LOW_SOL.
 const PER_IP = +process.env.PER_IP || 30, LOW_SOL = 0.2e9;
-const files = { '/': [path.join(HERE, '../web/index.html'), 'text/html; charset=utf-8'], '/rules.wasm': [path.join(HERE, 'target/wasm32-unknown-unknown/release/dive_rules_wasm.wasm'), 'application/wasm'] };
+const files = { '/': [path.join(HERE, '../web/index.html'), 'text/html; charset=utf-8'], '/rules.wasm': [path.join(HERE, 'target/wasm32-unknown-unknown/release/dive_rules_wasm.wasm'), 'application/wasm'],
+  '/demo.mp4': [path.join(HERE, '../docs/media/dive-demo.mp4'), 'video/mp4'] };
 // id -> { t: Table, kind, owner, boss, names: {seat: name}, pass: {seat: token}, joined (bitmask on Solana), started, next, error, at }
 const tables = new Map();
 const done = x => x.error || ['paid', 'unpaid'].includes(x.t.step);
@@ -192,15 +193,26 @@ setInterval(() => {
 }, 600_000);
 
 // Behind a host's proxy the visitor's address is in a header the proxy sets; otherwise it is the socket's.
+// The first X-Forwarded-For entry is the visitor on hosts with more than one proxy (Render sits behind Cloudflare).
+// A visitor can fake it, which only lets them dodge their own limit: MAX_TABLES and the low-SOL pause still hold.
 const addressOf = req => {
-  const h = req.headers, via = process.env.TRUST_PROXY && (h['fly-client-ip'] || h['cf-connecting-ip'] || h['x-real-ip'] || String(h['x-forwarded-for'] || '').split(',').pop());
+  const h = req.headers, via = process.env.TRUST_PROXY && (h['fly-client-ip'] || h['cf-connecting-ip'] || h['true-client-ip'] || h['x-real-ip'] || String(h['x-forwarded-for'] || '').split(',')[0]);
   return String(via || req.socket.remoteAddress).trim();
 };
 
 http.createServer(async (req, res) => {
   const url = new URL(req.url, 'http://x'), reply = (code, body, type = 'application/json') => { res.writeHead(code, { 'content-type': type, 'cache-control': 'no-store' }); res.end(type === 'application/json' ? JSON.stringify(body) : body); };
   try {
-    if (files[url.pathname]) { const [f, type] = files[url.pathname]; return fs.existsSync(f) ? reply(200, fs.readFileSync(f), type) : reply(404, 'Build it first', 'text/plain'); }
+    if (files[url.pathname]) {
+      const [f, type] = files[url.pathname]; if (!fs.existsSync(f)) return reply(404, 'Build it first', 'text/plain');
+      const body = fs.readFileSync(f), m = type === 'video/mp4' && /^bytes=(\d*)-(\d*)$/.exec(req.headers.range || '');
+      if (type !== 'video/mp4') return reply(200, body, type);
+      // the video plays in any browser and can be scrubbed: answer byte ranges
+      const a = m ? (m[1] ? +m[1] : body.length - +m[2]) : 0, b = m && m[1] && m[2] ? Math.min(+m[2], body.length - 1) : body.length - 1;
+      if (a < 0 || a > b) { res.writeHead(416, { 'content-range': `bytes */${body.length}` }); return res.end(); }
+      res.writeHead(m ? 206 : 200, { 'content-type': type, 'accept-ranges': 'bytes', 'cache-control': 'public, max-age=3600', 'content-length': b - a + 1, ...(m && { 'content-range': `bytes ${a}-${b}/${body.length}` }) });
+      return res.end(body.subarray(a, b + 1));
+    }
     const name = url.pathname.startsWith('/api/') && url.pathname.slice(5);
     if (!name || !Object.hasOwn(api, name)) return reply(404, { error: 'Not found' });
     let body = Object.fromEntries(url.searchParams);
