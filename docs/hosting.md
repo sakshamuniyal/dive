@@ -37,6 +37,8 @@ Then open http://localhost:8080. Settings, all optional:
 
 Records of finished rounds go to `/app/chain/results` inside the container. They're lost when it restarts, unless you mount a volume there. The keeper's log also prints each round's settlement and payout transaction.
 
+Every push to `main` redeploys, and the old keeper gets SIGTERM: it opens no new tables and finishes the requests it is answering, for up to 25 seconds. The page retries if the host answers with its own error page meanwhile. Tables that never got going, from any earlier run, are found on Solana when the keeper starts (and every 10 minutes after) and refunded once the program allows it. So don't push while people are playing.
+
 ## Where to run it
 
 Pick one.

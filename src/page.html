@@ -750,9 +750,16 @@ const chain = {
     return this.lib ??= Promise.all([import('https://esm.sh/@solana/web3.js@1.99.0'), import('https://esm.sh/tweetnacl@1.0.3'), import('https://esm.sh/bs58@6.0.0')])
       .then(([w3, nacl, bs58]) => ({ ...w3, nacl: nacl.default ?? nacl, bs58: bs58.default ?? bs58 }));
   },
+  // A host that is restarting or waking up answers with its own error page instead of JSON: wait and ask again.
+  // Asking twice is safe: the keeper hands back the same table or seat, and a join it already sent counts once.
   async api(name, body, q = {}) {
-    const r = await fetch('/api/' + name + (body ? '' : '?' + new URLSearchParams({ id: this.p?.id ?? '', ...q })), body ? { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) } : {});
-    const j = await r.json(); if (j.error) throw new Error(j.error); return j;
+    for (let k = 0; ; k++) {
+      const r = await fetch('/api/' + name + (body ? '' : '?' + new URLSearchParams({ id: this.p?.id ?? '', ...q })), body ? { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) } : {});
+      let j = null; try { j = JSON.parse(await r.text()); } catch {}
+      if (j) { if (j.error) throw new Error(j.error); return j; }
+      if (k >= 3) throw new Error('The game server didn’t answer. It may be restarting, so try again in a minute');
+      await pause(2000 * (k + 1));
+    }
   },
   key(L) {
     const k = store.get('chainkey', null); if (k) return L.Keypair.fromSecretKey(Uint8Array.from(k));

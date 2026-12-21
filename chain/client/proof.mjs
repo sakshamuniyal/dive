@@ -10,6 +10,7 @@ const yes = b => b ? 'yes' : 'no';
 const rows = [], notes = [], stopped = [];
 // why a table stopped, in plain words
 const why = e => /^nobody joined/.test(e) ? 'Nobody joined: the person never sent their join (in testing, an entry turned down in the wallet, or one asked for and left unsigned), so the bots’ entries went back.'
+  : /^the keeper restarted/.test(e) ? 'The keeper restarted (a redeploy) before the round began, which dropped the timer that would have refunded it; the next run found the table on Solana and refunded it.'
   : /^start never confirmed/.test(e) ? `The \`start\` transaction was dropped (${e.replace('start never confirmed ', '')}) while testing the keeper on a container held to Render’s free limits; fixed since by resending dropped transactions.` : e + '.';
 for (const f of fs.readdirSync(dir).filter(f => f.endsWith('.json')).sort()) {
   const r = JSON.parse(fs.readFileSync(path.join(dir, f)));
