@@ -39,7 +39,7 @@ Working: solo rounds against bots, half-speed mode, calling dives, the reveal an
 
 Without the keeper, "Play with friends" falls back to a live-connection feature of Claude artifacts (`window.claude`), so on a plain local page the button stays hidden.
 
-New players get one lesson a round for their first three rounds (climb, bet on others, dive and call). The keeper is ready to host as a container with its own keys and per-address limits; it needs a host chosen (`docs/hosting.md`). A captioned demo video and the proof page are in `docs/`.
+New players get one lesson a round for their first three rounds (climb, bet on others, dive and call), whispers when prices move fast, and awards to collect. The repo is public at https://github.com/sakshamuniyal/dive (local `dev` tracks `origin/main`), and the keeper deploys to Render from `render.yaml`. `docs/submission.md` holds the form answers, `docs/project-guide.md` the technology guide, and `docs/` the proof page and demo video.
 
 ## Known problems, in order
 
@@ -59,7 +59,7 @@ New players get one lesson a round for their first three rounds (climb, bet on o
 
 ## On-chain plan
 
-The spike answered the design's open questions yes (`docs/spike.md`), and `open_table` through `payout` is built in `chain/` and deployed as `7zZyyVkyvWXLHQfah1sbQK6tTKETEoKPzUekEUNu79C`. The keeper, the page's on-chain mode and tables shared by link work locally, and the keeper runs as a container on its own keys. Next: deploy it once a host is chosen (`docs/hosting.md`).
+The spike answered the design's open questions yes (`docs/spike.md`), and `open_table` through `payout` is built in `chain/` and deployed as `7zZyyVkyvWXLHQfah1sbQK6tTKETEoKPzUekEUNu79C`. The keeper, the page's on-chain mode and tables shared by link work locally, and the keeper runs as a container on its own keys. It deploys to Render from `render.yaml` (`docs/hosting.md`).
 
 - Versions that compile and run on devnet (17 Dec 2026): `ephemeral-rollups-sdk` 0.18.2 with Anchor **1.1.2** (not 1.0.2 — too old for this SDK), `hydra-api` 0.2.2. Devnet rollup runs validator 2.1.3. SDK 0.20.1 is newer but needs Anchor ≥ 1.2.2 and is untested. Check for newer releases before pinning.
 - Deploys must be SBPF v3: `cargo-build-sbf --tools-version v1.54 --arch v3`. The Solana CLI here (3.1.10) cannot deploy a v3 object, so `spike/deploy.mjs` deploys through the loader directly. Upgrading the CLI would remove that workaround.

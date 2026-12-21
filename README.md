@@ -6,11 +6,12 @@ Six climbers race up a cliff. Everyone secretly backs and shorts everyone else's
 
 An entry for **Solana Blitz v11** (MagicBlock), theme *Play the Market: Entertainment Finance*. It runs on Solana devnet and MagicBlock's private rollup, with test tokens only.
 
-[![A real round on devnet: 74 seconds, captioned, works on mute](docs/media/dive-poster.jpg)](docs/media/dive-demo.mp4)
+[![A real round on devnet: 82 seconds, captioned, works on mute](docs/media/dive-poster.jpg)](docs/media/dive-demo.mp4)
 
-- **Watch:** [a real round on devnet](docs/media/dive-demo.mp4), 74 seconds with captions, made to work on mute.
+- **Watch:** [a real round on devnet](docs/media/dive-demo.mp4), 82 seconds with captions, made to work on mute.
 - **Play:** run the keeper (below), or the hosted link once it's up. One click, no wallet. Bots, labelled as bots, fill any empty seat.
 - **Proof:** [docs/proof.md](docs/proof.md) lists every devnet round, with links to its table and payout on the explorer.
+- **How it's built:** [docs/project-guide.md](docs/project-guide.md) covers every technology used and why.
 - **Program:** [`7zZyyVkyvWXLHQfah1sbQK6tTKETEoKPzUekEUNu79C`](https://explorer.solana.com/address/7zZyyVkyvWXLHQfah1sbQK6tTKETEoKPzUekEUNu79C?cluster=devnet) on devnet.
 
 ## How a round goes
@@ -20,7 +21,7 @@ An entry for **Solana Blitz v11** (MagicBlock), theme *Play the Market: Entertai
 3. **Dive.** Short yourself, then hold Let go. A right call costs the diver; a wrong call costs the caller.
 4. **Reveal and payout.** Every bet flips open. The program scores the round and pays from the vault on Solana. Your browser replays the round from the published seed and moves, and shows whether it matches.
 
-New players learn one move a round: climbing first, then betting on others, then the dive and the call.
+New players learn one move a round: climbing first, then betting on others, then the dive and the call. During a round the wall whispers when a price moves fast ("Someone is shorting Kit hard. Dive coming?"), and the results hand out awards to collect, like Detective for catching a diver or Actor for getting away with a dive.
 
 ## Where MagicBlock comes in
 
@@ -55,7 +56,7 @@ cd chain && npm install && npm run wasm
 npm run keeper     # http://localhost:5174
 ```
 
-The keeper uses devnet keys in `~/.dive-devnet/`, outside the repo. To put it on a public server, see [docs/hosting.md](docs/hosting.md). It ships as a container that takes its keys as one secret.
+The keeper uses devnet keys in `~/.dive-devnet/`, outside the repo. To put it on a public server, see [docs/hosting.md](docs/hosting.md). It ships as a container that takes its keys as one secret, and `render.yaml` sets it up on Render.
 
 ## Repo map
 

@@ -1,0 +1,42 @@
+# Solana Blitz v11: submission answers
+
+Copy each field into the Proof of Work form. Replace `RENDER_URL` with the Render address once it's live (for example `https://dive-abcd.onrender.com`).
+
+## Project name
+
+Dive
+
+## Description
+
+Dive is a 60-second party game where every climber is a stock. Six players race up a cliff while secretly backing and shorting each other, including themselves. Short yourself, then let go on purpose: that's a dive, and to the table it looks exactly like a slip. Everyone gets five seconds to call it. At the bell every bet flips open and the pot is split by chips left.
+
+The game only works if bets and slips stay secret, so each round runs on MagicBlock's Private Ephemeral Rollup (TEE). The table is delegated for the round. Each player's seat (chips, bets, salt) is readable only by that player's key, and the seed by nobody until the bell, through ER-local permissions. MagicBlock VRF supplies the randomness, mixed with every player's secret salt, so neither the host nor the VRF service knows the seed. A Hydra crank ticks the round four times a second, and players send a move every 250 ms with no fees or wallet pop-ups. At the bell the program scores the round, publishes the seed and every move, commits back to Solana, and pays out from a vault that never leaves Solana. Your browser replays the round in WebAssembly and checks the result. Play solo against labelled bots or with friends by link. Devnet test tokens only.
+
+## Categories (pick three)
+
+Games · Privacy · DeFi
+
+## Project website
+
+RENDER_URL
+
+## GitHub Project Repo
+
+https://github.com/sakshamuniyal/dive
+
+## Pitch & Demo
+
+RENDER_URL/demo.mp4
+
+The 82-second captioned video of a real devnet round, served by the game's own site. A YouTube link works too, if you upload `docs/media/dive-demo.mp4` there.
+
+## Explorer link (integration proof)
+
+https://explorer.solana.com/address/7zZyyVkyvWXLHQfah1sbQK6tTKETEoKPzUekEUNu79C?cluster=devnet
+
+The program on devnet. Its transactions show tables opening, delegating to MagicBlock, committing back and paying out. `docs/proof.md` lists every round with links to its table and payout.
+
+## On-chain addresses
+
+- `7zZyyVkyvWXLHQfah1sbQK6tTKETEoKPzUekEUNu79C`: the Dive program (devnet)
+- `GGGvegH1B3GSkJRuicgYeHsdhoh6hA46c15CVenrtWPo`: the hosted keeper's wallet, which opens tables and pays their fees

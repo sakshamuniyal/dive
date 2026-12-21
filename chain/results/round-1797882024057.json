@@ -1,0 +1,15 @@
+{
+ "at": "2026-12-21T19:40:25.022Z",
+ "program": "7zZyyVkyvWXLHQfah1sbQK6tTKETEoKPzUekEUNu79C",
+ "id": 1797882024057,
+ "table": "AKqxEDGmM1muRL9JXFctAESqRt7P9b4ru6jdeKTeCU7d",
+ "pot": "F1BGF3SiMknZmMQboLfVkNcpbzRE2Bftk7GHtUBembM2",
+ "entry": 10000000,
+ "people": [
+  4
+ ],
+ "kind": "solo",
+ "step": "to-rollup",
+ "error": "start never confirmed 5ABYyULkaYEybyfEfrquPtXTq5oUStZAHwZP1UP68fhb4QWy2zHTDHy2CLKJvgUbSUBJKehSy2i9PyNcvfyb8ACJ",
+ "refund": "41ghRwtSDME1gTfHd54k7H4HMpGdwE3vPX9GKT8yzBzrcL6fPYCrQHKYHQyF2D2n5WKULYxjs1WNeLRn22u17X3j"
+}

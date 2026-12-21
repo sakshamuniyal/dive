@@ -22,7 +22,7 @@ def remap(t):
         if t <= a: break
         out += (min(t, b) - a) / k
     return out
-END = frames[-1]['t'] - T0 + 1.5
+END = max(frames[-1]['t'] - T0, min(ev['end'], ev.get('proof', ev['end'])) + 10.5) + 1.5
 TITLE = 3.5
 
 # the phone track: every frame held until the next, on the new clock
@@ -44,6 +44,7 @@ if 'Dived' in mine and called: VERDICT = ('Caught.', f'{words.get(int(called.gro
 elif 'Dived' in mine: VERDICT = ('Nobody called it.', 'The dive paid.\n' + end_ev.get('head', ''))
 else: VERDICT = ('The reveal.', end_ev.get('head', ''))
 print('verdict', VERDICT, '| dive', DIVE_PAYS)
+END_AT = min(ev['end'], ev.get('proof', ev['end']))   # the results card, whichever marker came first
 caps = [  # (raw start, headline, lines)
     (0, 'Every climber is a stock.', 'Six climbers, 60 seconds, secret bets.\nYou can short anyone, even yourself.'),
     (ev['click'], 'One click. No wallet.', 'The browser makes a throwaway key.\nThe entry goes into a vault on Solana.'),
@@ -56,9 +57,11 @@ caps = [  # (raw start, headline, lines)
     (fall, 'Slip or dive?', 'Everyone gets 5 seconds to call it.\nA wrong call costs the caller.'),
     (ev['locked'], 'Bets lock at 45 seconds.', 'Prices are public.\nBets stay private until the bell.'),
     (bell, 'The bell. Every bet flips open.', 'Each fall is stamped\nslipped or dived.'),
-    (ev['end'], *VERDICT),
-    (ev['proof'], 'Checked, and paid on Solana.', 'The browser replays the round from\nthe seed and moves published at\nthe bell. The payout is on devnet.'),
+    (END_AT, *VERDICT),
+    (END_AT + 3.5, 'Checked, and paid on Solana.', 'The browser replays the round from\nthe seed and moves published at\nthe bell. The payout is on devnet.'),
+    (END_AT + 7.0, 'Play again.', 'Awards to collect, a best to beat.\nSolo, on Solana, or with friends\nby link.'),
 ]
+caps.sort(key=lambda c: c[0])
 BC = S + '/font/bc800.ttf'; BR = S + '/font/b500.ttf'
 filters = []
 def txt(name, s):

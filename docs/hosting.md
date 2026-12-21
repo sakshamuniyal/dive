@@ -52,7 +52,7 @@ podman run -d --restart=always --name dive -p 127.0.0.1:8080:8080 -e DIVE_KEYS_J
 
 ### Render or Fly.io (no server to look after)
 
-- **Render**: push the repo to GitHub, then *New → Web Service → Docker*. Add `DIVE_KEYS_JSON` as a secret environment variable, and keep it at one instance. Free instances sleep when idle, so the first visit after a quiet spell waits about a minute.
+- **Render** (what Dive uses): `render.yaml` describes the service. In Render choose *New → Blueprint*, pick the repo, and paste `DIVE_KEYS_JSON` when asked. Pushing to `main` redeploys. The free plan sleeps after 15 quiet minutes, so the first visit after that waits about a minute, and it has a tenth of a CPU. Two tables at once (one with two people) played to payout on a container held to those limits, so `render.yaml` sets `TABLES=2`. Raise it on a paid plan.
 - **Fly.io**: `fly launch --no-deploy` (it finds the Dockerfile; internal port 8080), then `fly secrets set DIVE_KEYS_JSON="$(cat ~/.dive-server/DIVE_KEYS_JSON.txt)"`, then `fly scale count 1` and `fly deploy`.
 
 ### This laptop, for a few hours

@@ -70,7 +70,7 @@ async function run(x) {                  // everything after the people have joi
 // A table that never finishes gives every entry back once the program allows it.
 function giveBack(x) {
   if (!x.joined) return;                 // nobody paid in, so there is nothing to return
-  refund(x.t.a, s => log(x.t.id, s)).then(sig => log(x.t.id, 'refunded ' + sig), e => log(x.t.id, 'refund failed: ' + e.message));
+  refund(x.t.a, s => log(x.t.id, s)).then(sig => { log(x.t.id, 'refunded ' + sig); save(`round-${x.t.id}.json`, { ...x.t.report, kind: x.kind, step: x.t.step, error: x.error, refund: sig }); }, e => log(x.t.id, 'refund failed: ' + e.message));
 }
 
 const info = (x, seat) => ({ id: String(x.t.id), kind: x.kind, seat, pass: x.pass[seat], table: x.t.a.table.toBase58(), pot: x.t.a.pot.toBase58(), sealed: x.t.a.sealed.toBase58(), seats: x.t.a.seats.map(String) });

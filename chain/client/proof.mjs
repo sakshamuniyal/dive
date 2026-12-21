@@ -7,12 +7,17 @@ const addr = a => `[${a.slice(0, 6)}…](${X}address/${a}${Q})`, tx = s => `[${s
 const sigOf = p => typeof p === 'string' ? p : Array.isArray(p) ? p.find(x => !x.err)?.sig : null;
 const yes = b => b ? 'yes' : 'no';
 
-const rows = [], notes = [];
+const rows = [], notes = [], stopped = [];
 for (const f of fs.readdirSync(dir).filter(f => f.endsWith('.json')).sort()) {
   const r = JSON.parse(fs.readFileSync(path.join(dir, f)));
   if (f.startsWith('refund')) { notes.push(`- **Refund** (${f}): a table whose round never finished. The program refused \`refund\` before its 20-minute timeout${r.earlyRefused ? '' : ' (not checked)'}, then returned every entry exactly: ${yes(r.ok)}. Table ${addr(r.table)}, refund ${tx(sigOf(r.refund) || '')}.`); continue; }
   const s = r.settlement || {}, people = r.people || [], kind = r.kind || (people.length ? 'solo' : 'bots');
   const idle = /idle/.test(r.note || ''), payout = sigOf(s.payoutTx);
+  if (r.error) {   // a table that stopped before its round could finish: its entries came back through refund
+    stopped.push(r.error.replace(/[1-9A-HJ-NP-Za-km-z]{60,}/g, s => s.slice(0, 6) + "…"));
+    rows.push(`| ${r.at.slice(0, 16).replace('T', ' ')} | ${kind}, stopped³ | ${people.length} | – | – | – | ${r.refund ? 'refunded' : 'not yet'} | ${addr(r.table)} | ${r.refund ? tx(sigOf(r.refund)) : '–'} |`);
+    continue;
+  }
   const paidRight = s.matches || s.recheck?.matches;
   rows.push(`| ${r.at.slice(0, 16).replace('T', ' ')} | ${kind}${idle ? ', idle²' : ''} | ${people.length} | ${r.result?.ticks ?? '?'} | ${r.acts ? `${r.acts.ok}/${r.acts.sent}` : '–'} | ${yes(r.result?.replayMatches)} | ${yes(paidRight)}${s.recheck && !s.matches ? '¹' : ''} | ${addr(r.table)} | ${payout ? tx(payout) : '–'} |`);
 }
@@ -38,7 +43,7 @@ ${rows.join('\n')}
 ¹ The first check compared bot wallet balances before and after, and another table using the same bot wallets settled at the same time. Checked again from the payout transaction itself: right to the unit. The first result is kept in the record.
 
 ² A test table whose bots made no moves, run while chasing a stalled round.
-
+${stopped.length ? `\n³ Stopped before play (${[...new Set(stopped)].join('; ')}). The payout column links the \`refund\` that returned every entry. Found while testing the keeper on a container held to Render's free limits; fixed since by resending dropped transactions.\n` : ''}
 ${notes.join('\n')}
 
 ## Check one yourself
