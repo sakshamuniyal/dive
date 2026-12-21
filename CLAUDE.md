@@ -38,7 +38,7 @@ There are no npm dependencies. Needs Node 18 or newer.
 
 Working: solo rounds against bots, half-speed mode, calling dives, the reveal and the results screen, all in the browser. On-chain: the full program is on devnet. Served by the keeper (`chain/keeper.mjs`), the page offers "Play on Solana devnet": one person and five labelled bots at a real table, with entries in a vault on Solana, play on MagicBlock's private rollup, a browser replay check and an automatic payout. It also offers "Play with friends": a table shared by link (`/?t=<id>`), where up to six people join and labelled bots take the empty seats when its maker presses Start. Either can use your own wallet ("Use my own wallet", found through the Wallet Standard): it signs the join, paying the entry, and receives the payout, while the browser key still signs moves. `join` already takes payer, play key and payee separately, so this needed no program change.
 
-Pressing Play again after a reload picks up the same table (the keeper resumes it, or re-offers the join if the entry never landed). Errors and events show as toasts; the setup screen has a progress bar, a timer, tips and Try again; a background tab gets a notification when the round starts or pays. On a phone with no wallet, the wallet list offers "Open in Phantom" and "Open in Solflare".
+The page talks like a trading floor (tickers, Long/Short, PnL, tiers from Liquidated to God candle, a PnL card to share), plays a beat that speeds up toward the bell, and has sound on by default behind a speaker button (the first tap anywhere unlocks audio on phones). Pressing Play again after a reload picks up the same table (the keeper resumes it, or re-offers the join if the entry never landed). Errors and events show as toasts; the setup screen has a progress bar, a timer, tips and Try again; a background tab gets a notification when the round starts or pays. On a phone with no wallet, the wallet list offers "Open in Phantom" and "Open in Solflare".
 
 Without the keeper, "Play with friends" falls back to a live-connection feature of Claude artifacts (`window.claude`), so on a plain local page the button stays hidden.
 
@@ -82,4 +82,4 @@ The spike answered the design's open questions yes (`docs/spike.md`), and `open_
 
 - Change one rule at a time, then run `npm test` and compare.
 - Label bots as bots in the interface.
-- Plain words in the interface. It has to work on a 360px phone.
+- Degen voice, plain meaning: tickers, long/short, PnL, rug and whale talk are fine where the meaning stays obvious; the lessons and the rules stay in plain words. The mechanic is always called a dive. It has to work on a 360px phone.

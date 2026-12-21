@@ -2,7 +2,15 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Dive prototype</title>
+<title>Dive · long, short, or rug yourself</title>
+<meta name="description" content="A 60-second party game on Solana devnet. Six climbers race up a cliff while everyone longs and shorts each other, including themselves. Short yourself and let go: that's a dive.">
+<meta name="theme-color" content="#062b30">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 44 44'%3E%3Ccircle cx='22' cy='22' r='22' fill='%23062b30'/%3E%3Ccircle cx='22' cy='22' r='19.6' fill='%230b3a40' stroke='%23ffd23f' stroke-width='2.2'/%3E%3Cpath transform='translate(-1.6 .4)' d='M12.5 12.5c11 0 14.5 5 14.5 18.5m-6-5.5 6 6.5 6-6.5' fill='none' stroke='%23ffd23f' stroke-width='5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="apple-touch-icon" href="/icon.png">
+<meta property="og:title" content="Dive · long, short, or rug yourself">
+<meta property="og:description" content="Six climbers, one cliff, 60 seconds. Every climber is a stock and you can short yourself. Free on Solana devnet with MagicBlock.">
+<meta property="og:image" content="https://raw.githubusercontent.com/sakshamuniyal/dive/main/docs/media/dive-poster.jpg">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="claude:search" content="A 60-second party game where six climbers race up a cliff while everyone secretly buys and shorts each other's stock, including their own. Hold to push, let go to fall on purpose, and call out anyone who dived. Play against bots or live with friends. A teal cliff under an orange sky, with six climbers on ropes and a price flag beside each. Also: climbing game, trading game, bluffing game, social deduction.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@500;600&display=swap">
@@ -40,7 +48,9 @@ button:disabled{cursor:default}
 #bar h1{font-size:30px;font-weight:800;line-height:1}
 #phase{font-size:15px;color:var(--soft);line-height:1.2;flex:1}
 #clock{font-size:38px;line-height:1;font-variant-numeric:tabular-nums;min-width:1.2em;text-align:right}
-#mute{background:none;color:var(--soft);padding:0 8px;font-size:15px}
+#mute{background:none;color:var(--ink);min-width:44px;padding:0 6px;display:grid;place-items:center}
+#mute svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#mute .spk{fill:currentColor}#mute[aria-pressed=true]{color:var(--soft)}#mute[aria-pressed=true] .on,#mute[aria-pressed=false] .off{display:none}
 #wall{position:relative;flex:none;height:clamp(200px,40vw,320px);background:#ff9e6d}
 #app.on #wall{flex:1 1 0;height:auto;min-height:240px;max-height:600px}
 #wall canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
@@ -56,16 +66,15 @@ button:disabled{cursor:default}
 </style>
 <div id="toasts" aria-live="polite"></div>
 <div id="app">
-<header id="bar"><h1>Dive</h1><div id="phase" aria-live="polite"></div><button id="mute" aria-pressed="false">Sound on</button><div id="clock" class="n"></div></header>
+<header id="bar"><h1>Dive</h1><div id="phase" aria-live="polite"></div><button id="mute" aria-pressed="false" aria-label="Mute sound" title="Sound (M)"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="spk" d="M3.5 9.5h3.8L12 5.6v12.8l-4.7-3.9H3.5z"/><path class="on" d="M15.6 9a4.4 4.4 0 0 1 0 6M18.3 6.4a8.2 8.2 0 0 1 0 11.2"/><path class="off" d="m16 9.5 5 5m0-5-5 5"/></svg></button><div id="clock" class="n"></div></header>
 <main>
 <div id="wall"><canvas id="cv" aria-label="Six climbers on a cliff, with a price flag beside each rope" role="img"></canvas><div id="say" aria-live="polite" hidden></div></div>
 
 <style>
 #tiles{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;padding:6px var(--gut)}
-.t{background:var(--panel);border-radius:10px;padding:6px 5px;display:flex;flex-direction:column;gap:4px;text-align:center;border:2px solid transparent}
+.t{background:var(--panel);border-radius:10px;padding:7px 4px 6px;display:flex;flex-direction:column;gap:4px;text-align:center;border:2px solid transparent;box-shadow:inset 0 4px 0 var(--c,transparent)}
 .t.me{border-color:var(--me)}
-.t .who{font-size:16px;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:flex;align-items:center;justify-content:center;gap:5px}
-.t .who i{width:10px;height:10px;border-radius:50%;flex:none}
+.t .who{font-size:16px;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:flex;align-items:center;justify-content:center;gap:5px;letter-spacing:.01em}
 .t .who span{overflow:hidden;text-overflow:ellipsis}
 .t .tag{font-size:13px;color:var(--soft);line-height:1}
 .t .px{font-size:30px;line-height:1;font-variant-numeric:tabular-nums}
@@ -81,7 +90,9 @@ button:disabled{cursor:default}
 .t button:disabled{background:#164a51;color:#7fb0ae}
 .t .c{background:var(--sun);min-height:92px;line-height:1.1;font-size:19px}
 .t.out .px{color:var(--soft)}
-@media(max-width:699px){.t .fin{font-size:13px;line-height:1.1}.t .fin .full{display:none}.t .fin .brief{display:block;font:600 13px/1.1 "Barlow Condensed",Barlow,system-ui,sans-serif;white-space:nowrap}.t .fin b{display:block;line-height:1}.t svg{display:none}.t button{font-size:16px}.t .who{gap:3px;font-size:15px}.t .who i{width:8px;height:8px}.t .c{font-size:17px}.t button .full{display:none}.t .pos .full{display:none}.t .pos .brief{display:inline}.t .pos{font-family:"Barlow Condensed",Barlow,system-ui,sans-serif;font-weight:600}}
+.t .px.up{animation:pxup .7s ease-out}.t .px.dn{animation:pxdn .7s ease-out}
+@keyframes pxup{0%{color:var(--buy);transform:translateY(-2px) scale(1.1)}}@keyframes pxdn{0%{color:var(--short);transform:translateY(2px) scale(1.1)}}
+@media(max-width:699px){.t .fin{font-size:13px;line-height:1.1}.t .fin .full{display:none}.t .fin .brief{display:block;font:600 13px/1.1 "Barlow Condensed",Barlow,system-ui,sans-serif;white-space:nowrap}.t .fin b{display:block;line-height:1}.t svg{display:none}.t button{font-size:16px}.t .who{gap:3px;font-size:15px}.t .c{font-size:17px}.t button .full{display:none}.t .pos .full{display:none}.t .pos .brief{display:inline}.t .pos{font-family:"Barlow Condensed",Barlow,system-ui,sans-serif;font-weight:600}}
 @media(min-width:700px){#tiles{gap:8px}.t{padding:8px}.t .px{font-size:36px}.t .who{font-size:19px}.t .pos{font-size:15px}}
 </style>
 <section id="tiles" aria-label="Stocks"></section>
@@ -107,7 +118,7 @@ button:disabled{cursor:default}
 @keyframes teach{50%{box-shadow:0 0 0 3px var(--sun),0 0 16px #ffd23fcc}}
 #purse{display:flex;flex-wrap:wrap;gap:2px 18px;justify-content:center;padding:0 var(--gut) 10px;font-size:15px;color:var(--soft)}
 #purse b{color:var(--ink);font-size:18px;font-variant-numeric:tabular-nums}
-#purse .up{color:var(--buy)}#purse .dn{color:var(--short)}
+#purse .up{color:var(--buy)}#purse .dn{color:var(--short)}#purse .pnl{color:var(--ink);font-weight:600}
 #purse.pop{animation:pop .5s}
 @keyframes pop{30%{transform:scale(1.08)}}
 @media(max-width:699px){#purse{gap:2px 10px;font-size:14px}#purse b{font-size:16px}}
@@ -179,23 +190,23 @@ input[type=text]{background:#062b30;border:1.5px solid var(--line);border-radius
 </style>
 <section class="card" id="start">
 <h2>Every climber is a stock. You can short yourself.</h2>
-<p class="lede">Six climbers race up a cliff for 60 seconds while everyone secretly bets on who makes it. Finish with the most chips.</p>
-<div class="modes"><button class="go" id="solo">Play now<small>Against bots. Your first rounds teach you</small></button><button class="alt" id="onchain" hidden>Play on Solana devnet<small>A real table on MagicBlock, free test tokens</small></button><button class="alt" id="friends" hidden>Play with friends<small>Send them a link</small></button></div>
+<p class="lede">Six climbers race up a cliff for 60 seconds while everyone secretly longs and shorts them, themselves included. Short yourself, then let go: that’s a rug. Most chips at the bell wins.</p>
+<div class="modes"><button class="go" id="solo">Play now<small>Against bots. Your first rounds teach you</small></button><button class="alt" id="onchain" hidden>Ape in on Solana<small>A devnet table on MagicBlock, free DIVE</small></button><button class="alt" id="friends" hidden>Play with friends<small>Send them a link</small></button></div>
 <div class="wallet" id="wallet" hidden><p id="walletsay"></p><div class="wl" id="walletlist" hidden></div></div>
 <label style="margin-top:4px"><input type="checkbox" id="slow"> Half speed</label>
 <ol class="how">
 <li><svg viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="22" fill="#0b3a40"/><path d="M22 33V12M13.5 20.5 22 12l8.5 8.5" fill="none" stroke="#ffd23f" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></svg><b>Climb</b><span>Hold <em>Push</em> to go faster. Near the top you slip more.</span></li>
-<li><svg viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="22" fill="#0b3a40"/><path d="M15 31V14m-5.5 5.5L15 14l5.5 5.5" fill="none" stroke="#8fe3d2" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M29 13v17m-5.5-5.5L29 30l5.5-5.5" fill="none" stroke="#ff8f78" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg><b>Bet</b><span><em>Back</em> climbers you think make it. <em>Short</em> the ones you think fall.</span></li>
-<li><svg viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="22" fill="#0b3a40"/><path d="M12 12c11 0 15 5 15 19m-6-5.5 6 6.5 6-6.5" fill="none" stroke="#ff8f78" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg><b>Dive</b><span>Short yourself, then let go on purpose. If nobody calls it, you cash in.</span></li>
+<li><svg viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="22" fill="#0b3a40"/><path d="M15 31V14m-5.5 5.5L15 14l5.5 5.5" fill="none" stroke="#8fe3d2" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M29 13v17m-5.5-5.5L29 30l5.5-5.5" fill="none" stroke="#ff8f78" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg><b>Trade</b><span><em>Long</em> climbers you think make it. <em>Short</em> the ones you think fall.</span></li>
+<li><svg viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="22" fill="#0b3a40"/><path d="M12 12c11 0 15 5 15 19m-6-5.5 6 6.5 6-6.5" fill="none" stroke="#ff8f78" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg><b>Dive</b><span>Short yourself, then let go on purpose: a rug pull. If nobody calls it, you cash in.</span></li>
 </ol>
 <details id="rulesmore"><summary>All the rules</summary>
 <ul class="rules">
 <li><b>Climb</b>Hold to push. You climb faster and slip more, above all near the top. Your climb only pays you if you back yourself.</li>
-<li><b>Bet</b>Back a climber and you win if they don’t fall, more the higher they finish. Short them and you win if they fall. Each button shows what 100 chips would win.</li>
+<li><b>Long or short</b>Long a climber and you win if they don’t fall, more the higher they finish. Short them and you win if they fall. Each button shows what 100 chips would win.</li>
 <li><b>Dive</b>Tap Plan dive on your own card to short yourself, then hold Let go. To everyone else it looks like a slip.</li>
 <li><b>Call it</b>When someone falls, you have 5 seconds to call a dive. A right call wins you up to 100 chips. A wrong call costs you 100.</li>
 <li><b>Price</b>The big number on each card. It’s what the table thinks that climber finishes at, out of 100, and it moves with every bet.</li>
-<li><b>Payout</b>At the bell every bet flips open. Everyone repays a 500-chip loan, and the pot is split by the chips left.</li>
+<li><b>Payout</b>At the bell every bet flips open. Everyone repays a 500-chip loan, and the pot is split by the chips left. Bets close 15 seconds before the bell.</li>
 </ul></details>
 </section>
 
@@ -221,7 +232,7 @@ input[type=text]{background:#062b30;border:1.5px solid var(--line);border-radius
 </section>
 
 <style>
-#end h2 em{font-style:normal}
+#end h2 em{font-style:normal}#endhead.up em{color:var(--buy)}#endhead.dn em{color:var(--short)}
 #end .lede{margin-top:4px}
 .why{list-style:none;margin:16px 0 4px;padding:0;display:grid;gap:8px}
 .why li{display:grid;grid-template-columns:3.6em minmax(0,1fr);gap:10px;align-items:baseline;font-size:17px;line-height:1.3}
@@ -239,6 +250,7 @@ input[type=text]{background:#062b30;border:1.5px solid var(--line);border-radius
 .res .pay small{display:block;font:600 14px/1.1 Barlow,system-ui,sans-serif;color:var(--soft);white-space:nowrap}
 .res .top .nm,.res .top .pay{color:var(--sun)}
 #party{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:5}
+@media(max-width:520px){#end .row .go{flex:1 1 100%}#end .row .alt{flex:1 1 0;padding:0 10px}}
 @media(max-width:600px){.res>div{grid-template-columns:3.6em minmax(0,1fr) 3.2em;gap:8px}.res .why{font-size:15px}}
 .sums{width:100%;max-width:620px;margin:0 0 18px;border-collapse:collapse;font-size:16px;line-height:1.25}
 .sums caption{text-align:left;font:700 24px/1.1 "Barlow Condensed",Barlow,system-ui,sans-serif;padding:4px 0 6px}
@@ -255,7 +267,7 @@ input[type=text]{background:#062b30;border:1.5px solid var(--line);border-radius
 <p class="best" id="best"></p>
 <div class="awards" id="awards"></div>
 <p class="note" id="proof" hidden></p>
-<div class="row"><button class="go" id="again">Play again</button><button class="alt" id="home">Back to rules</button></div>
+<div class="row"><button class="go" id="again">Play again</button><button class="alt" id="share">Share PnL</button><button class="alt" id="home">Back to rules</button></div>
 <h3>Everyone’s round</h3>
 <div class="res" id="res"></div>
 <details id="more"><summary>How your round added up</summary><table class="sums" id="sums"><tbody></tbody></table></details>
@@ -310,20 +322,72 @@ function notify(text, kind = 'info', o = {}) {
   if ('Notification' in window && Notification.permission === 'granted') try { const n = new Notification('Dive', { body: (o.title ? o.title + '. ' : '') + text, tag: 'dive' }); n.onclick = () => { focus(); n.close(); }; } catch {}
 }
 document.addEventListener('visibilitychange', () => { if (!document.hidden) document.title = TITLE; });
+const tkr = n => '$' + String(n).replace(/\s+/g, '').toUpperCase();          // every climber trades under a ticker
 const and = a => a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + a.at(-1);
 const num = x => Math.round(x).toLocaleString('en-US');
 
-/* ---------- sound ---------- */
-let ac = null, muted = store.get('mute', false);
-const wake = () => { try { ac ??= new AudioContext(); ac.resume(); } catch {} };
+/* ---------- sound: on unless you turn it off ----------
+   Browsers only let a page make sound after a tap or a key, so the first one anywhere starts it. On iPhones a silent
+   sound played inside that tap unlocks audio, and the 'playback' session lets it play with the ringer switch on silent. */
+let ac = null, master = null, noise = null, muted = store.get('quiet', false);
+function wake() {
+  try {
+    if (!ac) {
+      const A = window.AudioContext || window.webkitAudioContext; if (!A) return;
+      try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch {}
+      ac = new A(); master = ac.createGain(); master.gain.value = muted ? 0 : 1; master.connect(ac.destination);
+      const quiet = ac.createBufferSource(); quiet.buffer = ac.createBuffer(1, 1, 22050); quiet.connect(ac.destination); quiet.start(0);
+      noise = ac.createBuffer(1, ac.sampleRate * .2, ac.sampleRate); const d = noise.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+    }
+    if (ac.state !== 'running') ac.resume().catch(() => {});
+  } catch {}
+}
+for (const e of ['pointerdown', 'touchend', 'keydown']) addEventListener(e, wake, { capture: true, passive: true });
+document.addEventListener('visibilitychange', () => { if (!document.hidden && ac && ac.state !== 'running') ac.resume().catch(() => {}); });
 function tone(f, to, len, type = 'sine', vol = .12, at = 0) {
   if (!ac || muted) return; const t = ac.currentTime + at, o = ac.createOscillator(), g = ac.createGain();
   o.type = type; o.frequency.setValueAtTime(f, t); o.frequency.exponentialRampToValueAtTime(Math.max(30, to), t + len);
-  g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.001, t + len); o.connect(g).connect(ac.destination); o.start(t); o.stop(t + len);
+  g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.001, t + len); o.connect(g).connect(master); o.start(t); o.stop(t + len + .02);
 }
-const sfx = { fall() { tone(880, 140, .8, 'triangle', .16); tone(90, 40, .25, 'sine', .3, .78); }, bet() { tone(520, 700, .07, 'square', .04); }, close() { tone(660, 660, .5, 'triangle', .14); tone(660, 660, .5, 'triangle', .14, .25); }, bell() { for (let i = 0; i < 3; i++) tone(988, 980, .6, 'triangle', .16, i * .16); }, stamp() { tone(160, 60, .16, 'square', .1); }, call() { tone(300, 900, .14, 'sawtooth', .06); }, cash() { tone(1046, 1046, .08, 'square', .05); tone(1568, 1568, .22, 'square', .05, .08); }, lose() { tone(330, 180, .3, 'sawtooth', .05); } };
-const drawMute = () => { $('mute').textContent = muted ? 'Sound off' : 'Sound on'; $('mute').setAttribute('aria-pressed', muted); };
-$('mute').onclick = () => { muted = !muted; store.set('mute', muted); drawMute(); wake(); }; drawMute();
+// a burst of filtered noise: hats, whooshes, claps
+function hiss(len, vol, freq, at = 0, type = 'highpass', to) {
+  if (!ac || muted || !noise) return; const t = ac.currentTime + at, s = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain();
+  s.buffer = noise; f.type = type; f.frequency.setValueAtTime(freq, t); if (to) f.frequency.exponentialRampToValueAtTime(to, t + len);
+  g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.001, t + len); s.connect(f).connect(g).connect(master); s.start(t); s.stop(t + len + .02);
+}
+const sfx = {
+  fall() { hiss(.7, .12, 2400, 0, 'bandpass', 300); tone(880, 140, .8, 'triangle', .14); tone(90, 40, .3, 'sine', .34, .74); },
+  bet() { tone(620, 940, .06, 'square', .035); tone(1250, 1250, .05, 'triangle', .04, .05); },
+  close() { tone(660, 660, .5, 'triangle', .14); tone(660, 660, .5, 'triangle', .14, .25); },
+  bell() { for (let i = 0; i < 3; i++) tone(988, 980, .6, 'triangle', .16, i * .16); },
+  stamp() { tone(160, 55, .18, 'square', .1); hiss(.12, .08, 900, 0, 'lowpass'); },
+  call() { tone(300, 900, .14, 'sawtooth', .06); },
+  cash() { tone(1046, 1046, .08, 'square', .05); tone(1568, 1568, .22, 'square', .05, .08); tone(2093, 2093, .25, 'triangle', .04, .16); },
+  lose() { tone(330, 160, .32, 'sawtooth', .05); },
+  summit() { [523, 659, 784, 1046].forEach((f, i) => tone(f, f, .18, 'square', .045, i * .07)); },
+  go() { tone(392, 784, .25, 'sawtooth', .05); hiss(.3, .06, 1200, 0, 'highpass', 6000); }
+};
+// the beat under a round: quiet, a little faster once the market closes, faster again in the last ten seconds
+const beat = {
+  at: 0, k: 0,
+  run() {
+    const live = ac && ac.state === 'running' && !muted && screen === 'play' && view && mode !== 'demo' && !view.res && view.tick > 0 && view.tick < RULES.length * RULES.tps;
+    if (!live) { this.at = 0; this.k = 0; return; }
+    const left = RULES.length - view.tick / RULES.tps, late = view.tick >= RULES.close * RULES.tps, step = 60 / (left <= 10 ? 148 : late ? 132 : 118) / 2;
+    if (!this.at || this.at < ac.currentTime - .25) this.at = ac.currentTime + .06;
+    for (; this.at < ac.currentTime + .14; this.at += step, this.k++) this.hit(this.k % 16, this.at - ac.currentTime, left <= 10, late);
+  },
+  hit(k, at, hot, late) {
+    if (k % 2 === 0) { tone(140, 42, .16, 'sine', hot ? .22 : .17, at); }                     // kick, four to the bar
+    else hiss(.035, late ? .035 : .025, 8000, at);                                            // hats on the off-beat
+    if (hot && (k % 8 === 4)) hiss(.12, .06, 1500, at, 'bandpass');                           // a clap on two and four, near the end
+    const riff = [55, 0, 0, 55, 0, 65.4, 0, 49, 55, 0, 0, 55, 0, 73.4, 65.4, 0][k];        // a low line under it
+    if (riff) tone(riff * (late ? 1.06 : 1), riff, .22, 'triangle', .07, at);
+  }
+};
+const drawMute = () => { const b = $('mute'); b.setAttribute('aria-pressed', String(muted)); b.setAttribute('aria-label', muted ? 'Turn sound on' : 'Mute sound'); b.title = (muted ? 'Sound off' : 'Sound on') + ' (M)'; };
+function toggleSound() { muted = !muted; store.set('quiet', muted); wake(); if (master) master.gain.setTargetAtTime(muted ? 0 : 1, ac.currentTime, .02); drawMute(); if (!muted) tone(880, 880, .08, 'triangle', .08); }
+$('mute').onclick = toggleSound; drawMute();
 
 /* ---------- one round, as this browser sees it ----------
    view: {id, names[], bots[], me, tick, h[], p[], fell[], sum[], push[], mine:{cash,pos[],spent[],done}, calls[], res} */
@@ -331,18 +395,20 @@ let view = null, prev = null, stamp = 0, mode = 'demo', speed = 1, host = null;
 // New players learn one move a round: climbing, then betting on others, then the dive and the call.
 // Each lesson has an opening line and tips at set ticks. Bots and the rules are the same in every round.
 const LESSONS = [
-  { name: 'climb', intro: 'Round 1 of 3 to learn: climb. Hold Push, and tap Back on your own card so your climb pays you', tips: { 36: 'The big number on a card is its price: what the table thinks that climber finishes at, out of 100', 80: 'Push is faster, but you slip more, above all near the top', 150: 'Finish high without falling and backing yourself pays' } },
-  { name: 'bet on others', intro: 'Round 2 of 3 to learn: bet on others. Back climbers who look safe, short the ones who might fall', tips: { 40: 'A low price on a climber you think will finish high? Back them. That’s where the money is', 90: 'Each button shows what 100 chips would win', 140: 'Bets lock at 45 seconds. Spend your cash before then' } },
-  { name: 'dive and call', intro: 'Round 3 of 3 to learn: dive. Tap Plan dive on your card, then hold Let go later. It looks like a slip', tips: { 100: 'When someone falls, their card shows Call dive for 5 seconds', 170: 'Short enough on yourself? Hold Dive before the bell' } }
+  { name: 'climb', intro: 'Round 1 of 3 to learn: climb. Hold Push, and tap Long on your own card so your climb pays you', tips: { 36: 'The big number on a card is its price: what the table thinks that climber finishes at, out of 100', 80: 'Push is faster, but you slip more, above all near the top', 150: 'Finish high without falling and being long yourself pays' } },
+  { name: 'trade the others', intro: 'Round 2 of 3 to learn: trade the others. Long climbers who look safe, short the ones who might fall', tips: { 40: 'A low price on a climber you think will finish high? Long them. That’s where the money is', 90: 'Each button shows what 100 chips would win', 140: 'The market closes 15 seconds before the bell. Spend your cash before then' } },
+  { name: 'dive and call', intro: 'Round 3 of 3 to learn: dive. Tap Plan dive on your card, then hold Let go later. It looks like a slip', tips: { 100: 'When someone falls, their card shows Call dive for 5 seconds', 170: 'Short enough on yourself? Hold Dive before the bell. It’s a rug pull on everyone long you' } }
 ];
 const lesson = () => { const n = store.get('tally', { n: 0 }).n; return n < LESSONS.length ? n : -1; };
 const pct = x => Math.round(x * 100);
 let flash = [];                        // a climber's price just jumped: {t0, up}, drawn as a flash on its flag
 let whisper = { at: 0 }, betAt = [];   // when the wall last whispered (per climber, and at all), and when you last bet on each climber
 // Awards: small goals to collect across rounds, kept on this device. [id, name, how to get it]
-const AWARDS = [['summit', 'Summit', 'reach the top'], ['actor', 'Actor', 'dive and get away with it'], ['detective', 'Detective', 'catch someone diving'], ['oracle', 'Oracle', 'win every bet you make, at least two'],
-  ['shark', 'Shark', 'short a climber who falls'], ['winner', 'Top of the table', 'win a round'], ['comeback', 'Comeback', 'slip and still end in profit'], ['busted', 'Busted', 'get caught diving']];
-let hist = [], falls = {}, sent = [], mycalls = new Set(), pushing = false, lettingGo = false, shown = 0, revealAt = 0, floats = [];
+const AWARDS = [['summit', 'Moon mission', 'reach the summit'], ['actor', 'Clean exit', 'dive and get away with it'], ['detective', 'Rug detector', 'catch someone diving'], ['oracle', 'Gigabrain', 'win every bet you make, at least two'],
+  ['shark', 'Short king', 'short a climber who falls'], ['winner', 'Top degen', 'win a round'], ['comeback', 'Still green', 'slip and still end in profit'], ['busted', 'Busted', 'get caught diving']];
+let hist = [], falls = {}, sent = [], mycalls = new Set(), pushing = false, lettingGo = false, shown = 0, revealAt = 0, floats = [], pnl = [], hurt = 0, sign = null;
+// a big word across the wall at the moments that matter: GO, MARKET CLOSED, BELL
+const banner = (text, col) => { sign = { text, col, t0: performance.now() }; };
 
 /* the browser that runs the round */
 class Host {
@@ -378,25 +444,26 @@ class Host {
 function take(s, me) {                 // a new picture of the round arrives
   const fresh = !view || view.id !== s.id;
   if (!fresh && s.tick < view.tick) return;
-  if (fresh) { hist = []; flash = []; whisper = { at: 0 }; betAt = []; falls = {}; sent = []; mycalls = new Set(); pushing = lettingGo = false; shown = 0; revealAt = 0; floats = []; prev = null; paint.key = ''; $('push').classList.remove('on'); }
+  if (fresh) { hist = []; flash = []; whisper = { at: 0 }; betAt = []; falls = {}; sent = []; mycalls = new Set(); pushing = lettingGo = false; shown = 0; revealAt = 0; floats = []; pnl = []; hurt = 0; sign = null; prev = null; paint.key = ''; $('push').classList.remove('on'); }
   else { prev = { h: view.h, p: view.p }; }
   const old = fresh ? null : view;
   view = { ...s, me, mine: me >= 0 && s.priv[me] ? { cash: s.priv[me][0], pos: s.priv[me][1], spent: s.priv[me][2], done: s.priv[me][3], paid: s.priv[me][4] } : null };
   stamp = performance.now(); if (fresh) countFrom = stamp;
+  if (view.mine && mode !== 'demo' && !s.res && (!pnl.length || pnl.at(-1)[0] !== s.tick)) { const m = view.mine; pnl.push([s.tick, m.cash + m.pos.reduce((a, q, j) => a + worth(q, val(view, j)), 0) - RULES.chips]); }   // for the PnL card
   if (s.tick % RULES.tps === 0 || !hist.length) hist.push(s.p.slice());
   const ago = hist[Math.max(0, hist.length - 2)];
   if (old) for (let j = 0; j < N; j++) if (s.fell[j] < 0 && Math.abs(s.p[j] - ago[j]) >= .05 && !(performance.now() - (flash[j]?.t0 ?? -1e9) < 1500)) flash[j] = { t0: performance.now(), up: s.p[j] > ago[j] };
-  for (let i = 0; i < N; i++) if (s.fell[i] >= 0 && !(i in falls)) { falls[i] = { at: performance.now() - (s.tick - s.fell[i] > 4 ? 5000 : 0), h: s.h[i] }; if (old && mode !== 'demo') { shake = Math.max(shake, i === me ? 11 : 6); if (i === me) try { navigator.vibrate?.(60); } catch {} sfx.fall();
+  for (let i = 0; i < N; i++) if (s.fell[i] >= 0 && !(i in falls)) { falls[i] = { at: performance.now() - (s.tick - s.fell[i] > 4 ? 5000 : 0), h: s.h[i] }; if (old && mode !== 'demo') { shake = Math.max(shake, i === me ? 11 : 6); hurt = Math.max(hurt, i === me ? 1 : .45); if (i === me) try { navigator.vibrate?.(60); } catch {} sfx.fall();
       // the public clue: what the price did in the five seconds before. A diver shorts themselves first, and that pushes it down
       const a = hist.at(-6)?.[i], b = old.p[i], clue = a == null ? '' : a - b >= .05 ? `. Their price had dropped from ${pct(a)} to ${pct(b)}` : `. Their price was steady at ${pct(b)}`;
-      say(i === me ? 'You fell from ' + Math.round(s.h[i]) : s.names[i] + ' fell from ' + Math.round(s.h[i]) + (me >= 0 ? clue + '. Slip or dive?' : ''), me >= 0 && i !== me ? 4500 : 3200); } }
+      say(i === me ? 'You fell from ' + Math.round(s.h[i]) : tkr(s.names[i]) + ' fell from ' + Math.round(s.h[i]) + (me >= 0 ? clue + '. Slip or rug?' : ''), me >= 0 && i !== me ? 4500 : 3200); } }
   if (old && mode !== 'demo') {
     const c = RULES.close * RULES.tps, e = RULES.length * RULES.tps, L = me >= 0 ? lesson() : -1;
     if (L >= 0) { const at = k => old.tick < k && s.tick >= k;
       if (at(4)) say(LESSONS[L].intro, 6500);
       else for (const [k, tip] of Object.entries(LESSONS[L].tips)) if (at(+k) && $('say').hidden) say(tip, 4000); }
-    if (old.tick < c && s.tick >= c) { sfx.close(); try { navigator.vibrate?.(25); } catch {} say('Bets locked. 15 seconds to the bell'); }
-    if (old.tick < c - 5 * RULES.tps && s.tick >= c - 5 * RULES.tps && me >= 0 && $('say').hidden) say('Bets lock in 5 seconds', 2500);
+    if (old.tick < c && s.tick >= c) { sfx.close(); try { navigator.vibrate?.(25); } catch {} say('Market closed. 15 seconds to the bell'); banner('MARKET CLOSED', '#ffd23f'); }
+    if (old.tick < c - 5 * RULES.tps && s.tick >= c - 5 * RULES.tps && me >= 0 && $('say').hidden) say('Market closes in 5 seconds', 2500);
     // the last five seconds before bets lock and before the bell tick out loud
     for (const end of [c, e]) { const was = Math.ceil((end - old.tick) / RULES.tps), now = Math.ceil((end - s.tick) / RULES.tps); if (now !== was && now >= 1 && now <= 5) tone(end === e ? 1320 : 990, end === e ? 1320 : 990, .05, 'square', .035); }
     // whispers: a price moving fast is the table talking. Said out loud a few times a round, never about your own trades
@@ -405,13 +472,14 @@ function take(s, me) {                 // a new picture of the round arrives
       if (back) for (let j = 0; j < N; j++) {
         const d = s.p[j] - back[j];
         if (s.fell[j] >= 0 || s.sum[j] || Math.abs(d) < .08 || t - (betAt[j] ?? -1e9) < 4000 || t - (whisper[j] ?? -1e9) < 15000 || (j === me && view.mine && view.mine.pos[me] < -1)) continue;
-        say(d < 0 ? (j === me ? 'Someone is shorting you. Do they know something?' : `Someone is shorting ${s.names[j]} hard. Dive coming?`) : (j === me ? 'Big money on you. Don’t fall' : `Big money on ${s.names[j]}`), 3500);
+        say(d < 0 ? (j === me ? 'Someone’s shorting you. Do they know something?' : `Someone’s shorting ${tkr(s.names[j])} hard. Rug incoming?`) : (j === me ? 'Whales are long you. Don’t fall' : `Whale alert: big longs on ${tkr(s.names[j])}`), 3500);
         whisper.at = whisper[j] = t; break;
       }
     }
-    if (old.tick < e && s.tick >= e && !s.res) { sfx.bell(); try { navigator.vibrate?.([40, 40, 40]); } catch {} say('The bell! Last calls'); }
-    if (!old.res && s.res) { sfx.bell(); try { navigator.vibrate?.([40, 40, 40]); } catch {} revealAt = performance.now() + 500; say('Everyone shows their bets'); }
-    for (let j = 0; j < N; j++) if (s.sum[j] && !old.sum[j]) say((j === me ? 'You' : s.names[j]) + ' reached the summit');
+    if (old.tick === 0 && s.tick > 0) { sfx.go(); banner('GO', '#ffd23f'); }
+    if (old.tick < e && s.tick >= e && !s.res) { sfx.bell(); try { navigator.vibrate?.([40, 40, 40]); } catch {} say('The bell! Last calls'); banner('BELL', '#f0fbf7'); }
+    if (!old.res && s.res) { sfx.bell(); try { navigator.vibrate?.([40, 40, 40]); } catch {} revealAt = performance.now() + 500; say('Every bet flips open'); }
+    for (let j = 0; j < N; j++) if (s.sum[j] && !old.sum[j]) { sfx.summit(); say(j === me ? 'You hit the summit. You can’t fall now' : tkr(s.names[j]) + ' hit the summit. Longs print'); if (j === me) try { navigator.vibrate?.([30, 30, 60]); } catch {} }
     if (view.mine) {
       // the moments your money changes: a fall, a summit, the final finish. Float what it did to you on the wall
       let gain = 0;
@@ -423,7 +491,7 @@ function take(s, me) {                 // a new picture of the round arrives
       }
       if (gain > 0) sfx.cash(); else if (gain < 0) sfx.lose();
       if (gain) bump();
-      if (!store.get('ropes', false) && view.mine.pos.some(q => Math.abs(q) > 1)) { store.set('ropes', true); say('Your bets light up the ropes: green if you backed them, red if you shorted them', 4500); }
+      if (!store.get('ropes', false) && view.mine.pos.some(q => Math.abs(q) > 1)) { store.set('ropes', true); say('Your bets light up the ropes: green if you’re long, red if you’re short', 4500); }
     }
   }
   paint();
@@ -438,7 +506,7 @@ const openFor = j => view && view.mine && !view.res && view.tick < RULES.close *
 const queued = j => view?.mine && openFor(j) ? sent.slice(view.mine.done).filter(o => o[0] === j).length : 0;
 const canBet = j => openFor(j) && view.mine.spent[j] + queued(j) * RULES.lot < RULES.cap && view.mine.cash - (sent.length - view.mine.done) * RULES.lot >= 1 && sent.length - view.mine.done < 4;
 const callable = j => view && view.mine && !view.res && j !== view.me && view.fell[j] >= 0 && view.tick < view.fell[j] + RULES.callWindow * RULES.tps;
-function bet(j, side) { if (!canBet(j)) return; sent.push([j, side]); betAt[j] = performance.now(); sfx.bet(); act(); paint(); }
+function bet(j, side) { if (!canBet(j)) return; sent.push([j, side]); betAt[j] = performance.now(); sfx.bet(); try { navigator.vibrate?.(8); } catch {} act(); paint(); }
 function callDive(j) { if (!callable(j) || mycalls.has(j)) return; mycalls.add(j); sfx.call(); act(); paint(); }
 function setPush(on) { on = on && racing(); if (on === pushing) return; pushing = on; $('push').classList.toggle('on', on); act(); }
 let letTimer = 0;
@@ -458,12 +526,12 @@ function feed(i, a) {                   // hand one player's inputs to the round
 /* ---------- the stocks ---------- */
 const tiles = [];
 for (let j = 0; j < N; j++) {
-  const t = el('div', 't'), who = el('div', 'who n'), dot = el('i'), nm = el('span'), tag = el('div', 'tag'), px = el('div', 'px n'), fin = el('div', 'fin'), finN = el('b'), finWho = el('span', 'full'), pips = el('div', 'pips'), pos = el('div', 'pos'), b = el('button', 'b'), s = el('button', 's'), c = el('button', 'c', 'Call a dive');
-  const bw = el('span', 'w', 'Back'), bn = el('span'), bf = el('span', 'full'), bsm = el('small'), sw = el('span', 'w', 'Short'), sn = el('span'), sf = el('span', 'full'), ssm = el('small');
+  const t = el('div', 't'), who = el('div', 'who n'), nm = el('span'), tag = el('div', 'tag'), px = el('div', 'px n'), fin = el('div', 'fin'), finN = el('b'), finWho = el('span', 'full'), pips = el('div', 'pips'), pos = el('div', 'pos'), b = el('button', 'b'), s = el('button', 's'), c = el('button', 'c', 'Call a dive');
+  const bw = el('span', 'w', 'Long'), bn = el('span'), bf = el('span', 'full'), bsm = el('small'), sw = el('span', 'w', 'Short'), sn = el('span'), sf = el('span', 'full'), ssm = el('small');
   bsm.append(bn, bf); ssm.append(sn, sf); b.append(bw, bsm); s.append(sw, ssm);
   const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); svg.setAttribute('viewBox', '0 0 60 26'); svg.setAttribute('preserveAspectRatio', 'none'); svg.setAttribute('aria-hidden', 'true');
   const ln = document.createElementNS(svg.namespaceURI, 'polyline'); ln.setAttribute('fill', 'none'); ln.setAttribute('stroke', COL[j]); ln.setAttribute('stroke-width', '2'); ln.setAttribute('vector-effect', 'non-scaling-stroke'); svg.append(ln);
-  dot.style.background = COL[j]; who.append(dot, nm); for (let k = 0; k < 3; k++) pips.append(el('u'));
+  t.style.setProperty('--c', COL[j]); who.append(nm); for (let k = 0; k < 3; k++) pips.append(el('u'));
   fin.append(el('span', 'full', 'Finishes at '), el('span', 'brief', 'If no fall'), finN, finWho);
   b.id = 'buy' + j; s.id = 'short' + j; c.id = 'call' + j;
   b.onclick = () => bet(j, 1); s.onclick = () => bet(j, -1); c.onclick = () => callDive(j);
@@ -474,9 +542,12 @@ function paint() {
   if (!view) return; const v = view, m = v.mine, rev = v.res && performance.now() >= revealAt;
   tiles.forEach((x, j) => {
     const fell = v.fell[j] >= 0, me = j === v.me;
-    setText(x.nm, v.names[j]); setText(x.tag, me ? (v.names[j] === 'You' ? '\u00a0' : 'you') : v.bots[j] ? 'bot' : 'player');
+    setText(x.nm, tkr(v.names[j])); setText(x.tag, me ? (v.names[j] === 'You' ? '\u00a0' : 'you') : v.bots[j] ? 'bot' : 'player');
     x.t.className = 't' + (me ? ' me' : '') + (fell ? ' out' : '');
-    setText(x.px, fell ? '0' : v.sum[j] ? '100' : v.res ? String(Math.round(v.res.v[j] * 100)) : String(Math.round(v.p[j] * 100)));
+    const px = fell ? 0 : v.sum[j] ? 100 : v.res ? Math.round(v.res.v[j] * 100) : Math.round(v.p[j] * 100);
+    if (x.was != null && x.id === v.id && Math.abs(px - x.was) >= 2 && !v.res && !calm) { x.px.classList.remove('up', 'dn'); void x.px.offsetWidth; x.px.classList.add(px > x.was ? 'up' : 'dn'); }   // the price ticks green or red
+    if (x.was == null || x.id !== v.id || Math.abs(px - x.was) >= 2 || v.res || fell) { x.was = px; x.id = v.id; }
+    setText(x.px, String(px));
     // height plus seconds left: the least they finish at by just climbing. Pushing adds more, hence the plus
     const end = Math.min(100, Math.round(v.h[j] + Math.max(0, RULES.length - v.tick / RULES.tps)));
     setText(x.finN, end + (end < 100 && v.tick < RULES.length * RULES.tps ? '+' : '')); setText(x.finWho, me ? ' if you don’t fall' : ' if they don’t fall'); x.fin.hidden = !!v.res; x.fin.style.visibility = fell || v.sum[j] ? 'hidden' : '';
@@ -493,13 +564,13 @@ function paint() {
     setText(x.sw, me ? 'Plan dive' : 'Short'); x.bsm.hidden = x.ssm.hidden = !w;
     setText(x.bn, w ? sgn(w.back) : ''); setText(x.bf, w ? ' if no fall' : '');
     setText(x.sn, w && !me ? sgn(w.short) : ''); setText(x.sf, w ? (me ? sgn(w.short) + ' if you fall' : ' if they fall') : '');
-    x.b.setAttribute('aria-label', 'Back ' + (me ? 'yourself' : v.names[j]) + (w ? ', wins ' + w.back + ' if ' + they + ' don’t fall' : ''));
+    x.b.setAttribute('aria-label', 'Long ' + (me ? 'yourself' : v.names[j]) + (w ? ', wins ' + w.back + ' if ' + they + ' don’t fall' : ''));
     x.s.setAttribute('aria-label', (me ? 'Plan a dive by shorting yourself' : 'Short ' + v.names[j]) + (w ? ', wins ' + w.short + ' if ' + they + ' fall' : ''));
     const used = m ? Math.ceil(m.spent[j] / RULES.lot - .01) + (openFor(j) ? queued(j) : 0) : 0; [...x.pips.children].forEach((u, i) => u.className = i < used ? 'on' : ''); x.pips.style.visibility = m && !v.res ? '' : 'hidden';
     const q = m ? m.pos[j] : 0, pl = m && Math.abs(q) > 1 ? Math.round(worth(q, val(v, j)) - m.paid[j]) : 0, key = [q, pl, queued(j), v.res ? 1 : 0, fell].join(); if (x.key !== key) { x.key = key; x.pos.replaceChildren();
       if (m && v.res && v.res.bets[v.me]) { const gain = gains(v)[j]; if (m.spent[j]) x.pos.append(el('span', gain >= 0 ? 'up' : 'dn', (gain >= 0 ? '+' : '−') + num(Math.abs(gain)))); else x.pos.append('no bet'); }
       else if (Math.abs(q) > 1) { const two = (cls, full, brief) => { const e = el('span', cls); e.append(el('span', 'full', full), el('span', 'brief', brief)); return e; }, put = Math.round(m.paid[j]);
-        x.pos.append(two(q > 0 ? 'up' : 'dn', (q > 0 ? 'Backed ' : 'Shorted ') + num(put), q > 0 ? 'Backed' : 'Shorted'), two(pl >= 0 ? 'up' : 'dn', 'now ' + num(put + pl), sgn(pl))); }
+        x.pos.append(two(q > 0 ? 'up' : 'dn', (q > 0 ? 'Long ' : 'Short ') + num(put), q > 0 ? 'Long' : 'Short'), two(pl >= 0 ? 'up' : 'dn', 'now ' + num(put + pl), sgn(pl))); }
       else if (queued(j)) x.pos.append('Placing…'); }
   });
   const r = racing(); $('push').disabled = $('let').disabled = !r; if (!r && pushing) { pushing = false; $('push').classList.remove('on'); }
@@ -515,13 +586,13 @@ function paint() {
   // one number: how far up or down you are on today's prices. The loan is explained on the results screen
   if (m) { const up = Math.round(m.cash + m.pos.reduce((a, q, j) => a + worth(q, val(v, j)), 0) - RULES.chips), bets = Math.round(m.pos.reduce((a, q, j) => a + (Math.abs(q) > 1 ? Math.max(0, m.paid[j]) : 0), 0)), now = up + '|' + Math.round(m.cash) + '|' + bets + '|' + mode;
     if ($('purse').dataset.k !== now) { $('purse').dataset.k = now;
-      const a = el('span', '', up > 0 ? 'You’re up ' : up < 0 ? 'You’re down ' : 'You’re even'), c = el('span', '', 'Cash to bet '), b = el('span', '', 'In bets ');
-      if (up) a.append(el('b', up > 0 ? 'up' : 'dn', num(Math.abs(up)))); c.append(el('b', '', num(m.cash))); b.append(el('b', '', num(bets)));
+      const a = el('span', 'pnl', 'PnL '), c = el('span', '', 'Cash '), b = el('span', '', 'In bets ');
+      a.append(el('b', up > 0 ? 'up' : up < 0 ? 'dn' : '', up ? (up > 0 ? '▲ +' : '▼ −') + num(Math.abs(up)) : '0')); c.append(el('b', '', num(m.cash))); b.append(el('b', '', num(bets)));
       const pot = el('span', '', 'Pot '); pot.append(el('b', '', N * ENTRY() + ' DIVE'));
       $('purse').replaceChildren(...(mode === 'chain' ? [pot] : []), c, ...(bets ? [b] : []), a); } }
   else { $('purse').replaceChildren(); $('purse').dataset.k = ''; }
   const left = Math.max(0, RULES.length - v.tick / RULES.tps); const idle = mode === 'demo' || screen !== 'play'; setText($('clock'), idle ? '' : v.res ? '0' : String(Math.ceil(left))); $('clock').classList.toggle('hot', !idle && !v.res && left > 0 && left <= 10 && !calm);
-  setText($('phase'), idle ? '' : v.res ? 'Round over' : left <= 0 ? 'Last calls' : v.tick < RULES.close * RULES.tps ? 'Market open for ' + Math.ceil(RULES.close - v.tick / RULES.tps) + ' s' : 'Bets locked');
+  setText($('phase'), idle ? '' : v.res ? 'Round over' : left <= 0 ? 'Last calls' : v.tick < RULES.close * RULES.tps ? 'Market open for ' + Math.ceil(RULES.close - v.tick / RULES.tps) + ' s' : 'Market closed');
   screens(rev);
 }
 
@@ -557,19 +628,21 @@ function screens() {
 }
 function results() {
   const v = view, r = v.res, me = v.me, x = n => n.toFixed(2) + 'x', order = [...Array(N).keys()].sort((a, b) => r.pay[b] - r.pay[a]);
-  const top = Math.max(...r.pay), rank = me < 0 ? 0 : 1 + r.pay.filter((p, i) => i !== me && p > r.pay[me] + .001).length, nth = n => n + (['th', 'st', 'nd', 'rd'][n] || 'th');
-  setText($('endhead'), me < 0 ? v.names[order[0]] + ' takes the round with ' + x(r.pay[order[0]]) : rank === 1 ? 'You won the round · ' + x(r.pay[me]) : nth(rank) + ' of ' + N + ' · ' + x(r.pay[me]));
+  const top = Math.max(...r.pay), rank = rankOf(v);
+  const head = $('endhead'); head.className = me < 0 ? '' : r.pay[me] >= 1 ? 'up' : 'dn';
+  if (me < 0) setText(head, v.names[order[0]] + ' takes the round with ' + x(r.pay[order[0]]));
+  else { head.replaceChildren(el('em', '', x(r.pay[me])), ' · ' + tier(r.pay[me], rank)); }
   const E = ENTRY(), gotBack = me < 0 ? 0 : r.pay[me] * E;
-  setText($('endsub'), me < 0 ? '' : mode === 'chain' ? `You put in ${E} DIVE and got back ${tok(gotBack)}: ${gotBack >= E ? 'up' : 'down'} ${tok(Math.abs(gotBack - E))}.`
-    : (r.pay[me] >= 1 ? 'You made more than your entry.' : 'You got back less than your entry.') + ' 1.00x is your entry back.');
+  setText($('endsub'), me < 0 ? '' : nth(rank) + ' of ' + N + '. ' + (mode === 'chain' ? `You put in ${E} DIVE and got back ${tok(gotBack)}: ${gotBack >= E ? 'up' : 'down'} ${tok(Math.abs(gotBack - E))}.`
+    : (r.pay[me] >= 1 ? 'You made more than your entry.' : 'You got back less than your entry.') + ' 1.00x is your entry back.'));
   const calls = j => r.who.filter((w, i) => w[j] === '1' && i !== j).length;
   $('res').replaceChildren(...order.map(i => {
     const d = el('div', r.pay[i] >= top - .001 ? 'top' : ''), nm = el('div', 'nm n', i === me ? 'You' : v.names[i]), mid = el('div', 'why'), tr = el('div', 'track'), b = el('i'), h = Math.round(falls[i]?.h ?? v.h[i]), q = r.self[i];
-    const own = (q <= -RULES.diveMin ? 'shorted ' : q > 1 ? 'backed ' : 'no bet on ') + (i === me ? 'yourself' : 'themselves');
+    const own = (q <= -RULES.diveMin ? 'short ' : q > 1 ? 'long ' : 'no bet on ') + (i === me ? 'yourself' : 'themselves');
     const c = calls(i); mid.append((r.pay[i] >= top - .001 ? 'Won the round. ' : '') + (v.fell[i] >= 0 ? (r.dive[i] ? 'Dived' : 'Slipped') + ' at ' + h : v.sum[i] ? 'Reached the summit' : 'Finished at ' + h) + ', ' + own + (v.fell[i] < 0 || !c ? '' : r.dive[i] ? '. Called by ' + c : '. Wrongly called by ' + c));
     b.style.width = Math.min(100, r.pay[i] / Math.max(2, top) * 100) + '%'; b.style.background = COL[i]; tr.append(b); mid.append(tr); const pay = el('div', 'pay n', x(r.pay[i])); if (mode === 'chain') pay.append(el('small', '', tok(r.pay[i] * ENTRY()))); d.append(nm, mid, pay); return d;
   }));
-  for (const id of ['endsub', 'why', 'best', 'more', 'awards']) $(id).hidden = me < 0;
+  for (const id of ['endsub', 'why', 'best', 'more', 'awards', 'share']) $(id).hidden = me < 0;
   if (me >= 0) {
     sums(v); why(v);
     const t = store.get('tally', { n: 0, s: 0 }), b = store.get('best', { x: 0, run: 0, fresh: false }), first = store.get('last') !== v.id;
@@ -578,12 +651,15 @@ function results() {
     paintAwards(got, first ? fresh : [], new Set([...had, ...got]));
     if (first) { t.n++; t.s += r.pay[me]; b.fresh = t.n > 1 && r.pay[me] > b.x + .001; b.x = Math.max(b.x, r.pay[me]); b.run = r.pay[me] > 1 ? b.run + 1 : 0; store.set('tally', t); store.set('best', b); store.set('last', v.id); if (rank === 1 || b.fresh && r.pay[me] >= 1) party(); }
     const next = t.n < LESSONS.length ? 'Next round you learn: ' + LESSONS[t.n].name : t.n === LESSONS.length ? 'You’ve tried every move. Now beat your best' : '';
-    const bits = [...(t.n === 1 ? ['Your first round'] : ['Your best ' + x(b.x), x(t.s / t.n) + ' on average over ' + t.n + ' rounds', b.run > 1 && b.run + ' rounds in profit in a row']), next].filter(Boolean);
+    const bits = [...(t.n === 1 ? ['Your first round'] : ['Best ' + x(b.x), x(t.s / t.n) + ' average over ' + t.n + ' rounds', b.run > 1 && 'Streak: ' + b.run + ' green rounds']), next].filter(Boolean);
     $('best').replaceChildren(b.fresh ? el('b', '', 'New best! ') : '', bits.join(' · '));
   }
   net.paintEnd(); chain.paintEnd(); chain.paintProof();
 }
 
+const nth = n => n + (['th', 'st', 'nd', 'rd'][n] || 'th'), rankOf = v => v.me < 0 ? 0 : 1 + v.res.pay.filter((p, i) => i !== v.me && p > v.res.pay[v.me] + .001).length;
+// what a multiplier feels like
+const tier = (x, rank) => rank === 1 ? 'Top degen' : x >= 2 ? 'God candle' : x >= 1.5 ? 'Up only' : x >= 1.15 ? 'WAGMI' : x >= 1 ? 'Green is green' : x >= .8 ? 'Paper cut' : x >= .5 ? 'Rekt' : 'Liquidated';
 // which awards this round earned you
 function earned(v, rank) {
   const r = v.res, me = v.me, m = v.mine, made = gains(v), got = [], bets = m.spent.map((x, j) => x ? made[j] : null).filter(x => x !== null);
@@ -603,6 +679,42 @@ function paintAwards(got, fresh, all) {
     el('p', '', `Awards found: ${all.size} of ${AWARDS.length}` + (hint ? `. Next to find: ${hint[1]}, ${hint[2]}` : '. You found them all')));
 }
 
+// a PnL card to post: your multiplier, how it felt, and your PnL through the round, as a 1200 × 630 image
+const GAME_URL = () => /^https?:$/.test(location.protocol) && chain.hello ? location.origin + '/' : 'https://dive-c2i5.onrender.com/';
+function drawCard() {
+  const v = view, r = v.res, me = v.me, rank = rankOf(v), c = el('canvas'), x = c.getContext('2d'), w = 1200, h = 630, up = r.pay[me] >= 1, col = up ? '#8fe3d2' : '#ff8f78';
+  c.width = w; c.height = h; x.fillStyle = '#062b30'; x.fillRect(0, 0, w, h);
+  x.strokeStyle = '#0b3a40'; x.lineWidth = 2; for (let g = 60; g < w; g += 60) { x.beginPath(); x.moveTo(g, 0); x.lineTo(g, h); x.stroke(); } for (let g = 60; g < h; g += 60) { x.beginPath(); x.moveTo(0, g); x.lineTo(w, g); x.stroke(); }
+  x.save(); x.translate(64, 52); x.scale(1.7, 1.7); x.fillStyle = '#0b3a40'; x.strokeStyle = '#ffd23f'; x.lineWidth = 2; x.beginPath(); x.arc(22, 22, 20, 0, 7); x.fill(); x.stroke();
+  x.translate(-1.6, .4); x.lineWidth = 5; x.lineCap = x.lineJoin = 'round'; x.stroke(new Path2D('M12.5 12.5c11 0 14.5 5 14.5 18.5m-6-5.5 6 6.5 6-6.5')); x.restore();
+  x.fillStyle = '#f0fbf7'; x.font = '800 64px "Barlow Condensed",sans-serif'; x.fillText('DIVE', 156, 112);
+  x.fillStyle = '#a9d0cc'; x.font = '600 26px Barlow,sans-serif'; x.fillText(mode === 'chain' ? 'A real table on Solana devnet · MagicBlock' : 'Every climber is a stock. You can short yourself.', 158, 146);
+  x.fillStyle = col; x.font = '800 230px "Barlow Condensed",sans-serif'; x.fillText(r.pay[me].toFixed(2) + 'x', 56, 410);
+  x.fillStyle = '#ffd23f'; x.font = '800 70px "Barlow Condensed",sans-serif'; x.fillText(tier(r.pay[me], rank), 64, 488);
+  const E = ENTRY(), got = r.pay[me] * E;
+  x.fillStyle = '#f0fbf7'; x.font = '600 32px Barlow,sans-serif'; x.fillText(nth(rank) + ' of ' + N + ' · ' + (mode === 'chain' ? `${E} DIVE in, ${tok(got)} out` : sgn(Math.round((r.pay[me] - 1) * 100)) + '% on your entry'), 66, 540);
+  // your PnL through the round, beside it
+  const pts = pnl.length > 1 ? pnl : [[0, 0], [1, 0]], X0 = 700, Y0 = 250, PW = 440, PH = 220, t1 = Math.max(1, pts.at(-1)[0]), lo = Math.min(0, ...pts.map(p => p[1])), hi = Math.max(0, ...pts.map(p => p[1])), span = Math.max(50, hi - lo);
+  const px = t => X0 + t / t1 * PW, py = q => Y0 + PH - (q - lo) / span * PH;
+  x.fillStyle = '#0b3a40'; x.beginPath(); x.roundRect(X0 - 28, Y0 - 64, PW + 56, PH + 100, 18); x.fill();
+  x.fillStyle = '#a9d0cc'; x.font = '600 24px Barlow,sans-serif'; x.fillText('Your chips through the round', X0 - 4, Y0 - 26);
+  x.strokeStyle = '#ffffff40'; x.setLineDash([6, 8]); x.lineWidth = 2; x.beginPath(); x.moveTo(X0, py(0)); x.lineTo(X0 + PW, py(0)); x.stroke(); x.setLineDash([]);
+  x.beginPath(); pts.forEach(([t, q], i) => i ? x.lineTo(px(t), py(q)) : x.moveTo(px(t), py(q))); x.lineTo(px(pts.at(-1)[0]), py(0)); x.lineTo(px(pts[0][0]), py(0)); x.closePath(); const fade = x.createLinearGradient(0, Y0, 0, Y0 + PH); fade.addColorStop(0, col + '55'); fade.addColorStop(1, col + '08'); x.fillStyle = fade; x.fill();
+  x.beginPath(); pts.forEach(([t, q], i) => i ? x.lineTo(px(t), py(q)) : x.moveTo(px(t), py(q))); x.strokeStyle = col; x.lineWidth = 5; x.lineJoin = 'round'; x.stroke();
+  x.fillStyle = '#a9d0cc'; x.font = '600 26px Barlow,sans-serif'; x.fillText(GAME_URL().replace(/^https?:\/\//, '').replace(/\/$/, '') + '  ·  long, short, or rug yourself', 66, 600);
+  return c;
+}
+async function shareCard() {
+  if (!view?.res || view.me < 0) return;
+  const v = view, text = `${v.res.pay[v.me].toFixed(2)}x on Dive: ${tier(v.res.pay[v.me], rankOf(v))}. Six climbers, one cliff, and you can short yourself. Free on Solana devnet.`, url = GAME_URL();
+  const blob = await new Promise(r => drawCard().toBlob(r, 'image/png')); if (!blob) return toast('Your browser couldn’t draw the card.', 'err');
+  const file = new File([blob], 'dive-pnl.png', { type: 'image/png' });
+  if (navigator.canShare?.({ files: [file] })) { try { await navigator.share({ files: [file], text: text + ' ' + url }); return; } catch (e) { if (e?.name === 'AbortError') return; } }
+  const a = el('a'); a.href = URL.createObjectURL(blob); a.download = 'dive-pnl.png'; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+  toast('Saved as dive-pnl.png. Attach it to your post.', 'ok', { title: 'PnL card saved', action: 'Post on X', run: () => open('https://x.com/intent/post?text=' + encodeURIComponent(text) + '&url=' + encodeURIComponent(url), '_blank', 'noopener'), ms: 10000 });
+}
+$('share').onclick = shareCard;
+
 // confetti when you win the round or beat your best
 function party() {
   if (calm) return; const c = $('party'), x = c.getContext('2d'), w = innerWidth, h = innerHeight, d = Math.min(2, devicePixelRatio || 1);
@@ -619,7 +731,7 @@ function party() {
 function why(v) {
   const r = v.res, me = v.me, m = v.mine, made = gains(v), items = [];
   const end = j => { const h = Math.round(falls[j]?.h ?? v.h[j]); return v.fell[j] >= 0 ? (r.dive[j] ? 'dived at ' : 'slipped at ') + h : v.sum[j] ? 'reached the summit' : 'finished at ' + h; };
-  for (let j = 0; j < N; j++) if (m.spent[j]) { const q = m.pos[j]; items.push([made[j], (q > 1 ? 'Backing ' : q < -1 ? 'Shorting ' : 'Trading ') + (j === me ? 'yourself: you ' : v.names[j] + ': they ') + end(j)]); }
+  for (let j = 0; j < N; j++) if (m.spent[j]) { const q = m.pos[j]; items.push([made[j], (q > 1 ? 'Long ' : q < -1 ? 'Short ' : 'Trading ') + (j === me ? 'yourself: you ' : tkr(v.names[j]) + ': they ') + end(j)]); }
   const good = [], bad = []; for (let j = 0; j < N; j++) if (j !== me && v.fell[j] >= 0 && r.who[me][j] === '1') (r.dive[j] ? good : bad).push(v.names[j]);
   const caught = r.dive[me] && r.who.some((w, i) => i !== me && w[me] === '1'), calls = r.chips[me] - r.before[me];
   if (calls) items.push([calls, [good.length && 'You caught ' + and(good) + ' diving', bad.length && 'You wrongly called ' + and(bad), caught && 'Your dive was called'].filter(Boolean).join('. ') || 'Calls']);
@@ -635,8 +747,8 @@ function sums(v) {
   line('Starting chips', `${num(RULES.loan)} of them are a loan`, num(RULES.chips));
   for (let j = 0; j < N; j++) if (m.spent[j]) {
     const you = j === me, q = m.pos[j], h = Math.round(falls[j]?.h ?? v.h[j]), fell = v.fell[j] >= 0;
-    const did = q > 1 ? 'Backed ' : q < -1 ? 'Shorted ' : 'Bought and shorted ', end = fell ? (r.dive[j] ? 'dived' : 'slipped') + ' at ' + h : v.sum[j] ? 'reached the summit' : 'finished at ' + h;
-    line(did + (you ? 'yourself' : names(j)), `${end[0].toUpperCase() + end.slice(1)}. ${num(m.spent[j])} in, ${num(m.spent[j] + made[j])} back`, signed(made[j]), made[j] < 0 ? 'dn' : 'up');
+    const did = q > 1 ? 'Long ' : q < -1 ? 'Short ' : 'Long and short ', end = fell ? (r.dive[j] ? 'dived' : 'slipped') + ' at ' + h : v.sum[j] ? 'reached the summit' : 'finished at ' + h;
+    line(did + (you ? 'yourself' : tkr(names(j))), `${end[0].toUpperCase() + end.slice(1)}. ${num(m.spent[j])} in, ${num(m.spent[j] + made[j])} back`, signed(made[j]), made[j] < 0 ? 'dn' : 'up');
   }
   if (!m.spent.some(Boolean)) line('Bets', 'You made none', '0');
   const good = [], bad = [], missed = []; for (let j = 0; j < N; j++) if (j !== me && v.fell[j] >= 0) { if (r.who[me][j] === '1') (r.dive[j] ? good : bad).push(names(j)); else if (r.dive[j]) missed.push(names(j)); }
@@ -667,7 +779,8 @@ for (const [id, f] of [['push', setPush], ['let', holdLet]]) { const b = $(id);
   b.addEventListener('pointerdown', e => { e.preventDefault(); try { b.setPointerCapture(e.pointerId); } catch {} f(true); });
   for (const ev of ['pointerup', 'pointercancel', 'lostpointercapture']) b.addEventListener(ev, () => f(false)); b.addEventListener('contextmenu', e => e.preventDefault()); }
 addEventListener('blur', () => { setPush(false); holdLet(false); });
-addEventListener('keydown', e => { if (e.target.matches('input') || screen !== 'play' || !view || view.res) return;
+addEventListener('keydown', e => { if (e.code === 'KeyM' && !e.repeat && !e.target.matches('input') && !e.ctrlKey && !e.metaKey && !e.altKey) return toggleSound();
+  if (e.target.matches('input') || screen !== 'play' || !view || view.res) return;
   if (e.code === 'Space') { e.preventDefault(); setPush(true); } else if (e.code === 'KeyG' && !e.repeat) holdLet(true);
   else if (/^Digit[1-6]$/.test(e.code) && !e.repeat) { const j = +e.code[5] - 1; callable(j) ? callDive(j) : bet(j, e.shiftKey ? -1 : 1); } });
 addEventListener('keyup', e => { if (e.code === 'Space') { if (screen === 'play' && !e.target.matches('input')) e.preventDefault(); setPush(false); } if (e.code === 'KeyG') holdLet(false); });
@@ -1100,7 +1213,7 @@ const chain = {
         this.proof.payout = s.payout;
         const me = view?.me ?? -1, got = view?.res && me >= 0 ? view.res.pay[me] * ENTRY() : null, own = !!this.p?.wallet && this.p.wallet === wallets.address();
         notify(got == null ? 'The pot was paid out on Solana devnet.' : got >= .005 ? `${tok(got)} ${own ? 'landed in your wallet' : 'went to this browser’s test wallet'} on Solana devnet.` : 'The pot was paid out on Solana devnet. Nothing came back to you this round.',
-          'ok', { title: 'Payout done', action: 'See it', run: () => open('https://explorer.solana.com/tx/' + s.payout + '?cluster=devnet', '_blank', 'noopener'), ms: 9000 });
+          'ok', { title: got != null && got >= ENTRY() ? 'Bag secured' : 'Payout done', action: 'See it', run: () => open('https://explorer.solana.com/tx/' + s.payout + '?cluster=devnet', '_blank', 'noopener'), ms: 9000 });
         if (own) { this.paintProof(); this.proof.coins = await wallets.balance(); }
         break;
       }
@@ -1213,7 +1326,7 @@ const flakes = Array.from({ length: 16 }, () => ({ x: Math.random(), y: Math.ran
 const blob = (px, py, r) => { for (const [ox, oy, rr] of [[-r, 2, r * .8], [0, 0, r], [r, 2, r * .8], [r * .35, -r * .4, r * .6]]) { cx.beginPath(); cx.arc(px + ox, py + oy, rr, 0, 7); cx.fill(); } };
 function frame() {
   // one clock for everything: falls, floats and the countdown are all stamped with performance.now()
-  requestAnimationFrame(frame); const now = performance.now(); if (!rock || !view || !W) return; const v = view, t = now / 1000, gap = TICK / (host ? speed : 1), f = prev ? clamp((now - stamp) / gap, 0, 1) : 1;
+  requestAnimationFrame(frame); beat.run(); const now = performance.now(); if (!rock || !view || !W) return; const v = view, t = now / 1000, gap = TICK / (host ? speed : 1), f = prev ? clamp((now - stamp) / gap, 0, 1) : 1;
   let shx = 0, shy = 0; if (shake > .3 && !calm) { shx = (Math.random() - .5) * shake; shy = (Math.random() - .5) * shake; } shake *= .84;
   cx.setTransform(D, 0, 0, D, shx * D, shy * D); cx.drawImage(rock, -8, -8, W + 16, H + 16);
   if (!calm) { for (const c of clouds) { const px = ((c.x + now * 4e-6 * c.s) % 1.3 - .15) * W; cx.fillStyle = '#fff2dd55'; blob(px, 14 + c.y * 24, 12 * c.s); } cx.fillStyle = '#ffffffcc'; for (const fk of flakes) { const fy = (fk.y + now * 3e-5 * fk.s + fk.d) % 1, px = (fk.x + Math.sin(now / 900 + fk.d * 9) * .015) * W, py = 68 + fy * (yOf(60) - 68); cx.beginPath(); cx.arc(px, py, fk.s * 1.5, 0, 7); cx.fill(); } }
@@ -1245,8 +1358,8 @@ function frame() {
       if (q < 1) { const y = y0 + (H - 24 - y0) * q * q; cx.save(); cx.translate(bx, y); cx.rotate(calm ? 0 : q * 9); cx.translate(-bx, -y); climber(bx, y, c, t * 3, false, false); cx.restore(); }
       else { fallen(x, c); if (q < 1.5 && !calm) { cx.fillStyle = '#ffe9c9' + Math.round((1.5 - q) * 400).toString(16).padStart(2, '0').slice(-2); for (let k = -2; k < 3; k++) { cx.beginPath(); cx.arc(x + k * 9 * q, H - 20 - (2 - Math.abs(k)) * 5 * q, 5, 0, 7); cx.fill(); } } }
       const k = order.indexOf(j);
-      if (v.res && mode !== 'demo' && nShow >= k) { const d = v.res.dive[j]; const caught = d && v.res.who.some((w, i) => i !== j && w[j] === '1'); badge(x, Math.min(H - 60, yOf(fl.h)), caught ? 'CAUGHT' : d ? 'DIVED' : 'SLIPPED', caught ? '#ffd23f' : d ? '#ff8f78' : '#f0fbf7', '#062b30'); }
-      else if (!v.res && now - fl.at < 5000 && now - fl.at > 0 && mode !== 'demo') badge(x, Math.min(H - 60, y0), '?', '#ffd23f', '#062b30');
+      if (v.res && mode !== 'demo' && nShow >= k) { const d = v.res.dive[j]; const caught = d && v.res.who.some((w, i) => i !== j && w[j] === '1'); badge(x, Math.min(H - 60, yOf(fl.h)), caught ? 'CAUGHT' : d ? 'RUG' : 'SLIPPED', caught ? '#ffd23f' : d ? '#ff8f78' : '#f0fbf7', '#062b30'); }
+      else if (!v.res && now - fl.at < 5000 && now - fl.at > 0 && mode !== 'demo') badge(x, Math.min(H - 60, y0), 'RUG?', '#ffd23f', '#062b30');
     }
   }
   floats = floats.filter(f => now - f.t0 < 1800);
@@ -1256,6 +1369,13 @@ function frame() {
     cx.lineWidth = 5; cx.strokeStyle = '#062b30'; cx.strokeText(t, laneX(f.j), y); cx.fillStyle = f.d > 0 ? '#8fe3d2' : '#ff8f78'; cx.fillText(t, laneX(f.j), y);
   }
   cx.globalAlpha = 1;
+  if (hurt > .02) { cx.fillStyle = `rgba(255,80,60,${(hurt * .3).toFixed(3)})`; cx.fillRect(0, 0, W, H); hurt *= .9; }      // a fall flashes the wall red
+  if (sign && mode !== 'demo') {
+    const a = (now - sign.t0) / 1300;
+    if (a >= 1) sign = null;
+    else { const sc = calm || a > .14 ? 1 : .55 + a / .14 * .45, sz = Math.min(110, W * (sign.text.length > 6 ? .1 : .2)); cx.save(); cx.globalAlpha = a < .7 ? 1 : (1 - a) / .3; cx.translate(W / 2, H * .45); cx.scale(sc, sc); cx.rotate(-.05);
+      cx.font = '800 ' + sz + 'px "Barlow Condensed",sans-serif'; cx.textAlign = 'center'; cx.lineJoin = 'round'; cx.lineWidth = sz * .14; cx.strokeStyle = '#062b30'; cx.strokeText(sign.text, 0, sz * .35); cx.fillStyle = sign.col; cx.fillText(sign.text, 0, sz * .35); cx.restore(); }
+  }
   // the countdown. On Solana the clock starts when the keeper's crank does, so it holds on 1 until the first tick
   if (v.tick === 0 && screen === 'play' && !v.res && (mode === 'chain' || now - countFrom < READY)) {
     const n = Math.max(1, 3 - Math.floor((now - countFrom) / (mode === 'chain' ? 1000 : READY / 3))); if (n !== counted) { counted = n; tone(440, 440, .12, 'triangle', .12); }

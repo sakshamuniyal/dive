@@ -24,7 +24,7 @@ COPY chain/package.json chain/package-lock.json chain/
 RUN cd chain && npm ci --omit=dev --ignore-scripts && npm cache clean --force
 COPY chain/keeper.mjs chain/
 COPY chain/client chain/client
-COPY docs/media/dive-demo.mp4 docs/media/
+COPY docs/media/dive-demo.mp4 docs/media/dive-token.png docs/media/
 COPY --from=rules /src/chain/target/wasm32-unknown-unknown/release/dive_rules_wasm.wasm chain/target/wasm32-unknown-unknown/release/
 RUN mkdir -p chain/results && chown node chain/results
 ENV NODE_ENV=production PORT=8080 DIVE_HOST=keeper TRUST_PROXY=1

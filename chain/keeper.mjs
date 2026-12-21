@@ -19,7 +19,8 @@ const PORT = +process.env.PORT || 5174, MAX_TABLES = +process.env.TABLES || 4, L
 // hour and at most 2 live tables, and new tables wait while the host is below LOW_SOL.
 const PER_IP = +process.env.PER_IP || 30, LOW_SOL = 0.2e9;
 const files = { '/': [path.join(HERE, '../web/index.html'), 'text/html; charset=utf-8'], '/rules.wasm': [path.join(HERE, 'target/wasm32-unknown-unknown/release/dive_rules_wasm.wasm'), 'application/wasm'],
-  '/demo.mp4': [path.join(HERE, '../docs/media/dive-demo.mp4'), 'video/mp4'] };
+  '/demo.mp4': [path.join(HERE, '../docs/media/dive-demo.mp4'), 'video/mp4'],
+  '/icon.png': [path.join(HERE, '../docs/media/dive-token.png'), 'image/png'], '/favicon.ico': [path.join(HERE, '../docs/media/dive-token.png'), 'image/png'] };
 // id -> { t: Table, kind, owner, boss, names: {seat: name}, pass: {seat: token}, joined (bitmask on Solana), started, next, error, at }
 const tables = new Map();
 const done = x => x.error || ['paid', 'unpaid'].includes(x.t.step);

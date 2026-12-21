@@ -17,11 +17,11 @@ An entry for **Solana Blitz v11** (MagicBlock), theme *Play the Market: Entertai
 ## How a round goes
 
 1. **Climb.** Hold to push: faster, but you slip more, above all near the top.
-2. **Bet.** Back a climber and you win if they don't fall, more the higher they finish. Short them and you win if they fall. Prices move with the bets, and they're the only thing everyone can see.
-3. **Dive.** Short yourself, then hold Let go. A right call costs the diver; a wrong call costs the caller.
+2. **Long or short.** Every climber trades under a ticker ($OTTO, $YOU). Long a climber and you win if they don't fall, more the higher they finish. Short them and you win if they fall. Prices move with the bets, and they're the only thing everyone can see.
+3. **Dive.** Short yourself, then hold Let go: a rug pull on everyone long you. A right call costs the diver; a wrong call costs the caller.
 4. **Reveal and payout.** Every bet flips open. The program scores the round and pays from the vault on Solana. Your browser replays the round from the published seed and moves, and shows whether it matches.
 
-New players learn one move a round: climbing first, then betting on others, then the dive and the call. During a round the wall whispers when a price moves fast ("Someone is shorting Kit hard. Dive coming?"), and the results hand out awards to collect, like Detective for catching a diver or Actor for getting away with a dive.
+New players learn one move a round: climbing first, then trading the others, then the dive and the call. During a round the wall whispers when a price moves fast ("Someone's shorting $KIT hard. Rug incoming?", "Whale alert: big longs on $LUX"), a beat speeds up as the bell nears, and the results rate your multiplier (from "Liquidated" to "God candle"), hand out awards like Rug detector and Gigabrain, and make a PnL card to post.
 
 ## Where MagicBlock comes in
 
@@ -48,7 +48,7 @@ npm run dev        # http://localhost:5173: play against bots
 npm test           # accounting checks and the balance report
 ```
 
-On-chain play needs the keeper, which serves the same page with "Play on Solana devnet" and "Play with friends":
+On-chain play needs the keeper, which serves the same page with "Ape in on Solana" (a devnet table) and "Play with friends":
 
 ```sh
 npm run build
