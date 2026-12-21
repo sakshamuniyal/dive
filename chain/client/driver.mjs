@@ -1,12 +1,12 @@
 // Drives one table from open to payout, as its host. Bots fill the seats nobody else takes.
 // Used by client/round.mjs (all bots) and keeper.mjs (people and bots).
-import { base, key, fs, path, KEYS, PublicKey, addresses, make, send, rollup, sleep, readTable, readSeat, readPot, price, crypto, order, rules, replay, DIVE, SEATS, TPS, CLOSE, CALL_WINDOW, MAX_TICKS, ONE, REFUND_AFTER, ledger, moved } from './lib.mjs';
+import { base, key, fs, path, KEYS, PublicKey, addresses, make, send, rollup, sleep, readTable, readSeat, readPot, price, crypto, order, rules, replay, DIVE, SEATS, TPS, CLOSE, CALL_WINDOW, MAX_TICKS, ONE, REFUND_AFTER, ledger, moved, setup } from './lib.mjs';
 import { getAccount, getOrCreateAssociatedTokenAccount, mintTo } from '@solana/spl-token';
 import { loadEngine } from '../../scripts/engine.js';
 const { RULES, Bot } = loadEngine();
 
-export const host = key('deployer');
-const S = JSON.parse(fs.readFileSync(path.join(KEYS, 'setup.json')));
+export const host = key(process.env.DIVE_HOST || 'deployer');      // a hosted keeper uses its own key, not the deployer
+const S = setup();
 export const mint = new PublicKey(S.mint);
 export const ENTRY = 10_000_000;              // 10 test tokens
 const botKeys = Array.from({ length: SEATS }, (_, i) => key('player' + i)), botAtas = S.payees.map(x => new PublicKey(x));
@@ -16,10 +16,17 @@ const er = async () => hostEr ??= await rollup(host);
 
 /** A token account for `owner` holding at least `amount` test tokens. The host pays and mints. */
 export async function fund(owner, amount = ENTRY) {
-  const ata = (await getOrCreateAssociatedTokenAccount(base, host, mint, owner)).address;
-  const have = (await getAccount(base, ata)).amount;
-  if (have < BigInt(amount)) await mintTo(base, host, mint, ata, host, BigInt(amount) * 10n - have);
-  return ata;
+  // A new token account can take a moment to show up on the RPC node that answers next, and spl-token's
+  // "not found" error has no message. Trying again is safe: getOrCreate ignores "already exists", and a
+  // balance that has arrived is not topped up twice.
+  for (let k = 0; ; k++) {
+    try {
+      const ata = (await getOrCreateAssociatedTokenAccount(base, host, mint, owner)).address;
+      const have = (await getAccount(base, ata)).amount;
+      if (have < BigInt(amount)) await mintTo(base, host, mint, ata, host, BigInt(amount) * 10n - have);
+      return ata;
+    } catch (e) { if (k >= 4) throw new Error('could not set up a token account: ' + (e.message || e.name)); await sleep(1500); }
+  }
 }
 
 /** The face src/engine.js's Bot expects, over what one player can see: the public Table and its own Seat. */

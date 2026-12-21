@@ -1,0 +1,66 @@
+# Hosting the keeper
+
+The keeper (`chain/keeper.mjs`) serves the page and runs every on-chain table. Put it somewhere public and anyone can play by link. Devnet and test tokens only.
+
+## What it needs
+
+- **https.** The page makes a key and signs in the browser, and browsers allow that only on https (or localhost). Every option below gives https.
+- **One instance.** Tables live in the keeper's memory. Never run two copies, and don't let a host scale it out.
+- **Its own keys, never the deployer.** The deployer key can upgrade the program, so it stays on this machine. Make a separate set once:
+
+  ```sh
+  cd chain && node client/server-keys.mjs sol=1.5
+  ```
+
+  This writes `~/.dive-server/`: a `keeper` host key with test SOL (from the faucet first, then the deployer), its own test-token mint, and six bot keys. `~/.dive-server/DIVE_KEYS_JSON.txt` holds all of them in one line. That line is the only secret the server needs. Run the command again to top up the SOL.
+- **Test SOL.** A round costs the host about 0.03 devnet SOL. Below 0.2 SOL the keeper stops opening tables, says so on the page, and asks the devnet faucet for more (at most every 15 minutes). The faucet often refuses busy addresses, so check the balance before a demo.
+
+## The image
+
+The `Dockerfile` at the top of the repo builds everything: the page, the rules as WebAssembly, and the keeper. No keys go into the image.
+
+```sh
+podman build -t dive .          # or: docker build -t dive .
+podman run -p 8080:8080 -e DIVE_KEYS_JSON="$(cat ~/.dive-server/DIVE_KEYS_JSON.txt)" dive
+```
+
+Then open http://localhost:8080. Settings, all optional:
+
+| Setting | Default in the image | What it does |
+|---|---|---|
+| `DIVE_KEYS_JSON` | none | The keys, as written by `server-keys.mjs`. Required. Keep it secret. |
+| `DIVE_HOST` | `keeper` | Which key opens tables and pays fees. |
+| `PORT` | `8080` | |
+| `TABLES` | `4` | Tables running at once. |
+| `PER_IP` | `30` | New tables and seats one address may take in an hour. |
+| `TRUST_PROXY` | `1` | Read the visitor's address from the host's proxy headers, for the limit above. |
+
+Records of finished rounds go to `/app/chain/results` inside the container. They're lost when it restarts, unless you mount a volume there. The keeper's log also prints each round's settlement and payout transaction.
+
+## Where to run it
+
+Pick one.
+
+### A small server you control (most reliable)
+
+Any Linux server with Docker or Podman. Caddy in front gets an https certificate by itself:
+
+```sh
+podman run -d --restart=always --name dive -p 127.0.0.1:8080:8080 -e DIVE_KEYS_JSON="$(cat DIVE_KEYS_JSON.txt)" dive
+# Caddyfile:   dive.example.com { reverse_proxy 127.0.0.1:8080 }
+```
+
+### Render or Fly.io (no server to look after)
+
+- **Render**: push the repo to GitHub, then *New → Web Service → Docker*. Add `DIVE_KEYS_JSON` as a secret environment variable, and keep it at one instance. Free instances sleep when idle, so the first visit after a quiet spell waits about a minute.
+- **Fly.io**: `fly launch --no-deploy` (it finds the Dockerfile; internal port 8080), then `fly secrets set DIVE_KEYS_JSON="$(cat ~/.dive-server/DIVE_KEYS_JSON.txt)"`, then `fly scale count 1` and `fly deploy`.
+
+### This laptop, for a few hours
+
+`cloudflared tunnel --url http://localhost:8080` gives a temporary https address with no account. It only works while this machine is awake and online, and it exposes this machine's keeper to the internet.
+
+## Before a demo
+
+1. Open the page and play one solo round: the results should show "Checked" and a payout link.
+2. Check the host's SOL: `solana balance <keeper address> -u https://api.devnet.solana.com`. `/api/hello` on the site shows the keeper address as `host`.
+3. If a round ever stalls, `payout` and `refund` are permissionless: anyone can finish it, and it pays at most once.

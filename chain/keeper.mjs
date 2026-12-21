@@ -2,6 +2,8 @@
 // seats with labelled bots, and drives every table from open to payout. Devnet and test tokens only.
 //   node keeper.mjs        then open http://localhost:5174
 // Build the page first (npm run build at the top) and the rules (npm run wasm here).
+// On a public server (see docs/hosting.md): DIVE_HOST=keeper with its own keys (client/server-keys.mjs), and
+// TRUST_PROXY=1 behind the host's https proxy so the per-visitor limits see real addresses.
 //
 // Two kinds of table:
 //   solo     one person and five bots; the round starts as soon as the person has joined.
@@ -13,6 +15,9 @@ import { Table, host, ENTRY, refund } from './client/driver.mjs';
 import { fs, path, HERE, PublicKey, DIVE, TEE, BASE, save, SEATS, base, readTable, sleep, crypto } from './client/lib.mjs';
 
 const PORT = +process.env.PORT || 5174, MAX_TABLES = +process.env.TABLES || 4, LOBBY_MAX = 10 * 60_000, SOLO_WAIT = 120_000;
+// Every table and every new seat costs the host a little test SOL, so each address gets PER_IP of those an
+// hour and at most 2 live tables, and new tables wait while the host is below LOW_SOL.
+const PER_IP = +process.env.PER_IP || 30, LOW_SOL = 0.2e9;
 const files = { '/': [path.join(HERE, '../web/index.html'), 'text/html; charset=utf-8'], '/rules.wasm': [path.join(HERE, 'target/wasm32-unknown-unknown/release/dive_rules_wasm.wasm'), 'application/wasm'] };
 // id -> { t: Table, kind, owner, boss, names: {seat: name}, pass: {seat: token}, joined (bitmask on Solana), started, next, error, at }
 const tables = new Map();
@@ -24,6 +29,32 @@ const clean = s => String(s ?? '').replace(/[\u0000-\u001f\u007f-\u009f<>]/g, ''
 const seatOf = (x, key) => Object.keys(x.t.people).map(Number).find(i => x.t.people[i].key.toBase58() === key);
 const find = key => [...tables.values()].find(x => !done(x) && seatOf(x, key) !== undefined);
 const getTable = id => tables.get(String(id));
+
+const spent = new Map();                 // address -> times of its costly calls in the last hour
+function allow(ip) {
+  const now = Date.now(), list = (spent.get(ip) || []).filter(t => now - t < 3600_000);
+  if (list.length >= PER_IP) return false;
+  list.push(now); spent.set(ip, list); return true;
+}
+const live = ip => [...tables.values()].filter(x => !done(x) && x.ip === ip).length;
+let sol = { at: 0, have: Infinity, asked: 0 };
+/** False while the host is low on test SOL; then it asks the devnet faucet, at most every 15 minutes. */
+async function funded() {
+  if (Date.now() - sol.at > 30_000) sol = { ...sol, at: Date.now(), have: await base.getBalance(host.publicKey) };
+  if (sol.have >= LOW_SOL) return true;
+  if (Date.now() - sol.asked > 15 * 60_000) {
+    sol.asked = Date.now(); console.log(`host has ${sol.have / 1e9} SOL; asking the faucet`);
+    base.requestAirdrop(host.publicKey, 1e9).then(() => { sol.at = 0; }, e => console.log('faucet refused: ' + e.message.slice(0, 80)));
+  }
+  return false;
+}
+/** Why a new table can't open now, or nothing. */
+async function refuse(ip) {
+  if (busy() >= MAX_TABLES) return 'All tables are busy. Try again in a minute';
+  if (live(ip) >= 2) return 'You already have two tables running';
+  if (!await funded()) return 'The game is out of test SOL for a moment. Try again in a few minutes';
+  if (!allow(ip)) return 'That is a lot of tables for one hour. Try again later';
+}
 
 /** Reads which seats have joined on Solana: the one record that counts, whoever sent the join. */
 async function sync(x) { const i = await base.getAccountInfo(x.t.a.table); if (i) x.joined = readTable(i.data).joined; return x.joined; }
@@ -80,25 +111,25 @@ const api = {
   hello: () => ({ program: DIVE.toBase58(), tee: TEE, base: BASE, host: host.publicKey.toBase58(), entry: ENTRY, seats: SEATS }),
 
   // one person and five bots
-  async play({ key }) {
+  async play({ key }, ip) {
     const who = new PublicKey(key);
     if (find(key)) return { busy: 'You already have a table running' };
-    if (busy() >= MAX_TABLES) return { busy: 'All tables are busy. Try again in a minute' };
+    const no = await refuse(ip); if (no) return { busy: no };
     const seat = Math.floor(Math.random() * SEATS), t = new Table({ people: { [seat]: { key: who } }, say: s => log(t.id, s) });
-    const x = { t, kind: 'solo', owner: key, names: { [seat]: 'Player' }, pass: { [seat]: token() }, joined: 0, at: Date.now() }; tables.set(String(t.id), x);
+    const x = { t, kind: 'solo', ip, owner: key, names: { [seat]: 'Player' }, pass: { [seat]: token() }, joined: 0, at: Date.now() }; tables.set(String(t.id), x);
     log(t.id, `new table ${t.a.table.toBase58()} for ${key.slice(0, 6)} in seat ${seat}`);
     await t.open();
     const tx = await t.joinFor(seat);
-    setTimeout(() => { if (t.step === 'joining') { x.error = 'nobody joined'; log(t.id, 'abandoned'); giveBack(x); } }, SOLO_WAIT);
+    setTimeout(() => { if (t.step === 'joining') { x.error = 'nobody joined'; log(t.id, 'abandoned'); sync(x).then(() => giveBack(x), () => {}); } }, SOLO_WAIT);   // the bots paid in
     return { ...info(x, seat), tx, bots: t.bots() };
   },
 
   // a table for friends; `after` links it to the group's last table so its players can follow
-  async create({ key, name, after }) {
+  async create({ key, name, after }, ip) {
     const who = new PublicKey(key), old = find(key);
     if (old) return old.kind === 'friends' && !old.started ? { busy: 'You are already at a table', id: String(old.t.id) } : { busy: 'You already have a table running' };
-    if (busy() >= MAX_TABLES) return { busy: 'All tables are busy. Try again in a minute' };
-    const t = new Table({ say: s => log(t.id, s) }), x = { t, kind: 'friends', owner: key, boss: token(), names: {}, pass: {}, joined: 0, at: Date.now() };
+    const no = await refuse(ip); if (no) return { busy: no };
+    const t = new Table({ say: s => log(t.id, s) }), x = { t, kind: 'friends', ip, owner: key, boss: token(), names: {}, pass: {}, joined: 0, at: Date.now() };
     tables.set(String(t.id), x);
     log(t.id, `new friends table ${t.a.table.toBase58()} by ${key.slice(0, 6)}`);
     await t.open({ fill: false }); t.step = 'lobby';
@@ -109,13 +140,14 @@ const api = {
   },
 
   // a seat at a friends table; asking again with a key that already sits there gives the same seat back
-  async seat({ id, key, name }) {
+  async seat({ id, key, name }, ip) {
     const x = getTable(id), who = new PublicKey(key);
     if (!x || x.kind !== 'friends' || x.error) return { error: 'This table is gone' };
     const mine = seatOf(x, key);
     if (mine !== undefined) return x.joined >> mine & 1 || x.started ? info(x, mine) : { ...info(x, mine), tx: await x.t.joinFor(mine) };
     if (x.started || x.t.step !== 'lobby') return { error: 'This round has already started' };
     if (find(key)) return { error: 'You are already at another table' };
+    if (!allow(ip)) return { error: 'That is a lot of seats for one hour. Try again later' };
     return reserve(x, who, name);
   },
 
@@ -154,7 +186,16 @@ const api = {
 };
 
 // Forget finished tables after an hour; their records are in chain/results.
-setInterval(() => { for (const [id, x] of tables) if (done(x) && Date.now() - x.at > 3600_000) tables.delete(id); }, 600_000);
+setInterval(() => {
+  for (const [id, x] of tables) if (done(x) && Date.now() - x.at > 3600_000) tables.delete(id);
+  for (const [ip, list] of spent) if (list.every(t => Date.now() - t > 3600_000)) spent.delete(ip);
+}, 600_000);
+
+// Behind a host's proxy the visitor's address is in a header the proxy sets; otherwise it is the socket's.
+const addressOf = req => {
+  const h = req.headers, via = process.env.TRUST_PROXY && (h['fly-client-ip'] || h['cf-connecting-ip'] || h['x-real-ip'] || String(h['x-forwarded-for'] || '').split(',').pop());
+  return String(via || req.socket.remoteAddress).trim();
+};
 
 http.createServer(async (req, res) => {
   const url = new URL(req.url, 'http://x'), reply = (code, body, type = 'application/json') => { res.writeHead(code, { 'content-type': type, 'cache-control': 'no-store' }); res.end(type === 'application/json' ? JSON.stringify(body) : body); };
@@ -164,6 +205,6 @@ http.createServer(async (req, res) => {
     if (!name || !Object.hasOwn(api, name)) return reply(404, { error: 'Not found' });
     let body = Object.fromEntries(url.searchParams);
     if (req.method === 'POST') { let raw = ''; for await (const c of req) { raw += c; if (raw.length > 10_000) return reply(413, { error: 'Too big' }); } body = { ...body, ...JSON.parse(raw || '{}') }; }
-    reply(200, await api[name](body));
-  } catch (e) { console.error(e.message); reply(500, { error: e.message }); }
+    reply(200, await api[name](body, addressOf(req)));
+  } catch (e) { const why = e.message || e.name || 'Something went wrong'; console.error(why); reply(500, { error: why }); }
 }).listen(PORT, () => console.log(`Keeper on http://localhost:${PORT}  (program ${DIVE.toBase58()}, host ${host.publicKey.toBase58()})`));

@@ -1,5 +1,6 @@
 // Shared helpers for Dive on devnet and the private rollup. Devnet and test tokens only.
-// Keys live in ~/.dive-devnet, outside the repo. Nothing here touches ~/.config/solana.
+// Keys live in ~/.dive-devnet, outside the repo (or DIVE_KEYS, or all in DIVE_KEYS_JSON on a server).
+// Nothing here touches ~/.config/solana.
 import fs from 'node:fs'; import os from 'node:os'; import path from 'node:path'; import crypto from 'node:crypto';
 import { Connection, Keypair, PublicKey, Transaction, TransactionInstruction, SystemProgram, ComputeBudgetProgram } from '@solana/web3.js';
 import { getAuthToken, delegationRecordPdaFromDelegatedAccount, delegationMetadataPdaFromDelegatedAccount, delegateBufferPdaFromDelegatedAccountAndOwnerProgram, permissionPdaFromAccount, DELEGATION_PROGRAM_ID, PERMISSION_PROGRAM_ID, EPHEMERAL_VAULT_ID } from '@magicblock-labs/ephemeral-rollups-sdk';
@@ -7,7 +8,10 @@ import { TOKEN_PROGRAM_ID } from '@solana/spl-token';
 import nacl from 'tweetnacl'; import bs58 from 'bs58';
 
 export { bs58, fs, path, crypto, PublicKey, Transaction, TransactionInstruction, Keypair, Connection, SystemProgram, ComputeBudgetProgram, TOKEN_PROGRAM_ID };
-export const KEYS = path.join(os.homedir(), '.dive-devnet');
+export const KEYS = process.env.DIVE_KEYS || path.join(os.homedir(), '.dive-devnet');
+// On a hosted keeper every key can come in one secret setting instead of files:
+// {"keeper": [64 numbers], "player0": [...], ..., "player5": [...], "setup": {"mint": ..., "payees": [...]}}
+const BLOB = process.env.DIVE_KEYS_JSON ? JSON.parse(process.env.DIVE_KEYS_JSON) : null;
 export const HERE = new URL('..', import.meta.url).pathname.replace(/%20/g, ' ');
 export const OUT = path.join(HERE, 'results');
 fs.mkdirSync(OUT, { recursive: true });
@@ -29,10 +33,13 @@ export const PHASE = ['open', 'full', 'seeded', 'playing', 'bell', 'final'];
 
 export const sleep = ms => new Promise(r => setTimeout(r, ms));
 export const key = name => {
+  if (BLOB) { if (!BLOB[name]) throw new Error(`DIVE_KEYS_JSON has no "${name}"`); return Keypair.fromSecretKey(Uint8Array.from(BLOB[name])); }
   const f = path.join(KEYS, name + '.json');
   if (!fs.existsSync(f)) fs.writeFileSync(f, JSON.stringify([...Keypair.generate().secretKey]), { mode: 0o600 });
   return Keypair.fromSecretKey(Uint8Array.from(JSON.parse(fs.readFileSync(f))));
 };
+/** The test-token mint and the bots' token accounts. */
+export const setup = () => BLOB ? BLOB.setup : JSON.parse(fs.readFileSync(path.join(KEYS, 'setup.json')));
 const buf = s => typeof s === 'string' ? Buffer.from(s) : s.toBuffer ? s.toBuffer() : Buffer.from(s);
 export const pda = (seeds, program = DIVE) => PublicKey.findProgramAddressSync(seeds.map(buf), program)[0];
 export const u64 = n => { const b = Buffer.alloc(8); b.writeBigUInt64LE(BigInt(n)); return b; };

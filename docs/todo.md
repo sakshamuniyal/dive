@@ -19,19 +19,19 @@ Legend: `[ ]` to do · `[~]` in progress · `[x]` done · 🔒 frozen, don't tou
 
 Visual and game-feel only. Must stay plain-worded and work at 360px. Rebuild with `npm run build`; `npm test` must stay green (engine untouched).
 
-- [~] Atmosphere on the cliff: sun glow, parallax mountains, drifting clouds, haze, summit snowfall.
-- [~] Game feel / juice: screen shake on a fall, push dust, summit sparkle, fall impact, mobile haptics.
+- [x] Atmosphere on the cliff: sun glow, parallax mountains, drifting clouds, haze, summit snowfall.
+- [x] Game feel / juice: screen shake on a fall, push dust, summit sparkle, fall impact, mobile haptics.
 - [x] **Clarity + fun pass (review items 1, 2, 3, 5):**
   - Your money on the wall: ropes go green (backed) or red (shorted); "+82" / "−100" floats up when a fall, a summit or the finish changes your money, with a cash or loss sound.
   - Buttons say what 100 chips would win ("Back +73", "Short +64"); cards show each position as "Backed +4" / "Shorted −29"; purse is one line ("You're up 40 · Cash to bet 500"), the loan only on results.
   - "Plan dive" on your own card; the let-go button becomes "Hold to dive · +84 if nobody calls it" once you're short enough.
   - Results: "2nd of 6 · 1.12x", the three things that mattered most, best / average / profit streak, Play again focused; the full sheet is folded away.
-- [ ] Review item 4: make each fall a moment — "Slip or dive?" with a public clue (price drop before the fall). Measure reader returns with `npm test` before shipping.
-- [ ] Review item 6: teach one action per round (climb and back yourself → bet on others → the dive). Replaces the "guided first round".
-- [ ] Danger read near the top: telegraph the higher slip chance so the risk is visible (also helps new players).
-- [ ] Summit goal marker at height 100.
-- [ ] Price-flag feedback: a flash when a climber's price jumps, so market moves read on the wall.
-- [ ] Winner celebration on the results card (good for the demo video).
+- [x] Review item 4: each fall says "Slip or dive?" with the public clue: what the price did in the five seconds before ("Their price had dropped from 52 to 31", or "was steady at 45"). Display only: prices were already public, the rules and bots are unchanged, so `npm test` is unaffected.
+- [x] Review item 6: one move a round for the first three rounds (climb and back yourself → bet on others → dive and call). The countdown names the lesson, an opening line says what to do, the buttons for that move pulse until you use them, and the results say what's next. Replaces the old tips and the "guided first round".
+- [x] Danger read near the top: frost on the 60–100 bands, labels 60 and 80 tinted, red push dust up there, and the Push button says "Slippery up here" / "Very slippery up here".
+- [x] Summit goal marker: a gold pennant at the top of every rope, and a 100 label. The height labels were clipped at the left edge; fixed.
+- [x] Price-flag feedback: a flag flashes green or red with an arrow when its price moves 5 points in about a second.
+- [x] Winner celebration: confetti when you win the round or beat your best at 1.00x or more; the winner's row is gold and says "Won the round".
 - [ ] Character pass: climbers more expressive / readable at small size (taste call — confirm direction).
 - [ ] Decide how far to take the art vs. keep the clean flat look.
 
@@ -48,17 +48,18 @@ Program `7zZyyVkyvWXLHQfah1sbQK6tTKETEoKPzUekEUNu79C` on devnet. Code in `chain/
 - [x] Host clock as the fallback (`npm run round -- ticks=host`): the program takes `tick_by_host` only when the table has no crank or the crank has been silent for 100 rollup slots (about a second), and never faster than one tick per 20 slots, so the host can't rush a round. Played a full round on it at 4/s with the replay and payout matching. Each host tick needs a fresh blockhash: the instruction has nothing random in it, so a repeat inside one blockhash is refused as a duplicate.
 - [x] Keeper server (`chain/keeper.mjs`): serves the game, funds each visitor's throwaway browser key with test tokens, seats them at a random seat, fills the rest with labelled bots (the same `Bot` as solo play), drives the table to payout, and refunds tables that never finish. At most 3 tables at once.
 - [x] On-chain mode in the page: "Play on Solana devnet" appears when the keeper serves the page. A step card walks through tokens → entry into the vault → private rollup → secret salt → VRF; then the normal game, reading the public Table and your private Seat, with one `act` every 250 ms. Results add a browser replay check (the rules as WebAssembly) and links to the payout and the table. Played headless end to end: a bet filled, push worked, the replay matched, the payout landed.
-- [ ] Host the keeper somewhere public (needs https for the browser's crypto), so judges can play by link.
+- [~] Host the keeper somewhere public (needs https for the browser's crypto), so judges can play by link. **Ready, waiting on a choice of host** (`docs/hosting.md`): a container (`Dockerfile`) that takes its keys as one secret; a separate server key set (`chain/client/server-keys.mjs`: its own host key, mint and bots, so the deployer key never leaves this machine); per-address limits (`PER_IP` new tables and seats an hour, two live tables) and a low-SOL pause that asks the faucet. Played a full round through the container on the server keys: replay and payout matched.
 - [x] Tables shared by link: "Play with friends" opens a table and a lobby with an invite link (`/?t=<id>`). Friends who open it see who's in, type a name and take a random free seat, each paying the entry into the vault as they sit. The maker presses Start (or six people fill it, or 10 minutes pass); bots take the empty seats and the round runs as usual. After the results, the maker's "New table for everyone" makes the group's next table, and everyone else's button turns into "Join the next round". No program change: `join` already took seats one at a time. Played on devnet in two separate browsers: invite, join, start, both players' names on the cards, replay check, payout, next table.
 - [x] Payout check reads the payout transaction itself (every seat, people included). The old check compared bot wallet balances, which other tables using the same bots blurred.
-- [ ] Proof + polish: logged devnet rounds with tx links, browser replay, a short muted-friendly video.
+- [x] Proof + polish: `docs/proof.md` lists every devnet round with explorer links (regenerate with `node chain/client/proof.mjs`); the browser replay is on every results screen; `docs/media/dive-demo.mp4` is a 74-second captioned video of a real round (re-record with `scripts/video/`).
+- [x] `fund` retries: a new token account can lag on the next RPC node, and spl-token's "not found" error has no message, so a visitor's start could fail with a blank error. Found while testing the limits; it now retries, and the keeper never answers with an empty error.
 
 **Cut order if time runs short:** shareable image → browser replay → calling dives → human tables beyond a shared link → guided first round. Never cut one-click play, bots, or the reveal.
 
 ## Open questions and risks
 
-- [ ] Confirm with MagicBlock that crank- and VRF-sent instructions have **no** elevated access to private accounts (residual risk from spike question b). If it's a real hole, fall back to keeping only the slip RNG private.
-- [ ] Guided first round for new players (known problem #1) — still planned; counts as onboarding, cut before the spine.
+- [ ] Confirm with MagicBlock that crank- and VRF-sent instructions have **no** elevated access to private accounts (residual risk from spike question b). If it's a real hole, fall back to keeping only the slip RNG private. **Drafted, not sent**: do the Hydra service or the VRF oracle see anything an ordinary signer doesn't for the transactions they send, such as unfiltered post-state of the writable accounts (`tick` writes Sealed), simulate readback, logs or notifications?
+- [x] Guided first round for new players (known problem #1): done as one lesson a round (review item 6).
 - Known problem #2 (self-dive ~1.2x) and #3 (trained reader ~1.2x) are within tolerance; leave unless they worsen.
 - 🔒 Devnet and test tokens only. India's real-money online-games ban is in force (since 1 May 2026). No mainnet money without legal advice.
 
@@ -68,6 +69,6 @@ Program `7zZyyVkyvWXLHQfah1sbQK6tTKETEoKPzUekEUNu79C` on devnet. Code in `chain/
 - Preview a change headlessly: `chromium --headless=new --screenshot=out.png --window-size=390,780 --virtual-time-budget=12000 file://.../web/index.html`. Virtual time renders very few animation frames, so short effects (falls, floats, the "?" badge) won't show; for those, capture in real time over the DevTools protocol. `--window-size` is in CSS pixels: 390 wide is a phone.
 - Versions (17 Dec 2026): Anchor 1.1.2, `ephemeral-rollups-sdk` 0.18.2, `hydra-api` 0.2.2; deploys need platform-tools v1.54 `--arch v3`; devnet rollup validator 2.1.3.
 - After `npm run deploy` upgrades the program, wait a minute or two before starting a round: the rollup keeps running its cached copy of the old program for a while, and a round that starts on the old copy stalls.
-- Devnet keys live in `~/.dive-devnet/` (outside the repo). About 2.6 SOL left on the deployer (17 Dec). Faucet: `requestAirdrop` on `rpc.magicblock.app/devnet`, at most 1 SOL a request.
+- Devnet keys live in `~/.dive-devnet/` (outside the repo). About 2.44 SOL left on the deployer and 1.9 on the server keeper (21 Dec). Faucet: `requestAirdrop` on `rpc.magicblock.app/devnet`, at most 1 SOL a request.
 - On-chain: `cd chain && npm install`, then `npm run deploy` (build + deploy/upgrade), `npm run round` (one full bot round, saved to `chain/results/`), and `npm run keeper` (serves the game with on-chain play at http://localhost:5174; run `npm run build` at the top and `npm run wasm` here first). `cargo test -p dive-rules --features soft` and `cargo test -p dive --lib layout` check the rules and the account layout the JS reads.
 - 🔒 `web/` is built output — never edit by hand. Change one rule at a time and re-run `npm test`.

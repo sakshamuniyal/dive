@@ -1,0 +1,14 @@
+.git
+web
+spike
+sim
+test
+docs
+chain/target
+chain/node_modules
+chain/results
+chain/client/*.json
+**/*keypair*.json
+**/*.key
+.env
+.claude

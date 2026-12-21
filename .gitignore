@@ -28,3 +28,4 @@ test-ledger/
 
 # Third-party dev skill. skills-lock.json records it; restore with: npx skills install
 /.claude/skills/
+/video-work/

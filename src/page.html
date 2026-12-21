@@ -68,7 +68,10 @@ button:disabled{cursor:default}
 
 <style>
 #dock{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:8px;padding:2px var(--gut) 6px}
-#push{background:var(--me);color:#06272b;min-height:64px;font-size:25px}
+#push{background:var(--me);color:#06272b;min-height:64px;font-size:25px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;line-height:1.05}
+#push small{font:600 13px/1.15 Barlow,system-ui,sans-serif}
+#push small:empty{display:none}
+#push.risk small{color:#8a1f12}
 #push.on{transform:translateY(2px);filter:brightness(1.12)}
 #let{position:relative;overflow:hidden;background:#164a51;min-height:64px;font-size:19px;line-height:1.1}
 #let::before{content:"";position:absolute;inset:0;background:var(--short);transform:scaleX(0);transform-origin:left}
@@ -80,6 +83,8 @@ button:disabled{cursor:default}
 #let.armed{background:#6e2c28;box-shadow:inset 0 0 0 2px var(--short);animation:armed 1.2s ease-in-out infinite}
 @keyframes armed{50%{box-shadow:inset 0 0 0 2px var(--short),0 0 18px #ff8f7899}}
 #dock button:disabled{background:#103f45;color:#7fb0ae}
+.teach{animation:teach 1.1s ease-in-out infinite}
+@keyframes teach{50%{box-shadow:0 0 0 3px var(--sun),0 0 16px #ffd23fcc}}
 #purse{display:flex;flex-wrap:wrap;gap:2px 18px;justify-content:center;padding:0 var(--gut) 10px;font-size:15px;color:var(--soft)}
 #purse b{color:var(--ink);font-size:18px;font-variant-numeric:tabular-nums}
 #purse .up{color:var(--buy)}#purse .dn{color:var(--short)}
@@ -88,7 +93,7 @@ button:disabled{cursor:default}
 @media(max-width:699px){#purse{gap:2px 10px;font-size:14px}#purse b{font-size:16px}}
 @media(max-width:699px) and (max-height:700px){#app.on #bar{padding-block:4px;min-height:48px}#app.on #wall{min-height:180px}#app.on #dock button{min-height:56px}}
 </style>
-<div id="dock"><button id="let"><span>Hold to let go</span><small></small></button><button id="push">Hold to push</button></div>
+<div id="dock"><button id="let"><span>Hold to let go</span><small></small></button><button id="push"><span>Hold to push</span><small></small></button></div>
 <div id="purse"></div>
 
 <style>
@@ -160,6 +165,8 @@ input[type=text]{background:#062b30;border:1.5px solid var(--line);border-radius
 .res .why{line-height:1.25}
 .res .track{height:8px;border-radius:4px;background:#062b30;margin-top:4px;overflow:hidden}.res .track i{display:block;height:100%}
 .res .pay{font-size:27px;text-align:right;font-variant-numeric:tabular-nums}
+.res .top .nm,.res .top .pay{color:var(--sun)}
+#party{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:5}
 @media(max-width:600px){.res>div{grid-template-columns:3.6em minmax(0,1fr) 3.2em;gap:8px}.res .why{font-size:15px}}
 .sums{width:100%;max-width:620px;margin:0 0 18px;border-collapse:collapse;font-size:16px;line-height:1.25}
 .sums caption{text-align:left;font:700 24px/1.1 "Barlow Condensed",Barlow,system-ui,sans-serif;padding:4px 0 6px}
@@ -182,6 +189,7 @@ input[type=text]{background:#062b30;border:1.5px solid var(--line);border-radius
 </section>
 </main>
 </div>
+<canvas id="party" hidden aria-hidden="true"></canvas>
 
 <script>
 /*ENGINE*/
@@ -213,6 +221,16 @@ $('mute').onclick = () => { muted = !muted; store.set('mute', muted); drawMute()
 /* ---------- one round, as this browser sees it ----------
    view: {id, names[], bots[], me, tick, h[], p[], fell[], sum[], push[], mine:{cash,pos[],spent[],done}, calls[], res} */
 let view = null, prev = null, stamp = 0, mode = 'demo', speed = 1, host = null;
+// New players learn one move a round: climbing, then betting on others, then the dive and the call.
+// Each lesson has an opening line and tips at set ticks. Bots and the rules are the same in every round.
+const LESSONS = [
+  { name: 'climb', intro: 'Round 1 of 3 to learn: climb. Hold Push, and tap Back on your own card so your climb pays you', tips: { 80: 'Push is faster, but you slip more, above all near the top', 150: 'Finish high without falling and backing yourself pays' } },
+  { name: 'bet on others', intro: 'Round 2 of 3 to learn: bet on others. Back climbers who look safe, short the ones who might fall', tips: { 60: 'Each button shows what 100 chips would win', 140: 'Bets lock at 45 seconds. Spend your cash before then' } },
+  { name: 'dive and call', intro: 'Round 3 of 3 to learn: dive. Tap Plan dive on your card, then hold Let go later. It looks like a slip', tips: { 100: 'When someone falls, their card shows Call dive for 5 seconds', 170: 'Short enough on yourself? Hold Dive before the bell' } }
+];
+const lesson = () => { const n = store.get('tally', { n: 0 }).n; return n < LESSONS.length ? n : -1; };
+const pct = x => Math.round(x * 100);
+let flash = [];                        // a climber's price just jumped: {t0, up}, drawn as a flash on its flag
 let hist = [], falls = {}, sent = [], mycalls = new Set(), pushing = false, lettingGo = false, shown = 0, revealAt = 0, floats = [];
 
 /* the browser that runs the round */
@@ -249,16 +267,23 @@ class Host {
 function take(s, me) {                 // a new picture of the round arrives
   const fresh = !view || view.id !== s.id;
   if (!fresh && s.tick < view.tick) return;
-  if (fresh) { hist = []; falls = {}; sent = []; mycalls = new Set(); pushing = lettingGo = false; shown = 0; revealAt = 0; floats = []; prev = null; paint.key = ''; $('push').classList.remove('on'); }
+  if (fresh) { hist = []; flash = []; falls = {}; sent = []; mycalls = new Set(); pushing = lettingGo = false; shown = 0; revealAt = 0; floats = []; prev = null; paint.key = ''; $('push').classList.remove('on'); }
   else { prev = { h: view.h, p: view.p }; }
   const old = fresh ? null : view;
   view = { ...s, me, mine: me >= 0 && s.priv[me] ? { cash: s.priv[me][0], pos: s.priv[me][1], spent: s.priv[me][2], done: s.priv[me][3], paid: s.priv[me][4] } : null };
   stamp = performance.now();
   if (s.tick % RULES.tps === 0 || !hist.length) hist.push(s.p.slice());
-  for (let i = 0; i < N; i++) if (s.fell[i] >= 0 && !(i in falls)) { falls[i] = { at: performance.now() - (s.tick - s.fell[i] > 4 ? 5000 : 0), h: s.h[i] }; if (old && mode !== 'demo') { shake = Math.max(shake, i === me ? 11 : 6); if (i === me) try { navigator.vibrate?.(60); } catch {} sfx.fall(); say(i === me ? 'You fell from ' + Math.round(s.h[i]) : s.names[i] + ' fell from ' + Math.round(s.h[i]) + (me >= 0 ? '. Slip or dive?' : '')); } }
+  const ago = hist[Math.max(0, hist.length - 2)];
+  if (old) for (let j = 0; j < N; j++) if (s.fell[j] < 0 && Math.abs(s.p[j] - ago[j]) >= .05 && !(performance.now() - (flash[j]?.t0 ?? -1e9) < 1500)) flash[j] = { t0: performance.now(), up: s.p[j] > ago[j] };
+  for (let i = 0; i < N; i++) if (s.fell[i] >= 0 && !(i in falls)) { falls[i] = { at: performance.now() - (s.tick - s.fell[i] > 4 ? 5000 : 0), h: s.h[i] }; if (old && mode !== 'demo') { shake = Math.max(shake, i === me ? 11 : 6); if (i === me) try { navigator.vibrate?.(60); } catch {} sfx.fall();
+      // the public clue: what the price did in the five seconds before. A diver shorts themselves first, and that pushes it down
+      const a = hist.at(-6)?.[i], b = old.p[i], clue = a == null ? '' : a - b >= .05 ? `. Their price had dropped from ${pct(a)} to ${pct(b)}` : `. Their price was steady at ${pct(b)}`;
+      say(i === me ? 'You fell from ' + Math.round(s.h[i]) : s.names[i] + ' fell from ' + Math.round(s.h[i]) + (me >= 0 ? clue + '. Slip or dive?' : ''), me >= 0 && i !== me ? 4500 : 3200); } }
   if (old && mode !== 'demo') {
-    const c = RULES.close * RULES.tps, e = RULES.length * RULES.tps, tip = { 4: 'Hold to push. Back yourself so your climb pays you', 56: 'Think someone will fall? Short them', 112: 'Tap Plan dive on your card, then hold Let go later' }[s.tick];
-    if (tip && me >= 0 && store.get('tally', { n: 0 }).n < 3 && $('say').hidden) say(tip, 4000);
+    const c = RULES.close * RULES.tps, e = RULES.length * RULES.tps, L = me >= 0 ? lesson() : -1;
+    if (L >= 0) { const at = k => old.tick < k && s.tick >= k;
+      if (at(4)) say(LESSONS[L].intro, 6500);
+      else for (const [k, tip] of Object.entries(LESSONS[L].tips)) if (at(+k) && $('say').hidden) say(tip, 4000); }
     if (old.tick < c && s.tick >= c) { sfx.close(); try { navigator.vibrate?.(25); } catch {} say('Bets locked. 15 seconds to the bell'); }
     if (old.tick < e && s.tick >= e && !s.res) { sfx.bell(); try { navigator.vibrate?.([40, 40, 40]); } catch {} say('The bell! Last calls'); }
     if (!old.res && s.res) { sfx.bell(); try { navigator.vibrate?.([40, 40, 40]); } catch {} revealAt = performance.now() + 500; say('Everyone shows their bets'); }
@@ -338,6 +363,9 @@ function paint() {
     x.b.hidden = x.s.hidden = showCall || !!v.res; const ok = !!m && canBet(j); x.b.disabled = x.s.disabled = !ok;
     // each button says what one order of 100 chips would win: backing, at the finish shown above; shorting, if they fall
     const w = ok ? wins(v, j, end) : null, they = me ? 'you' : 'they';
+    const L = mode !== 'demo' && m ? lesson() : -1, others = m && m.spent.some((x, i) => x && i !== v.me);
+    x.b.classList.toggle('teach', ok && (L === 0 ? me && !(m.pos[j] > 1) : L === 1 && !me && !others));
+    x.s.classList.toggle('teach', ok && (L === 1 ? !me && !others : L === 2 && me && m.pos[j] > -RULES.diveMin));
     setText(x.sw, me ? 'Plan dive' : 'Short'); x.bsm.hidden = x.ssm.hidden = !w;
     setText(x.bn, w ? sgn(w.back) : ''); setText(x.bf, w ? ' if no fall' : '');
     setText(x.sn, w && !me ? sgn(w.short) : ''); setText(x.sf, w ? (me ? sgn(w.short) + ' if you fall' : ' if they fall') : '');
@@ -350,7 +378,11 @@ function paint() {
       else if (queued(j)) x.pos.append('Placing…'); }
   });
   const r = racing(); $('push').disabled = $('let').disabled = !r; if (!r && pushing) { pushing = false; $('push').classList.remove('on'); }
-  setText($('push'), v.me < 0 ? 'Watching' : v.fell[v.me] >= 0 ? 'You’re off the wall' : v.sum[v.me] ? 'Safe on the summit' : 'Hold to push');
+  setText($('push').firstChild, v.me < 0 ? 'Watching' : v.fell[v.me] >= 0 ? 'You’re off the wall' : v.sum[v.me] ? 'Safe on the summit' : 'Hold to push');
+  // the danger read: pushing slips far more in the top two bands (see slipPush in the rules)
+  const up = r ? band(v.h[v.me]) : 0; $('push').classList.toggle('risk', up >= 3);
+  setText($('push').lastChild, up >= 4 ? 'Very slippery up here' : up >= 3 ? 'Slippery up here' : '');
+  $('push').classList.toggle('teach', r && !pushing && v.tick < 40 && mode !== 'demo' && lesson() === 0);
   // the let-go button says whether letting go would be a dive, and what it would pay
   const armed = r && !!m && m.pos[v.me] <= -RULES.diveMin; $('let').classList.toggle('armed', armed);
   setText($('let').firstChild, armed ? 'Hold to dive' : 'Hold to let go');
@@ -403,20 +435,33 @@ function results() {
   setText($('endsub'), me < 0 ? '' : (r.pay[me] >= 1 ? 'You made more than your entry.' : 'You got back less than your entry.') + ' 1.00x is your entry back.');
   const calls = j => r.who.filter((w, i) => w[j] === '1' && i !== j).length;
   $('res').replaceChildren(...order.map(i => {
-    const d = el('div'), nm = el('div', 'nm n', i === me ? 'You' : v.names[i]), mid = el('div', 'why'), tr = el('div', 'track'), b = el('i'), h = Math.round(falls[i]?.h ?? v.h[i]), q = r.self[i];
+    const d = el('div', r.pay[i] >= top - .001 ? 'top' : ''), nm = el('div', 'nm n', i === me ? 'You' : v.names[i]), mid = el('div', 'why'), tr = el('div', 'track'), b = el('i'), h = Math.round(falls[i]?.h ?? v.h[i]), q = r.self[i];
     const own = (q <= -RULES.diveMin ? 'shorted ' : q > 1 ? 'backed ' : 'no bet on ') + (i === me ? 'yourself' : 'themselves');
-    const c = calls(i); mid.append((v.fell[i] >= 0 ? (r.dive[i] ? 'Dived' : 'Slipped') + ' at ' + h : v.sum[i] ? 'Reached the summit' : 'Finished at ' + h) + ', ' + own + (v.fell[i] < 0 || !c ? '' : r.dive[i] ? '. Called by ' + c : '. Wrongly called by ' + c));
+    const c = calls(i); mid.append((r.pay[i] >= top - .001 ? 'Won the round. ' : '') + (v.fell[i] >= 0 ? (r.dive[i] ? 'Dived' : 'Slipped') + ' at ' + h : v.sum[i] ? 'Reached the summit' : 'Finished at ' + h) + ', ' + own + (v.fell[i] < 0 || !c ? '' : r.dive[i] ? '. Called by ' + c : '. Wrongly called by ' + c));
     b.style.width = Math.min(100, r.pay[i] / Math.max(2, top) * 100) + '%'; b.style.background = COL[i]; tr.append(b); mid.append(tr); d.append(nm, mid, el('div', 'pay n', x(r.pay[i]))); return d;
   }));
   for (const id of ['endsub', 'why', 'best', 'more']) $(id).hidden = me < 0;
   if (me >= 0) {
     sums(v); why(v);
     const t = store.get('tally', { n: 0, s: 0 }), b = store.get('best', { x: 0, run: 0, fresh: false });
-    if (store.get('last') !== v.id) { t.n++; t.s += r.pay[me]; b.fresh = t.n > 1 && r.pay[me] > b.x + .001; b.x = Math.max(b.x, r.pay[me]); b.run = r.pay[me] > 1 ? b.run + 1 : 0; store.set('tally', t); store.set('best', b); store.set('last', v.id); }
-    const bits = t.n === 1 ? ['Your first round. Play again to beat it'] : ['Your best ' + x(b.x), x(t.s / t.n) + ' on average over ' + t.n + ' rounds', b.run > 1 && b.run + ' rounds in profit in a row'].filter(Boolean);
+    if (store.get('last') !== v.id) { t.n++; t.s += r.pay[me]; b.fresh = t.n > 1 && r.pay[me] > b.x + .001; b.x = Math.max(b.x, r.pay[me]); b.run = r.pay[me] > 1 ? b.run + 1 : 0; store.set('tally', t); store.set('best', b); store.set('last', v.id); if (rank === 1 || b.fresh && r.pay[me] >= 1) party(); }
+    const next = t.n < LESSONS.length ? 'Next round you learn: ' + LESSONS[t.n].name : t.n === LESSONS.length ? 'You’ve tried every move. Now beat your best' : '';
+    const bits = [...(t.n === 1 ? ['Your first round'] : ['Your best ' + x(b.x), x(t.s / t.n) + ' on average over ' + t.n + ' rounds', b.run > 1 && b.run + ' rounds in profit in a row']), next].filter(Boolean);
     $('best').replaceChildren(b.fresh ? el('b', '', 'New best! ') : '', bits.join(' · '));
   }
   net.paintEnd(); chain.paintEnd(); chain.paintProof();
+}
+
+// confetti when you win the round or beat your best
+function party() {
+  if (calm) return; const c = $('party'), x = c.getContext('2d'), w = innerWidth, h = innerHeight, d = Math.min(2, devicePixelRatio || 1);
+  c.width = w * d; c.height = h * d; c.hidden = false; tone(523, 523, .14, 'triangle', .1); tone(659, 659, .14, 'triangle', .1, .14); tone(784, 784, .4, 'triangle', .12, .28);
+  const bits = Array.from({ length: 90 }, () => ({ x: w * (.25 + Math.random() * .5), y: h * .35, vx: (Math.random() - .5) * 10, vy: -5 - Math.random() * 9, r: Math.random() * 6, s: 5 + Math.random() * 6, c: COL[Math.floor(Math.random() * N)] })), t0 = performance.now();
+  (function step(now) {
+    const a = (now - t0) / 2800; x.setTransform(d, 0, 0, d, 0, 0); x.clearRect(0, 0, w, h); if (a >= 1) { c.hidden = true; return; }
+    for (const b of bits) { b.vy += .28; b.vx *= .99; b.x += b.vx; b.y += b.vy; b.r += .12; x.save(); x.globalAlpha = Math.min(1, (1 - a) * 2.5); x.translate(b.x, b.y); x.rotate(b.r); x.fillStyle = b.c; x.fillRect(-b.s / 2, -b.s / 4, b.s, b.s / 2); x.restore(); }
+    requestAnimationFrame(step);
+  })(t0);
 }
 
 // the three things that mattered most to your result, in plain words
@@ -821,7 +866,11 @@ function scene() {
   }
   poly([[0, ed[5] - 8], [0, ed[5] - 15], [W * .12, ed[5] - 20], [W * .3, ed[5] - 14], [W * .52, ed[5] - 21], [W * .75, ed[5] - 14], [W * .9, ed[5] - 19], [W, ed[5] - 13], [W, ed[5] - 6], [W * .86, ed[5] - 2], [W * .7, ed[5] - 8], [W * .55, ed[5] + 1], [W * .36, ed[5] - 7], [W * .2, ed[5] + 2]], '#fff6e6');
   poly([[0, H], [0, H - 20], [W * .2, H - 26], [W * .45, H - 18], [W * .7, H - 25], [W, H - 19], [W, H]], '#072f34');
-  x.font = '600 13px Barlow,sans-serif'; x.fillStyle = '#ffffffb0'; x.textAlign = 'left'; for (const k of [20, 40, 60, 80]) x.fillText(k, 4, yOf(k) - 4);
+  // frost on the top two bands, where pushing slips most
+  x.strokeStyle = '#ffffff38'; x.lineWidth = 1.2; for (let k = 3; k < 5; k++) for (let i = 0, m = Math.round(W / (k === 4 ? 14 : 28)); i < m; i++) { const px = rnd() * W, py = ed[k + 1] + rnd() * (ed[k] - ed[k + 1] - 6); x.beginPath(); x.moveTo(px - 3, py); x.lineTo(px + 3, py); x.moveTo(px, py - 3); x.lineTo(px, py + 3); x.stroke(); }
+  x.font = '600 13px Barlow,sans-serif'; x.textAlign = 'left'; for (const k of [20, 40, 60, 80, 100]) { x.fillStyle = k === 100 ? '#062b30' : k >= 60 ? '#ffd6cc' : '#ffffffb0'; x.fillText(k, 12, yOf(k) - 4); }
+  // the goal: a pennant at the top of every rope
+  for (let j = 0; j < N; j++) { const px = laneX(j), py = yOf(100) - 8; x.strokeStyle = '#062b30'; x.lineWidth = 1.5; x.beginPath(); x.moveTo(px, py); x.lineTo(px, py - 15); x.stroke(); poly([[px, py - 15], [px + 11, py - 11.5], [px, py - 8]], '#ffd23f'); }
   return c;
 }
 function climber(x, y, c, t, push, me) {
@@ -858,12 +907,15 @@ function frame() {
     if (!fl && !v.res && !v.sum[j]) {          // the flag: where the table thinks this climber ends up
       const y = yOf(smooth.p[j] * 100), w = narrow ? 24 : 34, hh = narrow ? 17 : 22, sx = x + (narrow ? 3 : 8);
       cx.strokeStyle = c; cx.lineWidth = 2; cx.beginPath(); cx.moveTo(x, y); cx.lineTo(sx + 4, y); cx.stroke(); cx.fillStyle = '#062b30'; cx.beginPath(); cx.moveTo(sx, y - hh / 2); cx.lineTo(sx + w, y - hh / 2); cx.lineTo(sx + w - 5, y); cx.lineTo(sx + w, y + hh / 2); cx.lineTo(sx, y + hh / 2); cx.fill();
+      const fz = flash[j], fa = fz ? (now - fz.t0) / 900 : 1;
+      if (fa < 1) { cx.save(); cx.globalAlpha = 1 - fa; cx.strokeStyle = cx.fillStyle = fz.up ? '#8fe3d2' : '#ff8f78'; cx.lineWidth = 2 + 3 * (1 - fa); cx.beginPath(); cx.moveTo(sx, y - hh / 2); cx.lineTo(sx + w, y - hh / 2); cx.lineTo(sx + w - 5, y); cx.lineTo(sx + w, y + hh / 2); cx.lineTo(sx, y + hh / 2); cx.closePath(); cx.stroke();
+        const ax = sx + w + 6, d = fz.up ? -1 : 1; cx.beginPath(); cx.moveTo(ax - 5, y - d * 3); cx.lineTo(ax + 5, y - d * 3); cx.lineTo(ax, y + d * 4); cx.fill(); cx.restore(); }
       cx.fillStyle = c; cx.font = '700 ' + (narrow ? 15 : 19) + 'px "Barlow Condensed",sans-serif'; cx.textAlign = 'left'; cx.fillText(Math.round(v.p[j] * 100), sx + 4, y + (narrow ? 5 : 6.5));
     }
     const bx = x - (narrow ? 11 : 16);
     if (!fl) {
       if (v.sum[j] && !calm) { for (let p = 0; p < 5; p++) { const a = now / 380 + p * 1.26, rr = 13 + Math.sin(now / 300 + p) * 4; cx.fillStyle = p % 2 ? '#ffd23f' : '#fff6e6'; cx.beginPath(); cx.arc(bx + Math.cos(a) * rr, yOf(h) - 16 + Math.sin(a) * rr * .6, 1.8, 0, 7); cx.fill(); } }
-      else if (v.push[j] && !v.res) { for (let p = 0; p < 3; p++) { const ph = (now / 250 + p / 3 + j) % 1; cx.fillStyle = '#ffffff'; cx.globalAlpha = (1 - ph) * .6; cx.beginPath(); cx.arc(bx + (p - 1) * 5 - ph * 7 * (p - 1), yOf(h) - 11 + ph * 11, 1.6 + ph * 3, 0, 7); cx.fill(); } cx.globalAlpha = 1; }
+      else if (v.push[j] && !v.res) { for (let p = 0; p < 3; p++) { const ph = (now / 250 + p / 3 + j) % 1; cx.fillStyle = band(h) >= 3 ? '#ffb3a3' : '#ffffff'; cx.globalAlpha = (1 - ph) * .6; cx.beginPath(); cx.arc(bx + (p - 1) * 5 - ph * 7 * (p - 1), yOf(h) - 11 + ph * 11, 1.6 + ph * 3, 0, 7); cx.fill(); } cx.globalAlpha = 1; }
       climber(bx, yOf(h) - 12, c, t + j, v.push[j], j === v.me);
     }
     else {
@@ -885,6 +937,7 @@ function frame() {
   if (v.tick === 0 && screen === 'play' && now - stamp < READY) {
     const n = Math.max(1, 3 - Math.floor((now - stamp) / (READY / 3))); if (n !== counted) { counted = n; tone(440, 440, .12, 'triangle', .12); }
     cx.fillStyle = '#062b30b0'; cx.fillRect(0, 0, W, H); cx.fillStyle = '#ffd23f'; cx.textAlign = 'center'; cx.font = '800 ' + Math.min(150, H * .42) + 'px "Barlow Condensed",sans-serif'; cx.fillText(n, W / 2, H * .62);
+    const L = v.me >= 0 && mode !== 'demo' ? lesson() : -1; if (L >= 0) { cx.fillStyle = '#f0fbf7'; cx.font = '700 ' + (W < 500 ? 20 : 26) + 'px "Barlow Condensed",sans-serif'; cx.fillText('This round, learn to ' + LESSONS[L].name, W / 2, Math.min(H - 12, H * .62 + 36)); }
   } else counted = 0;
 }
 document.fonts?.ready.then(() => { if (W) rock = scene(); });

@@ -1,9 +1,9 @@
 // Checks `refund` on devnet: opens a table that never fills, checks an early refund is refused, waits until
 // refunds open, and checks every entry came back. Takes a little over 20 minutes.  node client/refund-test.mjs
 import { Table, refund, host, ENTRY } from './driver.mjs';
-import { base, send, make, save, ledger, readPot, moved, fs, path, KEYS } from './lib.mjs';
+import { base, send, make, save, ledger, readPot, moved, setup } from './lib.mjs';
 
-const S = JSON.parse(fs.readFileSync(path.join(KEYS, 'setup.json')));
+const S = setup();
 const t = new Table({ people: { 0: {}, 1: {}, 2: {} } });     // three seats left empty, so it never fills
 console.log('table', t.report.table);
 await t.open();

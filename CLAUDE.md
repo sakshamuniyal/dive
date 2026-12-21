@@ -17,6 +17,7 @@ Read `docs/design.md` before any on-chain work. It holds the full rules, why eac
 - `chain/program`: the on-chain program. `chain/client`: deploy, round runner and shared JS helpers. `chain/results`: logged devnet rounds.
 - `test/parity.js`: plays bot rounds on the Rust rules and on `src/engine.js` and checks they agree.
 - `web/`: built output. Never edit it by hand.
+- `Dockerfile`, `docs/hosting.md`: the keeper as a container, and how to host it. `docs/proof.md`: every devnet round with explorer links. `docs/media/`: the demo video. `scripts/video/`: re-records it.
 
 ## Commands
 
@@ -26,6 +27,8 @@ Read `docs/design.md` before any on-chain work. It holds the full rules, why eac
 - `npm run parity`: build the rules to WebAssembly and check them against `src/engine.js` (about 3 minutes). Run it after any change to `chain/rules`.
 - In `chain/`: `npm install` once, `npm run deploy` (build and deploy or upgrade), `npm run round` (one full devnet round with six bots)
 - In `chain/`: `npm run keeper` serves the game with on-chain play at http://localhost:5174 (build the page and `npm run wasm` first)
+- In `chain/`: `node client/server-keys.mjs sol=1.5` makes or tops up the separate key set for a public keeper (`~/.dive-server/`). `node client/proof.mjs` rewrites `docs/proof.md` from `chain/results/`.
+- `podman build -t dive .` then `podman run -p 8080:8080 -e DIVE_KEYS_JSON="$(cat ~/.dive-server/DIVE_KEYS_JSON.txt)" dive`: the keeper as it runs on a server
 - Simulator: `gcc -O3 sim/crowd.c -o sim/crowd -lm`, then `DO=12 MIX=1 sim/crowd L=2000 P0=0.4 SELF=300 CAPALL=1 FIX=200 ACC=100 PRIZE=100 DIVE=100 BURN=1 OWE=500 SEED=31`
 
 There are no npm dependencies. Needs Node 18 or newer.
@@ -36,9 +39,11 @@ Working: solo rounds against bots, half-speed mode, calling dives, the reveal an
 
 Without the keeper, "Play with friends" falls back to a live-connection feature of Claude artifacts (`window.claude`), so on a plain local page the button stays hidden.
 
+New players get one lesson a round for their first three rounds (climb, bet on others, dive and call). The keeper is ready to host as a container with its own keys and per-address limits; it needs a host chosen (`docs/hosting.md`). A captioned demo video and the proof page are in `docs/`.
+
 ## Known problems, in order
 
-1. **New players don't follow the numbers.** In play-testing, buy, short and price all needed explaining. The results breakdown and the "finishes at N if they don't fall" number on each card are in, and so are win amounts on every bet button, coloured ropes for your bets, a "Plan dive" button and a short results screen. Still planned: teaching one action per round.
+1. **New players don't follow the numbers.** In play-testing, buy, short and price all needed explaining. The results breakdown and the "finishes at N if they don't fall" number on each card are in, and so are win amounts on every bet button, coloured ropes for your bets, a "Plan dive" button, a short results screen, and one lesson a round for the first three rounds. Not yet play-tested with new people.
 2. **Shorting yourself at 32 seconds and jumping at 40 still pays about 1.2x** against the bots. It was 1.47x before they learned to suspect mid-round falls.
 3. **A reader trained on thousands of bot rounds still makes about 1.2x.** The two hand-written readers in the balance report make 1.05x and 1.13x. Aim to keep those under 1.15x.
 
@@ -54,7 +59,7 @@ Without the keeper, "Play with friends" falls back to a live-connection feature 
 
 ## On-chain plan
 
-The spike answered the design's open questions yes (`docs/spike.md`), and `open_table` through `payout` is built in `chain/` and deployed as `7zZyyVkyvWXLHQfah1sbQK6tTKETEoKPzUekEUNu79C`. The keeper, the page's on-chain mode and tables shared by link work locally. Next: host the keeper publicly.
+The spike answered the design's open questions yes (`docs/spike.md`), and `open_table` through `payout` is built in `chain/` and deployed as `7zZyyVkyvWXLHQfah1sbQK6tTKETEoKPzUekEUNu79C`. The keeper, the page's on-chain mode and tables shared by link work locally, and the keeper runs as a container on its own keys. Next: deploy it once a host is chosen (`docs/hosting.md`).
 
 - Versions that compile and run on devnet (17 Dec 2026): `ephemeral-rollups-sdk` 0.18.2 with Anchor **1.1.2** (not 1.0.2 — too old for this SDK), `hydra-api` 0.2.2. Devnet rollup runs validator 2.1.3. SDK 0.20.1 is newer but needs Anchor ≥ 1.2.2 and is untested. Check for newer releases before pinning.
 - Deploys must be SBPF v3: `cargo-build-sbf --tools-version v1.54 --arch v3`. The Solana CLI here (3.1.10) cannot deploy a v3 object, so `spike/deploy.mjs` deploys through the loader directly. Upgrading the CLI would remove that workaround.
@@ -63,6 +68,7 @@ The spike answered the design's open questions yes (`docs/spike.md`), and `open_
 - `payout` is permissionless, guarded by one `paid` flag: anyone can finish a stuck round, and it pays at most once. Keep that.
 - One vector is still unconfirmed: whether MagicBlock's own crank/VRF services could be made to read a private account. Ask MagicBlock before the full build.
 - Secrets live in private accounts on MagicBlock's private rollup. Never log game state from the program.
+- A public keeper uses its own host key, mint and bots (`DIVE_HOST=keeper`, keys from `server-keys.mjs`). Never put the deployer key on a server: it can upgrade the program.
 - The entry tokens stay in a vault on Solana that is never delegated.
 - The rules live in one Rust library, `chain/rules`, shared by the program, the bots and the browser. `src/engine.js` is the reference and `npm run parity` must pass. Whole-number maths only. Bots read prices by their first digit, so prices that should be round numbers must be exact.
 - The JS clients read accounts by byte offset. The `layout` test in `chain/program` pins those offsets; change both together.
