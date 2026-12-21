@@ -8,10 +8,13 @@ const sigOf = p => typeof p === 'string' ? p : Array.isArray(p) ? p.find(x => !x
 const yes = b => b ? 'yes' : 'no';
 
 const rows = [], notes = [], stopped = [];
+// why a table stopped, in plain words
+const why = e => /^nobody joined/.test(e) ? 'Nobody joined: the person never sent their join (in testing, an entry turned down in the wallet, or one asked for and left unsigned), so the bots’ entries went back.'
+  : /^start never confirmed/.test(e) ? `The \`start\` transaction was dropped (${e.replace('start never confirmed ', '')}) while testing the keeper on a container held to Render’s free limits; fixed since by resending dropped transactions.` : e + '.';
 for (const f of fs.readdirSync(dir).filter(f => f.endsWith('.json')).sort()) {
   const r = JSON.parse(fs.readFileSync(path.join(dir, f)));
   if (f.startsWith('refund')) { notes.push(`- **Refund** (${f}): a table whose round never finished. The program refused \`refund\` before its 20-minute timeout${r.earlyRefused ? '' : ' (not checked)'}, then returned every entry exactly: ${yes(r.ok)}. Table ${addr(r.table)}, refund ${tx(sigOf(r.refund) || '')}.`); continue; }
-  const s = r.settlement || {}, people = r.people || [], kind = r.kind || (people.length ? 'solo' : 'bots');
+  const s = r.settlement || {}, people = r.people || [], kind = (r.kind || (people.length ? 'solo' : 'bots')) + (Object.keys(r.wallets || {}).length ? ', own wallet' : '');
   const idle = /idle/.test(r.note || ''), payout = sigOf(s.payoutTx);
   if (r.error) {   // a table that stopped before its round could finish: its entries came back through refund
     stopped.push(r.error.replace(/[1-9A-HJ-NP-Za-km-z]{60,}/g, s => s.slice(0, 6) + "…"));
@@ -29,7 +32,7 @@ Every round below ran on Solana devnet and MagicBlock's private rollup with prog
 
 How to read the table:
 
-- **Kind**: *bots* is six bots (\`npm run round\`). *solo* is one person and five bots. *friends* is a table shared by link.
+- **Kind**: *bots* is six bots (\`npm run round\`). *solo* is one person and five bots. *friends* is a table shared by link. *own wallet*: a person paid the entry from their own wallet (a Wallet Standard wallet such as Phantom) and the payout went straight to it; their browser key still played the moves.
 - **People**: how many seats people held. Bots, labelled as bots, held the rest.
 - **Ticks**: quarter-seconds the round ran on the rollup (240 is 60 seconds).
 - **Moves**: bot moves accepted by the program, out of those sent. Moves made by people are not counted here.
@@ -43,7 +46,7 @@ ${rows.join('\n')}
 ¹ The first check compared bot wallet balances before and after, and another table using the same bot wallets settled at the same time. Checked again from the payout transaction itself: right to the unit. The first result is kept in the record.
 
 ² A test table whose bots made no moves, run while chasing a stalled round.
-${stopped.length ? `\n³ Stopped before play (${[...new Set(stopped)].join('; ')}). The payout column links the \`refund\` that returned every entry. Found while testing the keeper on a container held to Render's free limits; fixed since by resending dropped transactions.\n` : ''}
+${stopped.length ? `\n³ Stopped before play. The payout column links the \`refund\` that returned every entry once the program allowed it. ${[...new Set(stopped)].map(why).join(' ')}\n` : ''}
 ${notes.join('\n')}
 
 ## Check one yourself

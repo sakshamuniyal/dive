@@ -10,8 +10,10 @@ Dive is a 60-second party game for six. Everyone climbs a cliff, and every climb
 
 ```
  Browser (one HTML page)                     Keeper (Node.js, one process)
- ─ draws the cliff, takes your taps          ─ serves the page, funds throwaway keys with test tokens
- ─ a throwaway key signs your moves          ─ opens tables, seats labelled bots, drives the round
+ ─ draws the cliff, takes your taps          ─ serves the page, hands out test tokens, pays fees
+ ─ a browser key signs your moves            ─ opens tables, seats labelled bots, drives the round
+ ─ your own wallet (optional) pays the entry
+   and gets the payout
  ─ replays the round at the end (WASM)       ─ never sees your bets
         │                                              │
         ▼                                              ▼
@@ -30,7 +32,7 @@ Dive is a 60-second party game for six. Everyone climbs a cliff, and every climb
 
 A round, start to finish:
 
-1. **Solana.** `open_table` makes the Table and a token Vault. Each player `join`s, and their entry moves into the Vault. Bots, labelled as bots, take the empty seats.
+1. **Solana.** `open_table` makes the Table and a token Vault. Each player `join`s, and their entry moves into the Vault. A join names three things: the wallet that pays the entry, the key that will play the moves, and the token account the payout goes to. With your own wallet connected, the wallet signs the join (its one approval of the round) and gets the payout, and the browser key plays. Without one, the browser key is all three. Bots, labelled as bots, take the empty seats.
 2. **To the rollup.** `start` delegates the Table to the private rollup. `seal` and `seat` create the private accounts, and each player adds a secret `salt`.
 3. **Randomness.** `roll` asks MagicBlock's VRF for a random number. Its callback, `seeded`, mixes it with every player's salt into the seed, inside the private rollup.
 4. **Play.** `begin` schedules a Hydra crank for exactly the round's 240 ticks. `tick` moves climbers, rolls slips from the seed, and fills bets once a second. Each player sends one `act` every 250 ms, empty or not, so timing gives nothing away.
@@ -66,14 +68,15 @@ A round, start to finish:
 | Technology | What it does | Why |
 |---|---|---|
 | **One HTML file, Canvas 2D, Web Audio** | The cliff, the cards, the sounds. No framework, no build step beyond inlining the rules. | Loads instantly and works on a 360-pixel phone. |
-| **@solana/web3.js, tweetnacl, bs58** | Make a throwaway key, sign moves, log in to the private rollup, read accounts. | No wallet to install: one click to play. The key stays on your device and holds only test tokens. |
+| **@solana/web3.js, tweetnacl, bs58** | Make a browser key, sign moves, log in to the private rollup, read accounts. | A move goes out every 250 ms, too often for a wallet pop-up, so a key the page holds signs them, like a session key. It stays on your device. With no wallet connected it also pays the entry, so playing takes one click and nothing to install. |
+| **Wallet Standard** (Phantom, Solflare, Backpack and others) | Optional. Lists the wallets in your browser; the one you pick signs the join, paying the 10-token entry from its own balance, and receives the payout. | A real wallet in and out, with one approval a round. The keeper pays the fees and gives a new wallet 100 test tokens, so it needs no devnet SOL. The program already kept payer, player key and payout account apart, so this needed no program change. |
 | **Private rollup login** (`/auth/challenge`, `/auth/login`) | Proves to the rollup that you own your key, so it shows you your own Seat and nobody else's. | This is how the private rollup decides who may read what. |
 
 ### Running it
 
 | Technology | What it does | Why |
 |---|---|---|
-| **Node.js keeper** (`chain/keeper.mjs`) | Serves the page, funds keys, opens tables, plays the bots, drives each table to payout. Plain `node:http`. | One small process with no framework. It never sees a player's bets: those go from the browser to the private rollup. |
+| **Node.js keeper** (`chain/keeper.mjs`) | Serves the page, hands out test tokens, opens tables, plays the bots, drives each table to payout. Plain `node:http`. | One small process with no framework. It never sees a player's bets: those go from the browser to the private rollup. |
 | **Container + Render** (`Dockerfile`, `render.yaml`) | Builds the page, the WebAssembly rules and the keeper into one image, and runs it on a public https address. | https is required for the browser's key handling. The keys come in as one secret and never live in the image or the repo. |
 | **Separate server keys** (`chain/client/server-keys.mjs`) | The hosted keeper has its own host key, test-token mint and bots. | The deployer key can upgrade the program, so it never goes on a server. |
 
@@ -90,7 +93,7 @@ A round, start to finish:
 
 ## What you can check, and what you have to trust
 
-- **Checkable by anyone:** the entry went into the Vault; the payout matches the published seed and moves (your browser checks this, and `docs/proof.md` lists every devnet round); `payout` and `refund` can be called by anyone and pay at most once.
+- **Checkable by anyone:** the entry went into the Vault (from your own wallet, if you connected one, which signs nothing else); the payout matches the published seed and moves (your browser checks this, and `docs/proof.md` lists every devnet round); `payout` and `refund` can be called by anyone and pay at most once.
 - **Trusted:** that MagicBlock's secure hardware kept the bets and the seed hidden during the round. The replay proves the result, not the secrecy. One question is still open with MagicBlock: whether their crank or VRF services see anything about the private accounts that an ordinary player can't.
 
 ## Not for real money

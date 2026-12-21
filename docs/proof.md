@@ -5,7 +5,7 @@ Every round below ran on Solana devnet and MagicBlock's private rollup with prog
 
 How to read the table:
 
-- **Kind**: *bots* is six bots (`npm run round`). *solo* is one person and five bots. *friends* is a table shared by link.
+- **Kind**: *bots* is six bots (`npm run round`). *solo* is one person and five bots. *friends* is a table shared by link. *own wallet*: a person paid the entry from their own wallet (a Wallet Standard wallet such as Phantom) and the payout went straight to it; their browser key still played the moves.
 - **People**: how many seats people held. Bots, labelled as bots, held the rest.
 - **Ticks**: quarter-seconds the round ran on the rollup (240 is 60 seconds).
 - **Moves**: bot moves accepted by the program, out of those sent. Moves made by people are not counted here.
@@ -30,12 +30,14 @@ How to read the table:
 | 2026-12-19 10:34 | solo | 1 | 240 | 595/595 | yes | yes | [4gWp2p…](https://explorer.solana.com/address/4gWp2p9iPfAZRPZ3kvQ9v3N2XoQpkfvFTz3M9BfLpg1f?cluster=devnet) | [4TyafT…](https://explorer.solana.com/tx/4TyafTCB2QrW3eA3Ex9EztZhbmcTG6C7mZYYip81o8bddBtoKNKx6TARLdrfEieDsE8AGM3TASCHJ8g9dx3dBng9?cluster=devnet) |
 | 2026-12-21 19:40 | solo, stopped³ | 1 | – | – | – | refunded | [AKqxED…](https://explorer.solana.com/address/AKqxEDGmM1muRL9JXFctAESqRt7P9b4ru6jdeKTeCU7d?cluster=devnet) | [41ghRw…](https://explorer.solana.com/tx/41ghRwtSDME1gTfHd54k7H4HMpGdwE3vPX9GKT8yzBzrcL6fPYCrQHKYHQyF2D2n5WKULYxjs1WNeLRn22u17X3j?cluster=devnet) |
 | 2026-12-21 19:40 | friends | 2 | 240 | 481/481 | yes | yes | [4sAiFM…](https://explorer.solana.com/address/4sAiFMVKkUo1WbBQQdWdiBu9zZXcPGQbgUDMvtvaX2xV?cluster=devnet) | [3csc2P…](https://explorer.solana.com/tx/3csc2PZ2Bk3Pbc2LxqKU9WysphyFA9FS99DrkbQY9b9tN8xwyMf7zk3K9xsRSiRegKxbwfhKZsFBtv82UcKVdz1X?cluster=devnet) |
+| 2026-12-21 20:34 | solo, own wallet | 1 | 240 | 595/595 | yes | yes | [9WYH54…](https://explorer.solana.com/address/9WYH54vtedUzH9n3mP7gW9HwrHN1xyCXgApaoC44bqQm?cluster=devnet) | [45Tdjv…](https://explorer.solana.com/tx/45Tdjvue6ChEVDqPVWfmEK49m8LnupZThewJicAVnSiVChCXMYY7ZFMqKMLPUNNW5DiexPgdqrfiupRkEmcWxia9?cluster=devnet) |
+| 2026-12-21 20:39 | friends, own wallet | 2 | 240 | 480/480 | yes | yes | [3WspDJ…](https://explorer.solana.com/address/3WspDJT4rMb6V1hRe8H6pcGyMonzdXMeQExC6B9Ct57N?cluster=devnet) | [XS8EDR…](https://explorer.solana.com/tx/XS8EDRkBokG1E5KPSSauQLZ1EyF6Zw3vDXZ8V7roaWEkRnwJRVRptEPKmNndKf1EmaisBUWeSt6g2aAMAExQy4B?cluster=devnet) |
 
 ¹ The first check compared bot wallet balances before and after, and another table using the same bot wallets settled at the same time. Checked again from the payout transaction itself: right to the unit. The first result is kept in the record.
 
 ² A test table whose bots made no moves, run while chasing a stalled round.
 
-³ Stopped before play (start never confirmed 5ABYyU…). The payout column links the `refund` that returned every entry. Found while testing the keeper on a container held to Render's free limits; fixed since by resending dropped transactions.
+³ Stopped before play. The payout column links the `refund` that returned every entry once the program allowed it. The `start` transaction was dropped (5ABYyU…) while testing the keeper on a container held to Render’s free limits; fixed since by resending dropped transactions.
 
 - **Refund** (refund-1797508443955.json): a table whose round never finished. The program refused `refund` before its 20-minute timeout, then returned every entry exactly: yes. Table [5jTroy…](https://explorer.solana.com/address/5jTroyMhsMd5L3Wz3TXY8KMJEbPHMJLhHWtBQ1QGG9LQ?cluster=devnet), refund [4raB3Z…](https://explorer.solana.com/tx/4raB3ZzM7xSSkm5VbVxwrs2EcCiKaoKuLjkDNkoJ8iJTQJ3HucopnX9sX7RvPAnbWHj38wr1JHGPP14ABL2aHR4C?cluster=devnet).
 

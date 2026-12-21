@@ -9,7 +9,7 @@ An entry for **Solana Blitz v11** (MagicBlock), theme *Play the Market: Entertai
 [![A real round on devnet: 82 seconds, captioned, works on mute](docs/media/dive-poster.jpg)](docs/media/dive-demo.mp4)
 
 - **Watch:** [a real round on devnet](docs/media/dive-demo.mp4), 82 seconds with captions, made to work on mute.
-- **Play:** run the keeper (below), or the hosted link once it's up. One click, no wallet. Bots, labelled as bots, fill any empty seat.
+- **Play:** run the keeper (below), or the hosted link once it's up. One click, no wallet needed. Or connect your own (Phantom, Solflare, Backpack, set to devnet): it approves the 10-token entry once a round and the payout lands in it. Bots, labelled as bots, fill any empty seat.
 - **Proof:** [docs/proof.md](docs/proof.md) lists every devnet round, with links to its table and payout on the explorer.
 - **How it's built:** [docs/project-guide.md](docs/project-guide.md) covers every technology used and why.
 - **Program:** [`7zZyyVkyvWXLHQfah1sbQK6tTKETEoKPzUekEUNu79C`](https://explorer.solana.com/address/7zZyyVkyvWXLHQfah1sbQK6tTKETEoKPzUekEUNu79C?cluster=devnet) on devnet.

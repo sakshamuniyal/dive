@@ -85,12 +85,16 @@ export class Table {
     await Promise.all(bots.map(i => send(base, 'solana', 'join ' + i, make.join(this.a, botKeys[i].publicKey, i, botKeys[i].publicKey, botAtas[i], botAtas[i], true), [host, botKeys[i]])));
   }
   /** A join for a person's seat, signed by the host as fee payer. The person adds their signature.
+   *  With their own wallet (`people[i].wallet`), the wallet signs and pays the entry and gets the payout,
+   *  while the browser key (`people[i].key`) still plays the moves and reads the private seat.
+   *  Without one, the browser key does all three.
    *  It can land until block height `people[i].lastValid`; after that the seat is free again. */
   async joinFor(i) {
-    const who = this.people[i].key, ata = await fund(who);
+    const { key: who, wallet } = this.people[i], payer = wallet || who, ata = await fund(payer);
     this.people[i].ata = ata;
+    if (wallet) (this.report.wallets ??= {})[i] = wallet.toBase58(); else delete this.report.wallets?.[i];
     const { Transaction } = await import('@solana/web3.js');
-    const tx = new Transaction().add(make.join(this.a, who, i, who, ata, ata, false)), { blockhash, lastValidBlockHeight } = await base.getLatestBlockhash();
+    const tx = new Transaction().add(make.join(this.a, payer, i, who, ata, ata, false)), { blockhash, lastValidBlockHeight } = await base.getLatestBlockhash();
     tx.feePayer = host.publicKey; tx.recentBlockhash = blockhash; tx.partialSign(host);
     this.people[i].lastValid = lastValidBlockHeight;
     return tx.serialize({ requireAllSignatures: false }).toString('base64');

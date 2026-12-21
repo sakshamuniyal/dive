@@ -1,4 +1,4 @@
-// The keeper: serves the game, funds each visitor's throwaway browser key with test tokens, fills empty
+// The keeper: serves the game, funds each visitor's browser key (or their own wallet) with test tokens, fills empty
 // seats with labelled bots, and drives every table from open to payout. Devnet and test tokens only.
 //   node keeper.mjs        then open http://localhost:5174
 // Build the page first (npm run build at the top) and the rules (npm run wasm here).
@@ -11,7 +11,7 @@
 //            each paying the entry into the vault as they sit down. The maker presses Start (or all six
 //            seats fill, or LOBBY_MAX passes), bots take the empty seats, and the round runs as usual.
 import http from 'node:http';
-import { Table, host, ENTRY, refund } from './client/driver.mjs';
+import { Table, host, ENTRY, refund, mint } from './client/driver.mjs';
 import { fs, path, HERE, PublicKey, DIVE, TEE, BASE, save, SEATS, base, readTable, sleep, crypto } from './client/lib.mjs';
 
 const PORT = +process.env.PORT || 5174, MAX_TABLES = +process.env.TABLES || 4, LOBBY_MAX = 10 * 60_000, SOLO_WAIT = 120_000;
@@ -30,6 +30,14 @@ const clean = s => String(s ?? '').replace(/[\u0000-\u001f\u007f-\u009f<>]/g, ''
 const seatOf = (x, key) => Object.keys(x.t.people).map(Number).find(i => x.t.people[i].key.toBase58() === key);
 const find = key => [...tables.values()].find(x => !done(x) && seatOf(x, key) !== undefined);
 const getTable = id => tables.get(String(id));
+/** A person's own wallet, if they connected one: it pays the entry and receives the payout. */
+const walletOf = w => {
+  if (!w) return null;
+  const pk = new PublicKey(String(w));
+  if (!PublicKey.isOnCurve(pk.toBytes())) throw new Error('That wallet address cannot hold tokens');
+  return pk;
+};
+const walletIn = (x, seat) => x.t.people[seat]?.wallet?.toBase58() ?? null;
 
 const spent = new Map();                 // address -> times of its costly calls in the last hour
 function allow(ip) {
@@ -73,14 +81,14 @@ function giveBack(x) {
   refund(x.t.a, s => log(x.t.id, s)).then(sig => { log(x.t.id, 'refunded ' + sig); save(`round-${x.t.id}.json`, { ...x.t.report, kind: x.kind, step: x.t.step, error: x.error, refund: sig }); }, e => log(x.t.id, 'refund failed: ' + e.message));
 }
 
-const info = (x, seat) => ({ id: String(x.t.id), kind: x.kind, seat, pass: x.pass[seat], table: x.t.a.table.toBase58(), pot: x.t.a.pot.toBase58(), sealed: x.t.a.sealed.toBase58(), seats: x.t.a.seats.map(String) });
+const info = (x, seat) => ({ id: String(x.t.id), kind: x.kind, seat, pass: x.pass[seat], table: x.t.a.table.toBase58(), pot: x.t.a.pot.toBase58(), sealed: x.t.a.sealed.toBase58(), seats: x.t.a.seats.map(String), wallet: walletIn(x, seat) });
 
 /** Holds a free seat for `who` and hands back the join for them to sign. */
-async function reserve(x, who, name) {
+async function reserve(x, who, name, wallet) {
   const t = x.t, free = [...Array(SEATS).keys()].filter(i => !(i in t.people));
   if (!free.length) return { error: 'This table is full' };
   const seat = free[Math.floor(Math.random() * free.length)];
-  t.people[seat] = { key: who }; x.names[seat] = clean(name) || 'Player'; x.pass[seat] = token();
+  t.people[seat] = { key: who, wallet }; x.names[seat] = clean(name) || 'Player'; x.pass[seat] = token();
   try { return { ...info(x, seat), tx: await t.joinFor(seat) }; }
   catch (e) { delete t.people[seat]; delete x.names[seat]; delete x.pass[seat]; throw e; }
 }
@@ -109,16 +117,22 @@ async function begin(x, why) {
 }
 
 const api = {
-  hello: () => ({ program: DIVE.toBase58(), tee: TEE, base: BASE, host: host.publicKey.toBase58(), entry: ENTRY, seats: SEATS }),
+  hello: () => ({ program: DIVE.toBase58(), tee: TEE, base: BASE, host: host.publicKey.toBase58(), mint: mint.toBase58(), entry: ENTRY, seats: SEATS }),
 
   // one person and five bots
-  async play({ key }, ip) {
-    const who = new PublicKey(key);
-    if (find(key)) return { busy: 'You already have a table running' };
+  async play({ key, wallet }, ip) {
+    const who = new PublicKey(key), own = walletOf(wallet), old = find(key);
+    if (old) {           // a solo table whose join never landed (the wallet was slow, or the page reloaded): a fresh join for it
+      const mine = seatOf(old, key);
+      if (old.kind !== 'solo' || old.t.step !== 'joining' || await sync(old) >> mine & 1) return { busy: 'You already have a table running' };
+      if (!allow(ip)) return { busy: 'That is a lot of tries for one hour. Try again later' };
+      old.t.people[mine].wallet = own;
+      return { ...info(old, mine), tx: await old.t.joinFor(mine), bots: old.t.bots() };
+    }
     const no = await refuse(ip); if (no) return { busy: no };
-    const seat = Math.floor(Math.random() * SEATS), t = new Table({ people: { [seat]: { key: who } }, say: s => log(t.id, s) });
+    const seat = Math.floor(Math.random() * SEATS), t = new Table({ people: { [seat]: { key: who, wallet: own } }, say: s => log(t.id, s) });
     const x = { t, kind: 'solo', ip, owner: key, names: { [seat]: 'Player' }, pass: { [seat]: token() }, joined: 0, at: Date.now() }; tables.set(String(t.id), x);
-    log(t.id, `new table ${t.a.table.toBase58()} for ${key.slice(0, 6)} in seat ${seat}`);
+    log(t.id, `new table ${t.a.table.toBase58()} for ${key.slice(0, 6)} in seat ${seat}${own ? ', own wallet' : ''}`);
     await t.open();
     const tx = await t.joinFor(seat);
     setTimeout(() => { if (t.step === 'joining') { x.error = 'nobody joined'; log(t.id, 'abandoned'); sync(x).then(() => giveBack(x), () => {}); } }, SOLO_WAIT);   // the bots paid in
@@ -126,8 +140,8 @@ const api = {
   },
 
   // a table for friends; `after` links it to the group's last table so its players can follow
-  async create({ key, name, after }, ip) {
-    const who = new PublicKey(key), old = find(key);
+  async create({ key, name, after, wallet }, ip) {
+    const who = new PublicKey(key), own = walletOf(wallet), old = find(key);
     if (old) return old.kind === 'friends' && !old.started ? { busy: 'You are already at a table', id: String(old.t.id) } : { busy: 'You already have a table running' };
     const no = await refuse(ip); if (no) return { busy: no };
     const t = new Table({ say: s => log(t.id, s) }), x = { t, kind: 'friends', ip, owner: key, boss: token(), names: {}, pass: {}, joined: 0, at: Date.now() };
@@ -137,19 +151,23 @@ const api = {
     const prev = after && getTable(after); if (prev && prev.owner === key && !prev.next) prev.next = String(t.id);
     x.timer = setInterval(() => prune(x).catch(() => {}), 10_000);
     setTimeout(() => begin(x, 'the lobby timed out'), LOBBY_MAX);
-    return { ...await reserve(x, who, name), boss: x.boss };
+    return { ...await reserve(x, who, name, own), boss: x.boss };
   },
 
   // a seat at a friends table; asking again with a key that already sits there gives the same seat back
-  async seat({ id, key, name }, ip) {
-    const x = getTable(id), who = new PublicKey(key);
+  async seat({ id, key, name, wallet }, ip) {
+    const x = getTable(id), who = new PublicKey(key), own = walletOf(wallet);
     if (!x || x.kind !== 'friends' || x.error) return { error: 'This table is gone' };
     const mine = seatOf(x, key);
-    if (mine !== undefined) return x.joined >> mine & 1 || x.started ? info(x, mine) : { ...info(x, mine), tx: await x.t.joinFor(mine) };
+    if (mine !== undefined) {
+      if (x.joined >> mine & 1 || x.started) return info(x, mine);
+      if (!allow(ip)) return { error: 'That is a lot of tries for one hour. Try again later' };
+      x.t.people[mine].wallet = own; return { ...info(x, mine), tx: await x.t.joinFor(mine) };
+    }
     if (x.started || x.t.step !== 'lobby') return { error: 'This round has already started' };
     if (find(key)) return { error: 'You are already at another table' };
     if (!allow(ip)) return { error: 'That is a lot of seats for one hour. Try again later' };
-    return reserve(x, who, name);
+    return reserve(x, who, name, own);
   },
 
   async join({ id, tx }) {

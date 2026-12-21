@@ -129,6 +129,13 @@ input[type=text]{background:#062b30;border:1.5px solid var(--line);border-radius
 .modes button{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:3px;line-height:1.05;text-align:left;padding-block:8px}
 .modes .go{font-size:26px;padding-inline:26px}
 .modes button small{font:600 13px/1.15 Barlow,system-ui,sans-serif;opacity:.85}
+.wallet{margin:10px 0 0;font-size:15px;line-height:1.35;color:var(--soft)}
+.wallet p{margin:0}.wallet b{color:var(--ink)}
+.wallet img{width:20px;height:20px;border-radius:5px;vertical-align:-4px;margin-right:6px}
+.wallet .lnk{background:none;color:var(--sun);font-size:15px;font-weight:600;padding:12px 4px;margin:-12px 0;min-height:0;text-decoration:underline;text-underline-offset:3px}
+.wl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:4px}
+.wl .alt{display:flex;align-items:center;gap:8px;min-height:48px;font-size:17px;color:var(--ink)}.wl .alt img{width:24px;height:24px;margin:0}
+.wl .hint{flex-basis:100%;margin:2px 0 0;font-size:14px}
 #rulesmore summary{cursor:pointer;font:700 19px/1.2 "Barlow Condensed",Barlow,system-ui,sans-serif;padding:12px 0 0;color:var(--soft)}
 .awards{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:-6px 0 16px}
 .awards .aw{border:1.5px solid var(--sun);color:var(--sun);border-radius:99px;padding:4px 12px;font:700 17px/1.2 "Barlow Condensed",Barlow,system-ui,sans-serif}
@@ -141,6 +148,7 @@ input[type=text]{background:#062b30;border:1.5px solid var(--line);border-radius
 <h2>Every climber is a stock. You can short yourself.</h2>
 <p class="lede">Six climbers race up a cliff for 60 seconds while everyone secretly bets on who makes it. Finish with the most chips.</p>
 <div class="modes"><button class="go" id="solo">Play now<small>Against bots. Your first rounds teach you</small></button><button class="alt" id="onchain" hidden>Play on Solana devnet<small>A real table on MagicBlock, test tokens</small></button><button class="alt" id="friends" hidden>Play with friends<small>Send them a link</small></button></div>
+<div class="wallet" id="wallet" hidden><p id="walletsay"></p><div class="wl" id="walletlist" hidden></div></div>
 <label style="margin-top:4px"><input type="checkbox" id="slow"> Half speed</label>
 <ol class="how">
 <li><svg viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="22" fill="#0b3a40"/><path d="M22 33V12M13.5 20.5 22 12l8.5 8.5" fill="none" stroke="#ffd23f" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></svg><b>Climb</b><span>Hold <em>Push</em> to go faster. Near the top you slip more.</span></li>
@@ -172,7 +180,7 @@ input[type=text]{background:#062b30;border:1.5px solid var(--line);border-radius
 <p class="lede" id="waitsay"></p>
 <ol class="steps" id="steps"><li>Test tokens and a seat at a table</li><li>Your entry goes into the vault on Solana</li><li>The table moves to MagicBlock’s private rollup</li><li>Your secret salt for the dice</li><li>Randomness from MagicBlock’s VRF</li></ol>
 <div class="row"><button class="alt" id="waitback" hidden>Back to rules</button></div>
-<p class="note">Solana devnet with test tokens: nothing here is real money. Your browser makes a throwaway key and keeps it on this device. Your bets stay in a private account that only your key can read until the bell. Bots, labelled as bots, take every seat no person holds.</p>
+<p class="note">Solana devnet with test tokens: nothing here is real money. Your browser makes a key of its own, keeps it on this device and signs your moves with it, so nothing pops up while you play. With your own wallet connected, the wallet pays the entry and gets the winnings. Your bets stay in a private account that only your key can read until the bell. Bots, labelled as bots, take every seat no person holds.</p>
 </section>
 
 <style>
@@ -462,7 +470,7 @@ function bump() { const p = $('purse'); p.classList.remove('pop'); void p.offset
 
 /* ---------- screens ---------- */
 let screen = 'start';
-function go(s) { screen = s; paint(); screens(); }
+function go(s) { screen = s; if (s === 'start') wallets.place('start'); paint(); screens(); }
 function screens() {
   const ended = view?.res && mode !== 'demo' && performance.now() >= revealAt + 700 * Object.keys(falls).length + 300;
   const s = screen === 'play' && ended ? 'end' : screen;
@@ -644,6 +652,85 @@ $('friends').onclick = () => chain.hello ? chain.friends() : net.sit(); $('deal'
 $('leave').onclick = () => { net.leave(); chain.stop(); demo(); go('start'); };
 net.init();
 
+/* ---------- your own Solana wallet, if you want one: it pays the entry and receives the payout ----------
+   Found through the Wallet Standard (Phantom, Solflare, Backpack and others). It signs once a round, the
+   entry. The browser key still signs every move and is the key the private rollup lets read your seat. */
+const refused = e => e?.code === 4001 || /reject|denied|declin|cancel|closed|abort/i.test(String(e?.message ?? e));
+const wallets = {
+  found: [], w: null, acct: null, open: false, coins: null, err: '', off: null,
+  init() {
+    const api = { register: (...ws) => { for (const w of ws) this.add(w); return () => {}; } };
+    addEventListener('wallet-standard:register-wallet', e => { try { e.detail(api); } catch {} });
+    dispatchEvent(new CustomEvent('wallet-standard:app-ready', { detail: api }));
+  },
+  add(w) {
+    const f = w?.features || {};
+    if (this.found.includes(w) || !f['standard:connect'] || !f['solana:signTransaction'] || !(w.chains || []).some(c => String(c).startsWith('solana:'))) return;
+    this.found.push(w);
+    if (!this.w && store.get('wallet', null) === w.name) this.connect(w, true);     // it was connected last time: ask quietly
+    this.paint();
+  },
+  address() { return this.acct?.address ?? null; },
+  async connect(w, quiet) {
+    try {
+      const r = await w.features['standard:connect'].connect(quiet ? { silent: true } : undefined);
+      const acct = r?.accounts?.[0] ?? w.accounts?.[0]; if (!acct) return;
+      this.w = w; this.acct = acct; this.open = false; this.err = ''; this.coins = null; store.set('wallet', w.name);
+      this.off?.(); this.off = w.features['standard:events']?.on?.('change', ({ accounts }) => {
+        if (!accounts || this.w !== w) return;
+        this.acct = accounts[0] ?? null; if (!this.acct) this.w = null; this.coins = null; this.paint(); this.balance();
+      });
+      this.balance();
+    } catch (e) { if (!quiet) this.err = refused(e) ? 'Not connected.' : 'That wallet didn’t connect: ' + (e?.message || e) + '.'; }
+    finally { this.paint(); }
+  },
+  disconnect() {
+    const w = this.w; this.off?.(); this.off = null; this.w = this.acct = null; this.coins = null; store.set('wallet', null);
+    try { w?.features['standard:disconnect']?.disconnect(); } catch {}
+    this.paint();
+  },
+  /** Test tokens in the wallet, read straight from Solana devnet. */
+  async balance() {
+    const h = chain.hello, a = this.address(); if (!h?.mint || !a) return null;
+    try {
+      const r = await (await fetch(h.base, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'getTokenAccountsByOwner', params: [a, { mint: h.mint }, { encoding: 'jsonParsed', commitment: 'confirmed' }] }) })).json();
+      if (a === this.address() && r.result) this.coins = r.result.value.reduce((n, x) => n + (+x.account.data.parsed.info.tokenAmount.uiAmount || 0), 0);
+    } catch {}
+    this.paint(); return this.coins;
+  },
+  /** The wallet adds its signature to a join the keeper built and signed as fee payer. */
+  async sign(bytes) {
+    const f = this.w.features['solana:signTransaction'], dev = (this.acct.chains || this.w.chains || []).includes('solana:devnet');
+    const go = async chain => (await f.signTransaction({ account: this.acct, transaction: bytes, ...(chain && { chain }) }))[0].signedTransaction;
+    try {
+      try { return await go(dev && 'solana:devnet'); }
+      catch (e) { if (!dev || refused(e)) throw e; return await go(null); }     // a wallet that won't take a chain name signs without one
+    } catch (e) { throw new Error(refused(e) ? 'You turned down the entry in your wallet, so nothing was paid' : 'Your wallet couldn’t sign: ' + (e?.message || e)); }
+  },
+  /** Shows the row on the start card, in the lobby for an invited friend, or nowhere. */
+  place(where) {
+    const box = $('wallet'); box.hidden = !where || !chain.hello; if (box.hidden) return;
+    if (where === 'lobby') $('lobbynote').before(box); else $('start').querySelector('.modes').after(box);
+    this.paint();
+  },
+  icon(w) { if (!/^data:image\/(svg\+xml|png|webp|gif|jpeg)[;,]/.test(w.icon || '')) return null; const i = el('img'); i.src = w.icon; i.alt = ''; return i; },
+  paint() {
+    const box = $('wallet'); if (box.hidden) return;
+    const say = $('walletsay'), list = $('walletlist'), b = (text, f, cls = 'lnk') => { const x = el('button', cls, text); x.type = 'button'; x.onclick = f; return x; };
+    const coins = n => n.toLocaleString('en', { maximumFractionDigits: 2 });
+    if (this.w && this.acct) {
+      const a = this.acct.address, i = this.icon(this.w);
+      say.replaceChildren(...(i ? [i] : []), el('b', '', `${this.w.name} ${a.slice(0, 4)}…${a.slice(-4)}`), this.coins == null ? '' : this.coins < 10 ? ` · ${this.coins ? coins(this.coins) + ' test tokens, topped up to 100 free' : 'no test tokens yet, 100 free'} when you join` : ` · ${coins(this.coins)} test tokens`, '. It pays your entry on Solana and gets your winnings. ', b('Disconnect', () => this.disconnect()));
+      list.hidden = true; return;
+    }
+    say.replaceChildren(this.err ? this.err + ' ' : '', 'Solana tables pay from a test wallet this browser makes for you. ', b(this.open ? 'Close' : 'Use my own wallet', () => { this.open = !this.open; this.err = ''; this.paint(); }));
+    list.hidden = !this.open; if (!this.open) return;
+    list.replaceChildren(...this.found.map(w => { const x = b('', () => this.connect(w), 'alt'), i = this.icon(w); x.replaceChildren(...(i ? [i] : []), w.name); return x; }),
+      el('p', 'hint', this.found.length ? 'Set it to devnet first. Each round it asks you to approve one thing: the 10-token entry. Your winnings land in it, and a new wallet gets 100 free test tokens. No SOL needed.' : 'No Solana wallet found in this browser. Install Phantom, Solflare or Backpack and reload, or play without one.'));
+  }
+};
+wallets.init();
+
 /* ---------- on-chain: a real table on Solana devnet, played on MagicBlock's private rollup ----------
    Only when the keeper (chain/keeper.mjs) serves this page. Account offsets match chain/client/lib.mjs. */
 const chain = {
@@ -652,7 +739,7 @@ const chain = {
     if (!/^https?:$/.test(location.protocol)) return;
     try { const r = await fetch('/api/hello'); if (r.ok) this.hello = await r.json(); } catch {}
     if (!this.hello) return;
-    $('onchain').hidden = false; $('friends').hidden = false;
+    $('onchain').hidden = false; $('friends').hidden = false; wallets.place(screen === 'start' ? 'start' : null);
     const t = new URLSearchParams(location.search).get('t');   // a friend's table link
     if (t && /^\d{1,20}$/.test(t)) this.invite(t);
   },
@@ -693,9 +780,9 @@ const chain = {
   },
   async until(f, ms = 90000) { const end = Date.now() + ms; for (;;) { const x = await f(); if (x) return x; if (Date.now() > end) throw new Error('This is taking too long'); await pause(400); } },
 
-  play() { return this.enter(false, () => this.api('play', { key: this.mine() })); },
-  friends(after) { return this.enter(true, () => this.api('create', { key: this.mine(), name: net.name(), after })); },
-  join(id) { return this.enter(true, () => this.api('seat', { id, key: this.mine(), name: net.name() })); },
+  play() { return this.enter(false, () => this.api('play', { key: this.mine(), wallet: wallets.address() })); },
+  friends(after) { return this.enter(true, () => this.api('create', { key: this.mine(), name: net.name(), after, wallet: wallets.address() })); },
+  join(id) { return this.enter(true, () => this.api('seat', { id, key: this.mine(), name: net.name(), wallet: wallets.address() })); },
   again() { if (!this.group) return this.play(); if (this.boss) return this.friends(this.p.id); if (this.next) return this.join(this.next); },
   mine() { return this.kp.publicKey.toBase58(); },
   // every way in: get a seat, join it on Solana, wait in the lobby (friends), then follow the table onto the rollup and play
@@ -718,9 +805,17 @@ const chain = {
       this.tablePk = new L.PublicKey(p.table); this.seatPk = new L.PublicKey(p.seats[p.seat]); this.sealedPk = new L.PublicKey(p.sealed);
       document.documentElement.style.setProperty('--me', COL[p.seat]);
       if (p.tx) {
-        this.say('Joining: your 10-token entry goes into the vault on Solana', 1);
-        const tx = L.Transaction.from(Uint8Array.from(atob(p.tx), c => c.charCodeAt(0))); tx.partialSign(this.kp);
-        await this.api('join', { id: p.id, tx: btoa(String.fromCharCode(...tx.serialize())) }); if (!live()) return;
+        const raw = Uint8Array.from(atob(p.tx), c => c.charCodeAt(0)); let signed;
+        if (p.wallet) {                                    // your own wallet pays the entry; the browser key only plays
+          if (p.wallet !== wallets.address()) throw new Error('Your wallet changed. Connect it again');
+          this.say('Approve the 10-token entry in your wallet', 1);
+          signed = await wallets.sign(raw); if (!live()) return;
+          this.say('Joining: your entry goes from your wallet into the vault on Solana', 1);
+        } else {
+          this.say('Joining: your 10-token entry goes into the vault on Solana', 1);
+          const tx = L.Transaction.from(raw); tx.partialSign(this.kp); signed = tx.serialize();
+        }
+        await this.api('join', { id: p.id, tx: btoa(String.fromCharCode(...signed)) }).catch(e => { throw /blockhash|block height/i.test(e.message) ? new Error('The entry waited too long to be approved. Go back and play again') : e; }); if (!live()) return;
       }
       if (group) { await this.lobby(run); if (!live()) return; go('wait'); scrollTo(0, 0); }
       this.say('Moving the table to MagicBlock’s private rollup', 2);
@@ -741,7 +836,7 @@ const chain = {
       go('play'); this.watch(run); this.acts(run);
     } catch (e) {
       if (!live()) return;
-      go('wait'); this.say('That didn’t work: ' + e.message + '. Nothing is lost: an unfinished table refunds every entry.'); $('waitback').hidden = false;
+      go('wait'); this.say('That didn’t work: ' + e.message + (/nothing was paid/.test(e.message) ? '. Press Back to rules, then play again when you’re ready.' : '. Nothing is lost: an unfinished table refunds every entry.')); $('waitback').hidden = false;
     }
   },
   // the lobby of a friends table: who's in, the link to send, and Start for the person who made it
@@ -775,6 +870,7 @@ const chain = {
   paintLobby(s, seated, id) {
     const people = s?.seats ?? [], n = people.filter(Boolean).length, me = seated ? this.p.seat : s?.you ?? -1, owner = s?.owner != null && people[s.owner]?.name || 'Your friend';
     const deal = $('deal'), head = t => setText($('lobbyhead'), t), say = t => setText($('lobbysay'), t), offer = (label, f) => { deal.hidden = false; setText(deal, label); this.onDeal = f; };
+    wallets.place(!seated && s && !s.error && s.you == null && !s.started && s.step === 'lobby' ? 'lobby' : null);
     setText($('lobbynote'), 'Solana devnet with test tokens: nothing here is real money. Each entry waits in a vault on Solana until the payout. If you leave after joining, your seat stays in the round and still gets its share. Bots are labelled as bots.');
     setText($('leave'), seated ? 'Leave table' : 'Not now');
     $('seats').replaceChildren(...Array.from({ length: N }, (_, i) => { const x = people[i]; return x ? el('li', x.joined ? '' : 'wait', x.name + (i === me ? ' (you)' : '') + (x.joined ? '' : ' …')) : el('li', 'empty', 'bot'); }));
@@ -868,7 +964,7 @@ const chain = {
     for (let k = 0; k < 60 && run === this.run; k++) {
       const s = await this.api('table').catch(() => ({}));
       if (s.next) { this.next = s.next; this.paintEnd(); }
-      if (s.payout) { this.proof.payout = s.payout; break; }
+      if (s.payout) { this.proof.payout = s.payout; if (this.p?.wallet && this.p.wallet === wallets.address()) { this.paintProof(); this.proof.coins = await wallets.balance(); } break; }
       if (s.error) break; await pause(1500);
     }
     this.paintProof();
@@ -882,8 +978,9 @@ const chain = {
     const link = (href, text) => { const a = el('a', '', text); a.href = href; a.target = '_blank'; a.rel = 'noopener'; return a; }, x = 'https://explorer.solana.com/', q = '?cluster=devnet';
     e.replaceChildren(
       this.proof.same === true ? 'Checked: replaying the round from the seed and moves published at the bell gives the same result. ' : this.proof.same === false ? 'Warning: the replay of this round came out different. ' : '',
-      this.proof.payout ? 'Paid out on Solana devnet: ' : 'Paying out on Solana devnet… ',
-      this.proof.payout ? link(x + 'tx/' + this.proof.payout + q, 'see the transaction') : '', ' · ', link(x + 'address/' + this.p.table + q, 'the table'));
+      this.proof.payout ? (this.p.wallet ? 'Paid out on Solana devnet, straight to your wallet: ' : 'Paid out on Solana devnet: ') : 'Paying out on Solana devnet… ',
+      this.proof.payout ? link(x + 'tx/' + this.proof.payout + q, 'see the transaction') : '', ' · ', link(x + 'address/' + this.p.table + q, 'the table'),
+      this.proof.coins != null ? `. Your wallet now holds ${this.proof.coins.toLocaleString('en', { maximumFractionDigits: 2 })} test tokens.` : '');
   }
 };
 const pause = ms => new Promise(r => setTimeout(r, ms));

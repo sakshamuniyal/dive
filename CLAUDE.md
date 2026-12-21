@@ -35,7 +35,7 @@ There are no npm dependencies. Needs Node 18 or newer.
 
 ## Where it stands
 
-Working: solo rounds against bots, half-speed mode, calling dives, the reveal and the results screen, all in the browser. On-chain: the full program is on devnet. Served by the keeper (`chain/keeper.mjs`), the page offers "Play on Solana devnet": one person and five labelled bots at a real table, with entries in a vault on Solana, play on MagicBlock's private rollup, a browser replay check and an automatic payout. It also offers "Play with friends": a table shared by link (`/?t=<id>`), where up to six people join and labelled bots take the empty seats when its maker presses Start.
+Working: solo rounds against bots, half-speed mode, calling dives, the reveal and the results screen, all in the browser. On-chain: the full program is on devnet. Served by the keeper (`chain/keeper.mjs`), the page offers "Play on Solana devnet": one person and five labelled bots at a real table, with entries in a vault on Solana, play on MagicBlock's private rollup, a browser replay check and an automatic payout. It also offers "Play with friends": a table shared by link (`/?t=<id>`), where up to six people join and labelled bots take the empty seats when its maker presses Start. Either can use your own wallet ("Use my own wallet", found through the Wallet Standard): it signs the join, paying the entry, and receives the payout, while the browser key still signs moves. `join` already takes payer, play key and payee separately, so this needed no program change.
 
 Without the keeper, "Play with friends" falls back to a live-connection feature of Claude artifacts (`window.claude`), so on a plain local page the button stays hidden.
 
