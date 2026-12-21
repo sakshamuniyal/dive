@@ -1,6 +1,6 @@
 // Drives one table from open to payout, as its host. Bots fill the seats nobody else takes.
 // Used by client/round.mjs (all bots) and keeper.mjs (people and bots).
-import { base, key, fs, path, KEYS, PublicKey, addresses, make, send, rollup, sleep, readTable, readSeat, readPot, price, crypto, order, rules, replay, DIVE, SEATS, TPS, CLOSE, CALL_WINDOW, MAX_TICKS, ONE, REFUND_AFTER, ledger } from './lib.mjs';
+import { base, key, fs, path, KEYS, PublicKey, addresses, make, send, rollup, sleep, readTable, readSeat, readPot, price, crypto, order, rules, replay, DIVE, SEATS, TPS, CLOSE, CALL_WINDOW, MAX_TICKS, ONE, REFUND_AFTER, ledger, moved } from './lib.mjs';
 import { getAccount, getOrCreateAssociatedTokenAccount, mintTo } from '@solana/spl-token';
 import { loadEngine } from '../../scripts/engine.js';
 const { RULES, Bot } = loadEngine();
@@ -62,22 +62,30 @@ export class Table {
   bots() { return Array.from({ length: SEATS }, (_, i) => i).filter(i => !(i in this.people)); }
   async read() { const x = await (await er()).getAccountInfo(this.a.table); return x && x.owner.equals(DIVE) ? readTable(x.data) : null; }
 
-  /** Solana: open the table and seat the bots. People join with the transaction from `joinFor`. */
-  async open() {
+  /** Solana: open the table. With `fill`, bots take every seat no person holds straight away;
+   *  without it, people join first (a table for friends) and `fill` runs when the round starts. */
+  async open({ fill = true } = {}) {
     this.step = 'opening';
-    for (const i of this.bots()) await fund(botKeys[i].publicKey);
-    this.before = await Promise.all(Array.from({ length: SEATS }, (_, i) => i in this.people ? 0 : getAccount(base, botAtas[i]).then(x => Number(x.amount))));
     await send(base, 'solana', 'open_table', make.openTable(this.a, mint, ENTRY), [host]);
-    await Promise.all(this.bots().map(i => send(base, 'solana', 'join ' + i, make.join(this.a, botKeys[i].publicKey, i, botKeys[i].publicKey, botAtas[i], botAtas[i], true), [host, botKeys[i]])));
+    if (fill) await this.fill();
     this.step = 'joining';
   }
-  /** A join for a person's seat, signed by the host as fee payer. The person adds their signature. */
+  /** Solana: a bot joins every seat no person holds. */
+  async fill() {
+    const bots = this.bots();
+    this.report.people = Object.keys(this.people).map(Number);
+    for (const i of bots) await fund(botKeys[i].publicKey, 4 * ENTRY);      // bots sit at several tables at once
+    await Promise.all(bots.map(i => send(base, 'solana', 'join ' + i, make.join(this.a, botKeys[i].publicKey, i, botKeys[i].publicKey, botAtas[i], botAtas[i], true), [host, botKeys[i]])));
+  }
+  /** A join for a person's seat, signed by the host as fee payer. The person adds their signature.
+   *  It can land until block height `people[i].lastValid`; after that the seat is free again. */
   async joinFor(i) {
     const who = this.people[i].key, ata = await fund(who);
     this.people[i].ata = ata;
     const { Transaction } = await import('@solana/web3.js');
-    const tx = new Transaction().add(make.join(this.a, who, i, who, ata, ata, false));
-    tx.feePayer = host.publicKey; tx.recentBlockhash = (await base.getLatestBlockhash()).blockhash; tx.partialSign(host);
+    const tx = new Transaction().add(make.join(this.a, who, i, who, ata, ata, false)), { blockhash, lastValidBlockHeight } = await base.getLatestBlockhash();
+    tx.feePayer = host.publicKey; tx.recentBlockhash = blockhash; tx.partialSign(host);
+    this.people[i].lastValid = lastValidBlockHeight;
     return tx.serialize({ requireAllSignatures: false }).toString('base64');
   }
   async submit(raw) {
@@ -194,9 +202,11 @@ export class Table {
     }
     const sigs = await base.getSignaturesForAddress(this.a.pot, { limit: 2 });
     this.payoutSig = sigs[0]?.signature;
-    const after = await Promise.all(Array.from({ length: SEATS }, (_, i) => i in this.people ? 0 : getAccount(base, botAtas[i]).then(x => Number(x.amount))));
-    const got = after.map((x, i) => i in this.people ? null : x - this.before[i] + ENTRY);
-    this.report.settlement = { tableHome: home, paid: pot.paid, payoutTx: this.payoutSig, got, expected: again.pay, matches: got.every((x, i) => x === null || x === again.pay[i]) };
+    // every seat's payout, people's included, as the payout transaction itself moved it
+    const payees = readTable((await base.getAccountInfo(this.a.table)).data).payees;
+    let delta = null; for (let k = 0; k < 10 && this.payoutSig && !(delta = await moved(this.payoutSig).catch(() => null)); k++) await sleep(1000);
+    const got = payees.map(p => delta?.[String(p)] ?? null);
+    this.report.settlement = { tableHome: home, paid: pot.paid, payoutTx: this.payoutSig, got, expected: again.pay, matches: got.every((x, i) => x === again.pay[i]) };
     this.say('  settlement ' + JSON.stringify(this.report.settlement));
     this.report.seconds = (Date.now() - this.t0) / 1000;
     this.step = pot.paid ? 'paid' : 'unpaid';

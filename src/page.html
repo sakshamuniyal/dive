@@ -107,6 +107,8 @@ input[type=text]{background:#062b30;border:1.5px solid var(--line);border-radius
 .seats{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0;padding:0;list-style:none}
 .seats li{background:#062b30;border-radius:99px;padding:7px 14px;font-weight:600}
 .seats li.empty{color:var(--soft);background:none;border:1.5px dashed var(--line)}
+.seats li.wait{opacity:.6}
+#linkbox{flex:1 1 12em;min-width:0;width:auto;font-size:15px;color:var(--soft)}
 .note{font-size:15px;color:var(--soft);margin-top:12px;max-width:68ch}
 .steps{margin:14px 0;padding-left:1.4em;display:grid;gap:6px;font-size:17px;color:var(--soft)}
 .steps li.done{color:var(--ink)}.steps li.done::marker{color:var(--buy)}
@@ -126,19 +128,20 @@ input[type=text]{background:#062b30;border:1.5px solid var(--line);border-radius
 </section>
 
 <section class="card" id="lobby" hidden>
-<h2>The table</h2>
+<h2 id="lobbyhead">The table</h2>
 <p class="lede" id="lobbysay"></p>
 <ul class="seats" id="seats"></ul>
+<div class="row" id="linkrow" hidden style="margin-bottom:12px"><input type="text" id="linkbox" readonly aria-label="Invite link"><button class="alt" id="copylink">Copy invite link</button></div>
 <div class="row"><label for="nick">Your name</label><input type="text" id="nick" maxlength="10" autocomplete="off"><button class="go" id="deal">Start round</button><claude-share hidden><button class="alt" id="invite">Invite friends</button></claude-share><button class="alt" id="leave">Leave table</button></div>
-<p class="note">Friends need to sign in to Claude and be invited to this page by name or email. One player's browser runs the round, so a friend who digs through browser tools could see the bets. Fine for a play-test, not for money.</p>
+<p class="note" id="lobbynote">Friends need to sign in to Claude and be invited to this page by name or email. One player's browser runs the round, so a friend who digs through browser tools could see the bets. Fine for a play-test, not for money.</p>
 </section>
 
 <section class="card" id="wait" hidden>
 <h2>Your on-chain table</h2>
 <p class="lede" id="waitsay"></p>
-<ol class="steps" id="steps"><li>Test tokens and a seat at a new table</li><li>Your entry goes into the vault on Solana</li><li>The table moves to MagicBlock’s private rollup</li><li>Your secret salt for the dice</li><li>Randomness from MagicBlock’s VRF</li></ol>
+<ol class="steps" id="steps"><li>Test tokens and a seat at a table</li><li>Your entry goes into the vault on Solana</li><li>The table moves to MagicBlock’s private rollup</li><li>Your secret salt for the dice</li><li>Randomness from MagicBlock’s VRF</li></ol>
 <div class="row"><button class="alt" id="waitback" hidden>Back to rules</button></div>
-<p class="note">Solana devnet with test tokens: nothing here is real money. Your browser makes a throwaway key and keeps it on this device. Your bets stay in a private account that only your key can read until the bell. Five bots, labelled as bots, take the other seats.</p>
+<p class="note">Solana devnet with test tokens: nothing here is real money. Your browser makes a throwaway key and keeps it on this device. Your bets stay in a private account that only your key can read until the bell. Bots, labelled as bots, take every seat no person holds.</p>
 </section>
 
 <style>
@@ -413,7 +416,7 @@ function results() {
     const bits = t.n === 1 ? ['Your first round. Play again to beat it'] : ['Your best ' + x(b.x), x(t.s / t.n) + ' on average over ' + t.n + ' rounds', b.run > 1 && b.run + ' rounds in profit in a row'].filter(Boolean);
     $('best').replaceChildren(b.fresh ? el('b', '', 'New best! ') : '', bits.join(' · '));
   }
-  net.paintEnd(); chain.paintProof();
+  net.paintEnd(); chain.paintEnd(); chain.paintProof();
 }
 
 // the three things that mattered most to your result, in plain words
@@ -461,7 +464,7 @@ function solo() {
   host = new Host(seats, s => take(s, 2)); go('play'); scrollTo(0, 0);
 }
 $('solo').onclick = solo; $('home').onclick = () => { if (mode === 'net') net.leave(); chain.stop(); demo(); go('start'); };
-$('again').onclick = () => mode === 'net' ? net.next() : mode === 'chain' ? chain.play() : solo();
+$('again').onclick = () => mode === 'net' ? net.next() : mode === 'chain' ? chain.again() : solo();
 for (const [id, f] of [['push', setPush], ['let', holdLet]]) { const b = $(id);
   b.addEventListener('pointerdown', e => { e.preventDefault(); try { b.setPointerCapture(e.pointerId); } catch {} f(true); });
   for (const ev of ['pointerup', 'pointercancel', 'lostpointercapture']) b.addEventListener(ev, () => f(false)); b.addEventListener('contextmenu', e => e.preventDefault()); }
@@ -472,6 +475,7 @@ addEventListener('keydown', e => { if (e.target.matches('input') || screen !== '
 addEventListener('keyup', e => { if (e.code === 'Space') { if (screen === 'play' && !e.target.matches('input')) e.preventDefault(); setPush(false); } if (e.code === 'KeyG') holdLet(false); });
 
 /* ---------- friends: whoever has sat longest runs the round and shares it as presence ---------- */
+const NET_NOTE = $('lobbynote').textContent;
 const net = {
   room: null, sat: 0, gone: null,
   mePeer() { return this.room?.peers().find(p => p.sameTab); },
@@ -485,7 +489,8 @@ const net = {
     const dead = () => { this.room = null; $('friends').hidden = true; };
     this.room.onPeers(c => this.change(c), dead); this.room.onConnection(() => { $('friends').hidden = false; this.paint(); }, dead);
   },
-  sit() { wake(); mode = 'net'; clear(); this.sat = Date.now(); this.room.presence({ sat: this.sat, nm: this.name(), game: null, act: null }); go('lobby'); this.paint(); },
+  sit() { $('linkrow').hidden = true; $('lobbynote').textContent = NET_NOTE; setText($('lobbyhead'), 'The table'); setText($('deal'), 'Start round'); setText($('leave'), 'Leave table');
+    wake(); mode = 'net'; clear(); this.sat = Date.now(); this.room.presence({ sat: this.sat, nm: this.name(), game: null, act: null }); go('lobby'); this.paint(); },
   leave() { if (mode === 'net') clear(); this.sat = 0; this.room?.presence({ sat: null, game: null, act: null }); },
   tell() { if (mode === 'net' && view) this.room?.presence({ act: { id: view.id, p: +pushing, g: +lettingGo, o: sent, c: [...mycalls] } }).catch(() => {}); },
   start() {
@@ -523,8 +528,9 @@ const net = {
   paintEnd() { const b = $('again'), wait = mode === 'net' && !host && this.boss() !== this.mePeer()?.peer; b.disabled = wait; setText(b, wait ? 'Waiting for the next round' : mode === 'net' ? 'Next round' : 'Play again'); b.style.opacity = wait ? .6 : ''; }
 };
 function okGame(s) { const nums = (a, n = N) => Array.isArray(a) && a.length === n && a.every(x => typeof x === 'number' && isFinite(x)); return !!s && typeof s.id === 'string' && typeof s.tick === 'number' && nums(s.h) && nums(s.p) && nums(s.fell) && nums(s.sum) && nums(s.push) && nums(s.bots) && ['names', 'peers', 'priv'].every(k => Array.isArray(s[k]) && s[k].length === N) && s.names.every(x => typeof x === 'string'); }
-$('nick').value = store.get('nick', ''); $('nick').placeholder = 'Player'; $('nick').oninput = () => { store.set('nick', $('nick').value); net.room?.presence({ nm: net.name() }); };
-$('friends').onclick = () => net.sit(); $('deal').onclick = () => net.start(); $('leave').onclick = () => { net.leave(); demo(); go('start'); };
+$('nick').value = store.get('nick', ''); $('nick').placeholder = 'Player'; $('nick').oninput = () => { store.set('nick', $('nick').value); net.room?.presence({ nm: net.name() }); chain.rename(); };
+$('friends').onclick = () => chain.hello ? chain.friends() : net.sit(); $('deal').onclick = () => chain.onDeal ? chain.onDeal() : net.start();
+$('leave').onclick = () => { net.leave(); chain.stop(); demo(); go('start'); };
 net.init();
 
 /* ---------- on-chain: a real table on Solana devnet, played on MagicBlock's private rollup ----------
@@ -533,17 +539,21 @@ const chain = {
   hello: null, lib: null, kp: null, run: 0, p: null, conn: null, base: null, t: null, hand: null, pushed: 0, wanted: 0, flight: [], names: [], proof: null,
   async init() {
     if (!/^https?:$/.test(location.protocol)) return;
-    try { const r = await fetch('/api/hello'); if (r.ok) { this.hello = await r.json(); $('onchain').hidden = false; } } catch {}
+    try { const r = await fetch('/api/hello'); if (r.ok) this.hello = await r.json(); } catch {}
+    if (!this.hello) return;
+    $('onchain').hidden = false; $('friends').hidden = false;
+    const t = new URLSearchParams(location.search).get('t');   // a friend's table link
+    if (t && /^\d{1,20}$/.test(t)) this.invite(t);
   },
-  stop() { this.run++; },
+  stop() { this.run++; this.onDeal = null; if (location.search) history.replaceState(null, '', location.pathname); },
   say(text, step) { $('waitsay').textContent = text; if (step != null) [...$('steps').children].forEach((li, i) => li.className = i < step ? 'done' : i === step ? 'now' : ''); },
   // the Solana libraries come from a CDN, and only when you play on-chain
   libs() {
     return this.lib ??= Promise.all([import('https://esm.sh/@solana/web3.js@1.99.0'), import('https://esm.sh/tweetnacl@1.0.3'), import('https://esm.sh/bs58@6.0.0')])
       .then(([w3, nacl, bs58]) => ({ ...w3, nacl: nacl.default ?? nacl, bs58: bs58.default ?? bs58 }));
   },
-  async api(name, body) {
-    const r = await fetch('/api/' + name + (body ? '' : '?id=' + this.p.id), body ? { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) } : {});
+  async api(name, body, q = {}) {
+    const r = await fetch('/api/' + name + (body ? '' : '?' + new URLSearchParams({ id: this.p?.id ?? '', ...q })), body ? { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) } : {});
     const j = await r.json(); if (j.error) throw new Error(j.error); return j;
   },
   key(L) {
@@ -572,37 +582,119 @@ const chain = {
   },
   async until(f, ms = 90000) { const end = Date.now() + ms; for (;;) { const x = await f(); if (x) return x; if (Date.now() > end) throw new Error('This is taking too long'); await pause(400); } },
 
-  async play() {
-    const run = ++this.run; wake(); clear(); mode = 'chain'; view = null; this.proof = null; $('waitback').hidden = true; go('wait'); scrollTo(0, 0);
+  play() { return this.enter(false, () => this.api('play', { key: this.mine() })); },
+  friends(after) { return this.enter(true, () => this.api('create', { key: this.mine(), name: net.name(), after })); },
+  join(id) { return this.enter(true, () => this.api('seat', { id, key: this.mine(), name: net.name() })); },
+  again() { if (!this.group) return this.play(); if (this.boss) return this.friends(this.p.id); if (this.next) return this.join(this.next); },
+  mine() { return this.kp.publicKey.toBase58(); },
+  // every way in: get a seat, join it on Solana, wait in the lobby (friends), then follow the table onto the rollup and play
+  async enter(group, get) {
+    const run = ++this.run; wake(); clear(); mode = 'chain'; view = null; this.proof = null; this.p = null; this.group = group; this.next = null; this.boss = null; this.people = null; this.owner = null; this.onDeal = null;
+    this.crew = shuffle(CREW.slice()); $('waitback').hidden = true; go('wait'); scrollTo(0, 0);
     const live = () => run === this.run && mode === 'chain';
     try {
       this.say('Loading the Solana libraries', 0);
       const L = this.lib = await this.libs(); if (!live()) return;
       this.kp = this.key(L); this.program = new L.PublicKey(this.hello.program);
-      this.say('Getting you test tokens and a seat at a new table', 0);
-      const p = this.p = await this.api('play', { key: this.kp.publicKey.toBase58() });
+      this.say(group ? 'Getting you test tokens and a seat at the table' : 'Getting you test tokens and a seat at a new table', 0);
+      const p = await get(); if (!live()) return;
+      if (p.busy && p.id) return this.join(p.id);          // you already sit at a table that hasn't started: back to it
       if (p.busy) throw new Error(p.busy);
-      const crew = shuffle(CREW.slice()); this.names = Array.from({ length: N }, (_, i) => i === p.seat ? 'You' : crew[i]);
+      this.p = p;
+      if (p.boss) store.set('boss', { id: p.id, boss: p.boss });
+      const kept = store.get('boss', {}); this.boss = kept.id === p.id ? kept.boss : null;
+      if (group) history.replaceState(null, '', '?t=' + p.id);
       this.tablePk = new L.PublicKey(p.table); this.seatPk = new L.PublicKey(p.seats[p.seat]); this.sealedPk = new L.PublicKey(p.sealed);
       document.documentElement.style.setProperty('--me', COL[p.seat]);
-      this.say('Joining: your 10-token entry goes into the vault on Solana', 1);
-      const tx = L.Transaction.from(Uint8Array.from(atob(p.tx), c => c.charCodeAt(0))); tx.partialSign(this.kp);
-      await this.api('join', { id: p.id, tx: btoa(String.fromCharCode(...tx.serialize())) }); if (!live()) return;
+      if (p.tx) {
+        this.say('Joining: your 10-token entry goes into the vault on Solana', 1);
+        const tx = L.Transaction.from(Uint8Array.from(atob(p.tx), c => c.charCodeAt(0))); tx.partialSign(this.kp);
+        await this.api('join', { id: p.id, tx: btoa(String.fromCharCode(...tx.serialize())) }); if (!live()) return;
+      }
+      if (group) { await this.lobby(run); if (!live()) return; go('wait'); scrollTo(0, 0); }
       this.say('Moving the table to MagicBlock’s private rollup', 2);
-      await this.until(async () => { const s = (await this.api('table')).step; return !['opening', 'joining', 'to-rollup'].includes(s); }); if (!live()) return;
-      this.say('Adding your secret salt to the dice', 3);
-      this.conn = new L.Connection(`${this.hello.tee}?token=${await this.login(L)}`, 'confirmed'); this.base = new L.Connection(this.hello.base, 'confirmed');
-      const salt = crypto.getRandomValues(new Uint8Array(32));
-      await this.send(await this.ix('salt', [{ pubkey: this.kp.publicKey, isSigner: true, isWritable: false }, { pubkey: this.tablePk, isSigner: false, isWritable: false }, { pubkey: this.sealedPk, isSigner: false, isWritable: true }], [p.seat, ...salt]), true);
-      await this.api('salted', { id: p.id }); if (!live()) return;
+      const token = this.login(L); token.catch(() => {});
+      await this.until(async () => { const s = await this.api('table'); if (s.error) throw new Error(s.error); return !['opening', 'joining', 'lobby', 'filling', 'to-rollup'].includes(s.step); }, 180000); if (!live()) return;
+      if (group) { const l = await this.api('lobby'); this.people = l.seats; this.owner = l.owner; }
+      this.conn = new L.Connection(`${this.hello.tee}?token=${await token}`, 'confirmed'); this.base = new L.Connection(this.hello.base, 'confirmed');
+      const now = await this.conn.getAccountInfo(this.tablePk);
+      if (!now || readChain(now.data).phase < 2) {          // not yet rolled (a page reloaded mid-round skips this)
+        this.say('Adding your secret salt to the dice', 3);
+        const salt = crypto.getRandomValues(new Uint8Array(32));
+        await this.send(await this.ix('salt', [{ pubkey: this.kp.publicKey, isSigner: true, isWritable: false }, { pubkey: this.tablePk, isSigner: false, isWritable: false }, { pubkey: this.sealedPk, isSigner: false, isWritable: true }], [p.seat, ...salt]), true);
+        await this.api('salted', { id: p.id, seat: p.seat, pass: p.pass }); if (!live()) return;
+      }
       this.say('Rolling the dice with MagicBlock’s VRF', 4);
       await this.until(async () => { const i = await this.conn.getAccountInfo(this.tablePk); return i && readChain(i.data).phase >= 2; }); if (!live()) return;
       this.say('Go!', 5); this.pushed = 0; this.wanted = 0; this.flight = []; this.t = null; this.hand = null;
       go('play'); this.watch(run); this.acts(run);
     } catch (e) {
       if (!live()) return;
-      this.say('That didn’t work: ' + e.message + '. Nothing is lost: an unfinished table refunds every entry.'); $('waitback').hidden = false;
+      go('wait'); this.say('That didn’t work: ' + e.message + '. Nothing is lost: an unfinished table refunds every entry.'); $('waitback').hidden = false;
     }
+  },
+  // the lobby of a friends table: who's in, the link to send, and Start for the person who made it
+  async lobby(run) {
+    go('lobby'); scrollTo(0, 0);
+    this.onDeal = async () => { $('deal').disabled = true; try { await this.api('go', { id: this.p.id, boss: this.boss }); } catch (e) { setText($('lobbysay'), e.message); } $('deal').disabled = false; };
+    for (let miss = 0; run === this.run && mode === 'chain';) {
+      let s;
+      try { s = await this.api('lobby', null, { key: this.mine() }); miss = 0; }
+      catch (e) { if ((e instanceof TypeError || e instanceof SyntaxError) && ++miss < 30) { await pause(1000); continue; } throw e; }
+      if (run !== this.run) return;
+      this.paintLobby(s, true);
+      if (s.started || s.step !== 'lobby') { this.onDeal = null; return s; }
+      await pause(1000);
+    }
+  },
+  // someone opened a table's link: show who's there, and a button to take a seat
+  async invite(id) {
+    const run = ++this.run; this.p = null; this.onDeal = null; go('lobby'); scrollTo(0, 0);
+    this.paintLobby(null, false, id);
+    const L = await this.libs().catch(() => null); if (run !== this.run) return;
+    if (L) { this.lib = L; this.kp = this.key(L); }
+    while (run === this.run && screen === 'lobby') {
+      const s = await this.api('lobby', null, { id, ...(this.kp && { key: this.mine() }) }).catch(e => ({ error: e.message }));
+      if (run !== this.run) return;
+      this.paintLobby(s, false, id);
+      if (s.error) return;
+      await pause(1500);
+    }
+  },
+  paintLobby(s, seated, id) {
+    const people = s?.seats ?? [], n = people.filter(Boolean).length, me = seated ? this.p.seat : s?.you ?? -1, owner = s?.owner != null && people[s.owner]?.name || 'Your friend';
+    const deal = $('deal'), head = t => setText($('lobbyhead'), t), say = t => setText($('lobbysay'), t), offer = (label, f) => { deal.hidden = false; setText(deal, label); this.onDeal = f; };
+    setText($('lobbynote'), 'Solana devnet with test tokens: nothing here is real money. Each entry waits in a vault on Solana until the payout. If you leave after joining, your seat stays in the round and still gets its share. Bots are labelled as bots.');
+    setText($('leave'), seated ? 'Leave table' : 'Not now');
+    $('seats').replaceChildren(...Array.from({ length: N }, (_, i) => { const x = people[i]; return x ? el('li', x.joined ? '' : 'wait', x.name + (i === me ? ' (you)' : '') + (x.joined ? '' : ' …')) : el('li', 'empty', 'bot'); }));
+    $('linkrow').hidden = !seated; if (seated) $('linkbox').value = location.origin + location.pathname + '?t=' + this.p.id;
+    deal.hidden = true;
+    if (seated) {
+      head(this.boss ? 'Your table' : 'You’re in');
+      if (this.boss) deal.hidden = false, setText(deal, 'Start round');
+      if (s.started || s.step !== 'lobby') say('Starting the round…');
+      else if (this.boss) say(n > 1 ? n + ' players are in. Press Start when everyone’s here. Bots take the empty seats.' : 'Send this link to up to 5 friends. Press Start when they’re in. Bots take the empty seats.');
+      else say('Waiting for ' + owner + ' to start the round. It starts by itself in ' + Math.max(1, Math.ceil(s.closes / 60000)) + ' min.');
+      return;
+    }
+    if (!s) return head('A table on Solana devnet'), say('Loading the table…');
+    if (s.error) return head('This table is gone'), say('It may have finished already. Make your own table and send friends the link.'), offer('Make a table', () => this.friends());
+    if (s.you != null) return head('You have a seat here'), say(s.started ? 'The round is on.' : 'Waiting for ' + owner + ' to start the round.'), offer('Back to my seat', () => this.join(id));
+    if (s.next) return head('This round has started'), say('There is a newer table for this group.'), offer('Join the next round', () => this.join(s.next));
+    if (s.started || s.step !== 'lobby') return head('This round has started'), say('Make your own table, or ask for the link to the next one.'), offer('Make a table', () => this.friends());
+    head('You’re invited');
+    say(owner + ' has a table on Solana devnet with ' + n + ' of ' + N + ' seats taken. Bots take the rest when the round starts. The entry is 10 test tokens, and they’re free.');
+    offer('Join the table', () => this.join(id));
+  },
+  rename() {
+    clearTimeout(this.renaming);
+    if (mode === 'chain' && this.group && this.p && screen === 'lobby') this.renaming = setTimeout(() => this.api('rename', { id: this.p.id, seat: this.p.seat, pass: this.p.pass, name: net.name() }).catch(() => {}), 500);
+  },
+  paintEnd() {
+    if (mode !== 'chain') return;
+    const b = $('again'), wait = this.group && !this.boss && !this.next;
+    b.disabled = !!wait; b.style.opacity = wait ? .6 : '';
+    setText(b, !this.group ? 'Play again' : this.boss ? 'New table for everyone' : this.next ? 'Join the next round' : 'Waiting for ' + (this.people?.[this.owner]?.name || 'your friend') + '’s next table');
   },
   // reads the table and your own seat several times a second and hands the round to the page
   async watch(run) {
@@ -643,7 +735,8 @@ const chain = {
     const b = t.board, m = this.hand, bit = x => Array.from({ length: N }, (_, j) => x >> j & 1), k = x => x / 1000, now = performance.now();
     this.flight = this.flight.filter(at => now - at < 800);
     const done = Math.max(0, this.pushed - m.queue - this.flight.length);
-    const s = { id: 'chain-' + this.p.id, names: this.names, bots: bit(t.bots), peers: Array(N).fill(''), tick: b.tick, h: b.height.map(x => x / 1000), p: b.yes.map((y, j) => Math.round(1000 * b.no[j] / (y + b.no[j])) / 1000),
+    const names = Array.from({ length: N }, (_, j) => j === this.p.seat ? 'You' : t.bots >> j & 1 ? this.crew[j] : this.people?.[j]?.name || 'Player');
+    const s = { id: 'chain-' + this.p.id, names, bots: bit(t.bots), peers: Array(N).fill(''), tick: b.tick, h: b.height.map(x => x / 1000), p: b.yes.map((y, j) => Math.round(1000 * b.no[j] / (y + b.no[j])) / 1000),
       fell: b.fellAt, sum: bit(b.summit), push: bit(b.pushing), priv: Array.from({ length: N }, (_, i) => i === this.p.seat ? [Math.round(k(m.cash)), m.pos.map(q => Math.round(k(q))), m.spent.map(x => Math.round(k(x))), done, m.paid.map(k)] : 0), res: null };
     if (t.phase >= 5) {
       const v = b.height.map((h, j) => b.fellAt[j] >= 0 ? 0 : h / 100000), all = t.left.reduce((a, x) => a + x, 0);
@@ -663,10 +756,15 @@ const chain = {
     this.paintProof();
     for (let k = 0; k < 60 && run === this.run; k++) {
       const s = await this.api('table').catch(() => ({}));
+      if (s.next) { this.next = s.next; this.paintEnd(); }
       if (s.payout) { this.proof.payout = s.payout; break; }
       if (s.error) break; await pause(1500);
     }
     this.paintProof();
+    for (let k = 0; this.group && !this.boss && !this.next && k < 400 && run === this.run; k++) {     // friends: wait for the group's next table
+      await pause(2000); const s = await this.api('table').catch(() => ({}));
+      if (s.next) { this.next = s.next; this.paintEnd(); }
+    }
   },
   paintProof() {
     const e = $('proof'); e.hidden = mode !== 'chain' || !this.proof; if (e.hidden) return;
@@ -691,6 +789,10 @@ function readChain(d) {                  // the Table: board at 696, hands at 84
     seed: d.slice(o + 1992, o + 2024), log: d.slice(o + 2024, o + 5144), bots: v.getUint8(o + 5145), dived: v.getUint8(o + 5146), phase: v.getUint8(o + 5147) };
 }
 $('onchain').onclick = () => chain.play(); $('waitback').onclick = () => { chain.stop(); demo(); go('start'); };
+$('copylink').onclick = async () => {
+  const b = $('copylink'), box = $('linkbox');
+  try { await navigator.clipboard.writeText(box.value); setText(b, 'Copied'); setTimeout(() => setText(b, 'Copy invite link'), 1500); } catch { box.focus(); box.select(); }
+};
 chain.init();
 
 /* ---------- the cliff ---------- */

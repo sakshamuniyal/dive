@@ -32,9 +32,9 @@ There are no npm dependencies. Needs Node 18 or newer.
 
 ## Where it stands
 
-Working: solo rounds against bots, half-speed mode, calling dives, the reveal and the results screen, all in the browser. On-chain: the full program is on devnet. Served by the keeper (`chain/keeper.mjs`), the page offers "Play on Solana devnet": one person and five labelled bots at a real table, with entries in a vault on Solana, play on MagicBlock's private rollup, a browser replay check and an automatic payout.
+Working: solo rounds against bots, half-speed mode, calling dives, the reveal and the results screen, all in the browser. On-chain: the full program is on devnet. Served by the keeper (`chain/keeper.mjs`), the page offers "Play on Solana devnet": one person and five labelled bots at a real table, with entries in a vault on Solana, play on MagicBlock's private rollup, a browser replay check and an automatic payout. It also offers "Play with friends": a table shared by link (`/?t=<id>`), where up to six people join and labelled bots take the empty seats when its maker presses Start.
 
-"Play with friends" uses a live-connection feature of Claude artifacts (`window.claude`), so the button stays hidden when the page runs locally. Real multiplayer comes with the on-chain version.
+Without the keeper, "Play with friends" falls back to a live-connection feature of Claude artifacts (`window.claude`), so on a plain local page the button stays hidden.
 
 ## Known problems, in order
 
@@ -54,7 +54,7 @@ Working: solo rounds against bots, half-speed mode, calling dives, the reveal an
 
 ## On-chain plan
 
-The spike answered the design's open questions yes (`docs/spike.md`), and `open_table` through `payout` is built in `chain/` and deployed as `7zZyyVkyvWXLHQfah1sbQK6tTKETEoKPzUekEUNu79C`. The keeper and the page's on-chain mode work locally. Next: host the keeper publicly, and tables shared by link.
+The spike answered the design's open questions yes (`docs/spike.md`), and `open_table` through `payout` is built in `chain/` and deployed as `7zZyyVkyvWXLHQfah1sbQK6tTKETEoKPzUekEUNu79C`. The keeper, the page's on-chain mode and tables shared by link work locally. Next: host the keeper publicly.
 
 - Versions that compile and run on devnet (17 Dec 2026): `ephemeral-rollups-sdk` 0.18.2 with Anchor **1.1.2** (not 1.0.2 — too old for this SDK), `hydra-api` 0.2.2. Devnet rollup runs validator 2.1.3. SDK 0.20.1 is newer but needs Anchor ≥ 1.2.2 and is untested. Check for newer releases before pinning.
 - Deploys must be SBPF v3: `cargo-build-sbf --tools-version v1.54 --arch v3`. The Solana CLI here (3.1.10) cannot deploy a v3 object, so `spike/deploy.mjs` deploys through the loader directly. Upgrading the CLI would remove that workaround.

@@ -102,6 +102,16 @@ async function sendOnce(conn, where, name, ixs, signers, opts) {
   const row = { where, name, sig, ok: false, err: 'never confirmed' }; ledger.push(row);
   if (opts.mayFail) return row; throw new Error(name + ' never confirmed ' + sig);
 }
+/** What each token account gained (or lost) in one Solana transaction, read from the transaction itself, so
+ *  other transactions touching the same wallets at the same time don't blur it. Settlement transactions are
+ *  version 1, which this web3.js can't parse, so this asks the RPC directly. */
+export async function moved(sig) {
+  const body = { jsonrpc: '2.0', id: 1, method: 'getTransaction', params: [sig, { encoding: 'jsonParsed', maxSupportedTransactionVersion: 1, commitment: 'confirmed' }] };
+  const t = (await (await fetch(BASE, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) })).json()).result;
+  if (!t) return null;
+  const k = t.transaction.message.accountKeys.map(a => a.pubkey), pre = Object.fromEntries(t.meta.preTokenBalances.map(b => [b.accountIndex, BigInt(b.uiTokenAmount.amount)]));
+  return Object.fromEntries(t.meta.postTokenBalances.map(b => [k[b.accountIndex], Number(BigInt(b.uiTokenAmount.amount) - (pre[b.accountIndex] ?? 0n))]));
+}
 export const save = (name, data) => { fs.writeFileSync(path.join(OUT, name), JSON.stringify(data, (k, v) => typeof v === 'bigint' ? v.toString() : v, 1)); console.log('saved chain/results/' + name); };
 
 // ---- Reading accounts. Offsets are pinned by the `layout` test in program/src/lib.rs. ----

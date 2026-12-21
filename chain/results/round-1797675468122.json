@@ -1,0 +1,153 @@
+{
+ "at": "2026-12-19T10:17:48.926Z",
+ "program": "7zZyyVkyvWXLHQfah1sbQK6tTKETEoKPzUekEUNu79C",
+ "id": 1797675468122,
+ "table": "EisrpQ9f1L9qFUWhSAdmP7bRQ5ACvSEW6a6y7YU1gMwu",
+ "pot": "8ftfgLQGHSjhCqAXBuZey1yGjhYDFMgqj7CUfJ8dk7Mp",
+ "entry": 10000000,
+ "people": [
+  0
+ ],
+ "acts": {
+  "sent": 600,
+  "ok": 600,
+  "errs": [],
+  "sample": [
+   {
+    "seat": 1,
+    "tick": 2,
+    "ok": true,
+    "sig": "5BhrSk2m59NTbEyufY9SDR675ZFVvhi7gyp7pzLmQsV3iLqqvAeH18zt7aimqwAeHqRsq1Vc1MgrNrrLbAWfyHda"
+   },
+   {
+    "seat": 2,
+    "tick": 2,
+    "ok": true,
+    "sig": "3Gu6KrNoU8pxH1aLPoW3iYKQCo9qG2xyYrrwCEBDfRrysmMJWeMy6igr2WWWNiQBPKygimnuEVNEZ35rtXzQQthd"
+   },
+   {
+    "seat": 3,
+    "tick": 2,
+    "ok": true,
+    "sig": "4hNw8kKPm3wZHG6xnToZi7rmE8TnMvNRfb25wsrtkLXPWXLUsxs468W5EoCBdtRY4NyC2qGkqjB7Map2uzNPuLx2"
+   },
+   {
+    "seat": 5,
+    "tick": 2,
+    "ok": true,
+    "sig": "ciQGcLYJNPDtUFsTmK4xeiK8cNyZN7fgCRjkuVcY4iD3rgJzGPswXEgFushbxrNkV5EW3SZrHc43NDKGYGXtaqA"
+   },
+   {
+    "seat": 4,
+    "tick": 2,
+    "ok": true,
+    "sig": "4Bw7pt6ESRpcgf1DcofyHMWbw86QxxbDGsr9JGaWt2Sr3DiHnS9Hd7p5ubsFv6ZNZZSLQz7tw5t4arKVcQ1iCPZo"
+   },
+   {
+    "seat": 1,
+    "tick": 4,
+    "ok": true,
+    "sig": "QP9JynCstQd69CZSZfaUJ3SbKXro334CoEtGgxGpSXxMv5YCqJRCsC6V1XxQzdxHAAQF4Gc7u1mQsRwjRqQmZKW"
+   }
+  ]
+ },
+ "result": {
+  "ticks": 240,
+  "heights": [
+   60,
+   58.875,
+   84.375,
+   90.375,
+   83.625,
+   89.25
+  ],
+  "fellAt": [
+   -1,
+   141,
+   -1,
+   -1,
+   -1,
+   -1
+  ],
+  "dived": 0,
+  "bots": 62,
+  "kinds": [
+   null,
+   "honest",
+   "honest",
+   "honest",
+   "honest",
+   "honest"
+  ],
+  "chips": [
+   1000,
+   1440.239,
+   1470.458,
+   1310.303,
+   919.636,
+   1095.184
+  ],
+  "calls": [
+   0,
+   0,
+   -100,
+   0,
+   -100,
+   0
+  ],
+  "left": [
+   500,
+   940.239,
+   870.458,
+   810.303,
+   319.636,
+   595.184
+  ],
+  "calledBy": [
+   0,
+   0,
+   2,
+   0,
+   2,
+   0
+  ],
+  "replayMatches": true
+ },
+ "settlement": {
+  "tableHome": true,
+  "paid": true,
+  "payoutTx": "4RzcYSwaHKvK9s15zMmu66QjeqUZ2ZUaE7mrACLjbrB6ggiJ9TL7H6KNBH9HZ7es8XoxFrfvbdBDBNoHeTnFyuqM",
+  "got": [
+   null,
+   3978411,
+   2940983,
+   12046667,
+   -5248015,
+   -1151479
+  ],
+  "expected": [
+   7433433,
+   13978411,
+   12940983,
+   12046667,
+   4751985,
+   8848521
+  ],
+  "matches": false,
+  "recheck": {
+   "how": "each seat read from the payout transaction (the first check compared bot wallet balances, which other tables using the same bots blurred)",
+   "got": [
+    7433433,
+    13978411,
+    12940983,
+    12046667,
+    4751985,
+    8848521
+   ],
+   "matches": true
+  }
+ },
+ "seconds": 690.392,
+ "kind": "friends",
+ "step": "paid"
+}
