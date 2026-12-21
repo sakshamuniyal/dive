@@ -1,0 +1,18 @@
+{
+ "at": "2026-12-21T20:36:39.736Z",
+ "program": "7zZyyVkyvWXLHQfah1sbQK6tTKETEoKPzUekEUNu79C",
+ "id": 1797885399122,
+ "table": "7GpsX7nKSghNSp5wJtCHwRonX6D1kTt2pDW7q1U1vZJ8",
+ "pot": "9UPGpC18hvifkeUxXdiGTJ2W7NrYhDUw8NLXq4Ki7ATY",
+ "entry": 10000000,
+ "people": [
+  3
+ ],
+ "wallets": {
+  "3": "2khhEkUv6QQLZrLnPZaQwsv4HJyKazPfighLE2az6Tib"
+ },
+ "kind": "solo",
+ "step": "joining",
+ "error": "nobody joined",
+ "refund": "W4vQjufV69dKLcCpsQJ4dbzLxd8PgwwpgNujXEdjJqZZnPn2y5sv1Zvr1NZWx8RtLcaxRmuYyK8FDEKZiiuQsde"
+}
