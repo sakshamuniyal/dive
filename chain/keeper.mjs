@@ -200,6 +200,10 @@ const addressOf = req => {
   return String(via || req.socket.remoteAddress).trim();
 };
 
+// A host stopping the keeper (a redeploy) sends SIGTERM. Rounds in flight are not lost: payout and refund are
+// permissionless, so anyone can finish them.
+process.on('SIGTERM', () => { console.log('stopping'); process.exit(0); });
+
 http.createServer(async (req, res) => {
   const url = new URL(req.url, 'http://x'), reply = (code, body, type = 'application/json') => { res.writeHead(code, { 'content-type': type, 'cache-control': 'no-store' }); res.end(type === 'application/json' ? JSON.stringify(body) : body); };
   try {

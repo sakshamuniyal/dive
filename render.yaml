@@ -13,4 +13,4 @@ services:
       - key: DIVE_KEYS_JSON  # the contents of ~/.dive-server/DIVE_KEYS_JSON.txt; a secret, never committed
         sync: false
       - key: TABLES
-        value: "3"
+        value: "2"          # the free plan has a tenth of a CPU; raise this on a paid plan

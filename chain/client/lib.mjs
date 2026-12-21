@@ -50,7 +50,16 @@ export const w = (k, s = false) => ({ pubkey: k, isSigner: s, isWritable: true }
 export const r = (k, s = false) => ({ pubkey: k, isSigner: s, isWritable: false });
 const ix = (name, keys, ...data) => new TransactionInstruction({ programId: DIVE, keys, data: Buffer.concat([disc(name), ...data.map(d => Buffer.from(d))]) });
 
-export const base = new Connection(BASE, 'confirmed');
+// A request that fails on the network (a reset, a DNS or TLS blip) is tried again, up to four times.
+// Only the connection failing is retried, never an answer from the RPC, so nothing runs twice by mistake;
+// sending the same signed transaction again is harmless, as it has the same signature.
+const steady = async (input, init) => {
+  for (let k = 0; ; k++) {
+    try { return await fetch(input, init); }
+    catch (e) { if (k >= 3) throw e; await new Promise(r => setTimeout(r, 300 * (k + 1))); }
+  }
+};
+export const base = new Connection(BASE, { commitment: 'confirmed', fetch: steady });
 const tokens = new Map();
 export async function tokenFor(kp) {
   const k = kp.publicKey.toBase58();
@@ -60,7 +69,7 @@ export async function tokenFor(kp) {
 /** A rollup connection logged in as this key: it can read what this key is allowed to read. */
 export async function rollup(kp) {
   const t = await tokenFor(kp);
-  return new Connection(`${TEE}?token=${t}`, { commitment: 'confirmed', wsEndpoint: `${TEE.replace('https', 'wss')}?token=${t}` });
+  return new Connection(`${TEE}?token=${t}`, { commitment: 'confirmed', wsEndpoint: `${TEE.replace('https', 'wss')}?token=${t}`, fetch: steady });
 }
 
 export const ledger = [];
@@ -68,9 +77,9 @@ const hashes = new Map();
 /** A recent blockhash, reused briefly: a second on the rollup, where slots are 10 ms, longer on Solana. */
 async function blockhash(conn, fresh) {
   const k = conn.rpcEndpoint, h = hashes.get(k), ttl = k.startsWith(TEE) ? 1000 : 15000;
-  if (h && !fresh && Date.now() - h.at < ttl) return h.hash;
+  if (h && !fresh && Date.now() - h.at < ttl) return h;
   for (let k2 = 0; ; k2++) {                     // a dropped request is common; a few tries cover it
-    try { const hash = (await conn.getLatestBlockhash()).blockhash; hashes.set(k, { hash, at: Date.now() }); return hash; }
+    try { const b = await conn.getLatestBlockhash(), h2 = { hash: b.blockhash, last: b.lastValidBlockHeight, at: Date.now() }; hashes.set(k, h2); return h2; }
     catch (e) { if (k2 >= 3) throw e; await sleep(300 * (k2 + 1)); }
   }
 }
@@ -84,10 +93,10 @@ async function sendOnce(conn, where, name, ixs, signers, opts) {
   const tx = new Transaction().add(...[ixs].flat());
   tx.feePayer = signers[0].publicKey;
   // A transaction with nothing random in it (a host tick) needs its own blockhash, or a repeat is refused as a duplicate.
-  tx.recentBlockhash = await blockhash(conn, opts.fresh); tx.sign(...signers);
-  const expected = bs58.encode(tx.signature);
+  const bh = await blockhash(conn, opts.fresh); tx.recentBlockhash = bh.hash; tx.sign(...signers);
+  const expected = bs58.encode(tx.signature), raw = tx.serialize();
   let sig;
-  try { sig = await conn.sendRawTransaction(tx.serialize(), { skipPreflight: !!opts.skipPreflight, preflightCommitment: 'confirmed' }); }
+  try { sig = await conn.sendRawTransaction(raw, { skipPreflight: !!opts.skipPreflight, preflightCommitment: 'confirmed' }); }
   catch (e) {
     const row = { where, name, sig: expected, ok: false, err: e.transactionMessage || e.message, logs: e.transactionLogs || e.logs };
     if (!opts.quiet) ledger.push(row);
@@ -105,6 +114,13 @@ async function sendOnce(conn, where, name, ixs, signers, opts) {
       return row;
     }
     await sleep(where === 'rollup' ? 100 : 700);
+    // a transaction can be dropped on the way to the leader: send the same one again now and then until it lands.
+    // It has the same signature, so it can only ever land once
+    if (i % (where === 'rollup' ? 10 : 3) === 2) conn.sendRawTransaction(raw, { skipPreflight: true }).catch(() => {});
+  }
+  // On Solana, once its blockhash has expired it can never land, so signing it afresh is safe
+  if (where === 'solana' && !opts.again && !(await conn.getSignatureStatuses([sig], { searchTransactionHistory: true })).value[0] && await conn.getBlockHeight() > bh.last) {
+    console.log(`  ${name} was dropped; sending it again`); return sendOnce(conn, where, name, ixs, signers, { ...opts, fresh: true, again: true });
   }
   const row = { where, name, sig, ok: false, err: 'never confirmed' }; ledger.push(row);
   if (opts.mayFail) return row; throw new Error(name + ' never confirmed ' + sig);
