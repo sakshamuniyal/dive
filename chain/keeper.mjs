@@ -255,6 +255,8 @@ const api = {
 setInterval(() => {
   for (const [id, x] of tables) if (done(x) && Date.now() - x.at > 3600_000) tables.delete(id);
   for (const [ip, list] of spent) if (list.every(t => Date.now() - t > 3600_000)) spent.delete(ip);
+  for (const [id, c] of cards) if (Date.now() - c.at > 7 * 86400_000) cards.delete(id);
+  for (const [ip, list] of cardsBy) if (list.every(t => Date.now() - t > 3600_000)) cardsBy.delete(ip);
 }, 600_000);
 
 // Behind a host's proxy the visitor's address is in a header the proxy sets; otherwise it is the socket's.
@@ -264,6 +266,34 @@ const addressOf = req => {
   const h = req.headers, via = process.env.TRUST_PROXY && (h['fly-client-ip'] || h['cf-connecting-ip'] || h['true-client-ip'] || h['x-real-ip'] || String(h['x-forwarded-for'] || '').split(',')[0]);
   return String(via || req.socket.remoteAddress).trim();
 };
+
+// PnL cards to share. X attaches no picture from a link, but it shows the picture of the page a link points to,
+// so each shared card gets a page of its own, /c/<id>, whose preview is the card. People who open it go on to the game.
+// Cards live in memory for a week or until the keeper restarts; X keeps its own copy once it has shown one.
+const cards = new Map(), cardsBy = new Map(), CARDS_MAX = 300, CARDS_PER_IP = 20, POSTER = 'https://raw.githubusercontent.com/sakshamuniyal/dive/main/docs/media/dive-poster.jpg';
+const cardLink = (req, id) => { const h = req.headers, proto = String(h['x-forwarded-proto'] || '').split(',')[0].trim();
+  return `${/^https?$/.test(proto) ? proto : 'http'}://${String(h.host || 'localhost').replace(/[^\w.:-]/g, '')}/c/${id}`; };
+const cardPage = (link, img) => `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dive · long, short, or rug yourself</title>
+<meta property="og:title" content="Dive · long, short, or rug yourself">
+<meta property="og:description" content="Six climbers, one cliff, 60 seconds. Every climber is a stock and you can short yourself. Free on Solana devnet with MagicBlock.">
+<meta property="og:url" content="${link}"><meta property="og:image" content="${img}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="${img}"><link rel="icon" href="/icon.png">
+<script>location.replace('/')</script></head>
+<body style="margin:0;padding:24px;background:#062b30;color:#f0fbf7;font:18px sans-serif;text-align:center"><p><a href="/" style="color:#ffd23f">Play Dive</a></p><img src="${img}" alt="A Dive PnL card" style="max-width:100%;border-radius:12px"></body></html>`;
+/** Keeps an uploaded card if it is a 1200 × 630 PNG, and answers its link. */
+async function takeCard(req, reply) {
+  const ip = addressOf(req), mine = (cardsBy.get(ip) || []).filter(t => Date.now() - t < 3600_000);
+  if (mine.length >= CARDS_PER_IP) return reply(429, { error: 'Too many cards this hour' });
+  const parts = []; let n = 0;
+  for await (const c of req) { n += c.length; if (n > 1_000_000) return reply(413, { error: 'Too big' }); parts.push(c); }
+  const png = Buffer.concat(parts);
+  if (png.length < 24 || png.readUInt32BE(0) !== 0x89504e47 || png.toString('latin1', 12, 16) !== 'IHDR' || png.readUInt32BE(16) !== 1200 || png.readUInt32BE(20) !== 630) return reply(400, { error: 'That is not a PnL card' });
+  const id = crypto.randomBytes(8).toString('hex');
+  cards.set(id, { png, at: Date.now() }); mine.push(Date.now()); cardsBy.set(ip, mine);
+  while (cards.size > CARDS_MAX) cards.delete(cards.keys().next().value);
+  reply(200, { url: cardLink(req, id) });
+}
 
 // A host stopping the keeper (a redeploy) sends SIGTERM. The keeper opens no more tables, finishes the requests
 // it is answering and, for up to 25 seconds, the rounds it is running. Whatever is left is not lost: payout and
@@ -289,6 +319,14 @@ const server = http.createServer(async (req, res) => {
       if (a < 0 || a > b) { res.writeHead(416, { 'content-range': `bytes */${body.length}` }); return res.end(); }
       res.writeHead(m ? 206 : 200, { 'content-type': type, 'accept-ranges': 'bytes', 'cache-control': 'public, max-age=3600', 'content-length': b - a + 1, ...(m && { 'content-range': `bytes ${a}-${b}/${body.length}` }) });
       return res.end(body.subarray(a, b + 1));
+    }
+    if (url.pathname === '/card' && req.method === 'POST') return await takeCard(req, reply);
+    const cm = /^\/c\/([0-9a-f]{16})(\.png)?$/.exec(url.pathname);
+    if (cm) {
+      const card = cards.get(cm[1]), link = cardLink(req, cm[1]);
+      if (!cm[2]) return reply(200, cardPage(link, card ? link + '.png' : POSTER), 'text/html; charset=utf-8');
+      if (!card) return reply(404, 'That card has gone', 'text/plain');
+      res.writeHead(200, { 'content-type': 'image/png', 'content-length': card.png.length, 'cache-control': 'public, max-age=604800' }); return res.end(card.png);
     }
     const name = url.pathname.startsWith('/api/') && url.pathname.slice(5);
     if (!name || !Object.hasOwn(api, name)) return reply(404, { error: 'Not found' });

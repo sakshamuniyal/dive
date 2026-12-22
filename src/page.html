@@ -704,24 +704,29 @@ function drawCard() {
   x.fillStyle = '#a9d0cc'; x.font = '600 26px Barlow,sans-serif'; x.fillText(GAME_URL().replace(/^https?:\/\//, '').replace(/\/$/, '') + '  ·  long, short, or rug yourself', 66, 600);
   return c;
 }
-// Share on X. A post link can't carry a picture, so a phone hands the card, the text and the link to X through its share sheet,
-// and a computer copies the card and opens X with the text and link filled in, ready for Ctrl+V
+// Share on X. X attaches no picture from a link, but it shows the picture of the page a link points to. So the keeper keeps
+// the card at a link of its own and X opens with that link, the card as its picture. A phone uses its share sheet, which
+// hands X the card itself; with no keeper, the card is copied and X opens ready for Ctrl+V
 async function shareCard() {
   if (!view?.res || view.me < 0) return;
-  const v = view, text = `${v.res.pay[v.me].toFixed(2)}x on Dive: ${tier(v.res.pay[v.me], rankOf(v))}. Six climbers, one cliff, and you can short yourself. Free on Solana devnet.`, url = GAME_URL();
+  const v = view, text = `${v.res.pay[v.me].toFixed(2)}x on Dive: ${tier(v.res.pay[v.me], rankOf(v))}. Six climbers, one cliff, and you can short yourself. Free on Solana devnet.`;
   const png = new Promise(r => drawCard().toBlob(r, 'image/png'));
   const save = async () => { const b = await png; if (!b) return; const a = el('a'); a.href = URL.createObjectURL(b); a.download = 'dive-pnl.png'; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); };
-  const postX = () => { const w = open('https://x.com/intent/post?text=' + encodeURIComponent(text) + '&url=' + encodeURIComponent(url), '_blank'); if (w) w.opener = null; return !!w; };
+  const postX = url => { const w = open('https://x.com/intent/post?text=' + encodeURIComponent(text) + '&url=' + encodeURIComponent(url), '_blank'); if (w) w.opener = null; return !!w; };
+  const blob = await png; if (!blob) return toast('Your browser couldn’t draw the card.', 'err');
   if (matchMedia('(pointer: coarse)').matches && navigator.canShare) {
-    const blob = await png; if (!blob) return toast('Your browser couldn’t draw the card.', 'err');
     const file = new File([blob], 'dive-pnl.png', { type: 'image/png' });
-    if (navigator.canShare({ files: [file] })) { try { await navigator.share({ files: [file], text: text + ' ' + url }); return; } catch (e) { if (e?.name === 'AbortError') return; } }
+    if (navigator.canShare({ files: [file] })) { try { await navigator.share({ files: [file], text: text + ' ' + GAME_URL() }); return; } catch (e) { if (e?.name === 'AbortError') return; } }
+  }
+  const link = chain.hello && await fetch('/card', { method: 'POST', headers: { 'content-type': 'image/png' }, body: blob, signal: AbortSignal.timeout?.(5000) }).then(r => r.ok ? r.json() : null).then(j => j?.url).catch(() => null);
+  if (link) {
+    if (!postX(link)) return toast('Your PnL card has its own link now. Open X to post it.', 'ok', { title: 'PnL card ready', action: 'Open X', run: () => postX(link), ms: 15000 });
+    return toast('X is open with your post. Your PnL card shows as its picture, and the link opens Dive.', 'ok', { title: 'PnL card attached', action: 'Save image', run: save, ms: 10000 });
   }
   let copied = false;
-  try { await navigator.clipboard.write([new ClipboardItem({ 'image/png': png.then(b => b || Promise.reject(0)) })]); copied = true; } catch { await save(); }
-  if (!await png) return toast('Your browser couldn’t draw the card.', 'err');
-  const paste = /Mac|iPhone|iPad/.test(navigator.platform) ? '⌘V' : 'Ctrl+V', opened = postX();
-  if (!opened) return toast(copied ? `Your PnL card is copied. Open X, then press ${paste} in the post to add it.` : 'Saved as dive-pnl.png. Open X and attach it to your post.', 'ok', { title: copied ? 'PnL card copied' : 'PnL card saved', action: 'Open X', run: postX, ms: 15000 });
+  try { await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]); copied = true; } catch { await save(); }
+  const url = GAME_URL(), paste = /Mac|iPhone|iPad/.test(navigator.platform) ? '⌘V' : 'Ctrl+V';
+  if (!postX(url)) return toast(copied ? `Your PnL card is copied. Open X, then press ${paste} in the post to add it.` : 'Saved as dive-pnl.png. Open X and attach it to your post.', 'ok', { title: copied ? 'PnL card copied' : 'PnL card saved', action: 'Open X', run: () => postX(url), ms: 15000 });
   if (copied) toast(`X is open with your post and the link. Press ${paste} in the post to add your PnL card.`, 'ok', { title: 'PnL card copied', action: 'Save image', run: save, ms: 15000 });
   else toast('Saved as dive-pnl.png. Attach it to the post X just opened.', 'ok', { title: 'PnL card saved', ms: 10000 });
 }
