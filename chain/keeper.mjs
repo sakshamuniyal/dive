@@ -273,16 +273,21 @@ const addressOf = req => {
 const cards = new Map(), cardsBy = new Map(), CARDS_MAX = 300, CARDS_PER_IP = 20, POSTER = 'https://raw.githubusercontent.com/sakshamuniyal/dive/main/docs/media/dive-poster.jpg';
 const cardLink = (req, id) => { const h = req.headers, proto = String(h['x-forwarded-proto'] || '').split(',')[0].trim();
   return `${/^https?$/.test(proto) ? proto : 'http'}://${String(h.host || 'localhost').replace(/[^\w.:-]/g, '')}/c/${id}`; };
-const cardPage = (link, img) => `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Dive · long, short, or rug yourself</title>
-<meta property="og:title" content="Dive · long, short, or rug yourself">
-<meta property="og:description" content="Six climbers, one cliff, 60 seconds. Every climber is a stock and you can short yourself. Free on Solana devnet with MagicBlock.">
-<meta property="og:url" content="${link}"><meta property="og:image" content="${img}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
-<meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="${img}"><link rel="icon" href="/icon.png">
-<script>location.replace('/')</script></head>
-<body style="margin:0;padding:24px;background:#062b30;color:#f0fbf7;font:18px sans-serif;text-align:center"><p><a href="/" style="color:#ffd23f">Play Dive</a></p><img src="${img}" alt="A Dive PnL card" style="max-width:100%;border-radius:12px"></body></html>`;
+const esc = t => String(t).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
+const ABOUT = 'Six climbers, one cliff, 60 seconds. Every climber is a stock and you can short yourself. Free on Solana devnet with MagicBlock.';
+const cardPage = (link, img, title) => `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>${esc(title)}</title><meta name="description" content="${ABOUT}">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Dive"><meta property="og:url" content="${link}">
+<meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${ABOUT}">
+<meta property="og:image" content="${img}"><meta property="og:image:type" content="image/png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="${esc(title)}">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="${esc(title)}"><meta name="twitter:description" content="${ABOUT}"><meta name="twitter:image" content="${img}"><meta name="twitter:image:alt" content="${esc(title)}">
+<link rel="icon" href="/icon.png">
+<style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#062b30;color:#f0fbf7;font:17px/1.45 system-ui,sans-serif;text-align:center}
+main{padding:20px;max-width:760px}img{width:100%;height:auto;border-radius:14px;box-shadow:0 12px 40px #0009}
+a{display:inline-block;margin:20px 0 10px;padding:14px 34px;border-radius:12px;background:#ffd23f;color:#062b30;font-weight:800;font-size:20px;text-decoration:none}p{color:#a9d0cc;margin:4px 0}</style></head>
+<body><main><img src="${img}" alt="${esc(title)}" width="1200" height="630"><br><a href="/">Play Dive</a><p>${ABOUT}</p></main></body></html>`;
 /** Keeps an uploaded card if it is a 1200 × 630 PNG, and answers its link. */
-async function takeCard(req, reply) {
+async function takeCard(req, url, reply) {
   const ip = addressOf(req), mine = (cardsBy.get(ip) || []).filter(t => Date.now() - t < 3600_000);
   if (mine.length >= CARDS_PER_IP) return reply(429, { error: 'Too many cards this hour' });
   const parts = []; let n = 0;
@@ -290,7 +295,7 @@ async function takeCard(req, reply) {
   const png = Buffer.concat(parts);
   if (png.length < 24 || png.readUInt32BE(0) !== 0x89504e47 || png.toString('latin1', 12, 16) !== 'IHDR' || png.readUInt32BE(16) !== 1200 || png.readUInt32BE(20) !== 630) return reply(400, { error: 'That is not a PnL card' });
   const id = crypto.randomBytes(8).toString('hex');
-  cards.set(id, { png, at: Date.now() }); mine.push(Date.now()); cardsBy.set(ip, mine);
+  cards.set(id, { png, at: Date.now(), title: String(url.searchParams.get('title') || '').replace(/[\u0000-\u001f\u007f-\u009f]/g, '').trim().slice(0, 80), seen: [] }); mine.push(Date.now()); cardsBy.set(ip, mine);
   while (cards.size > CARDS_MAX) cards.delete(cards.keys().next().value);
   reply(200, { url: cardLink(req, id) });
 }
@@ -320,11 +325,15 @@ const server = http.createServer(async (req, res) => {
       res.writeHead(m ? 206 : 200, { 'content-type': type, 'accept-ranges': 'bytes', 'cache-control': 'public, max-age=3600', 'content-length': b - a + 1, ...(m && { 'content-range': `bytes ${a}-${b}/${body.length}` }) });
       return res.end(body.subarray(a, b + 1));
     }
-    if (url.pathname === '/card' && req.method === 'POST') return await takeCard(req, reply);
-    const cm = /^\/c\/([0-9a-f]{16})(\.png)?$/.exec(url.pathname);
+    if (url.pathname === '/robots.txt') return reply(200, 'User-agent: *\nAllow: /\n', 'text/plain');
+    if (url.pathname === '/card' && req.method === 'POST') return await takeCard(req, url, reply);
+    // a card's page, its picture, and who has fetched them (browser or crawler names only, to see whether X came)
+    const cm = /^\/c\/([0-9a-f]{16})(\.png|\.seen)?$/.exec(url.pathname);
     if (cm) {
       const card = cards.get(cm[1]), link = cardLink(req, cm[1]);
-      if (!cm[2]) return reply(200, cardPage(link, card ? link + '.png' : POSTER), 'text/html; charset=utf-8');
+      if (cm[2] === '.seen') return card ? reply(200, card.seen) : reply(404, { error: 'That card has gone' });
+      if (card && card.seen.length < 40) card.seen.push([new Date().toISOString().slice(11, 19), cm[2] ? 'picture' : 'page', req.method, String(req.headers['user-agent'] || '').slice(0, 90)]);
+      if (!cm[2]) { res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'public, max-age=300' }); return res.end(cardPage(link, card ? link + '.png' : POSTER, card?.title || 'Dive · long, short, or rug yourself')); }
       if (!card) return reply(404, 'That card has gone', 'text/plain');
       res.writeHead(200, { 'content-type': 'image/png', 'content-length': card.png.length, 'cache-control': 'public, max-age=604800' }); return res.end(card.png);
     }

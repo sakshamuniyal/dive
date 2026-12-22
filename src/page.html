@@ -709,7 +709,7 @@ function drawCard() {
 // hands X the card itself; with no keeper, the card is copied and X opens ready for Ctrl+V
 async function shareCard() {
   if (!view?.res || view.me < 0) return;
-  const v = view, text = `${v.res.pay[v.me].toFixed(2)}x on Dive: ${tier(v.res.pay[v.me], rankOf(v))}. Six climbers, one cliff, and you can short yourself. Free on Solana devnet.`;
+  const v = view, head = `${v.res.pay[v.me].toFixed(2)}x on Dive: ${tier(v.res.pay[v.me], rankOf(v))}`, text = head + '. Six climbers, one cliff, and you can short yourself. Free on Solana devnet.';
   const png = new Promise(r => drawCard().toBlob(r, 'image/png'));
   const save = async () => { const b = await png; if (!b) return; const a = el('a'); a.href = URL.createObjectURL(b); a.download = 'dive-pnl.png'; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); };
   const postX = url => { const w = open('https://x.com/intent/post?text=' + encodeURIComponent(text) + '&url=' + encodeURIComponent(url), '_blank'); if (w) w.opener = null; return !!w; };
@@ -718,7 +718,7 @@ async function shareCard() {
     const file = new File([blob], 'dive-pnl.png', { type: 'image/png' });
     if (navigator.canShare({ files: [file] })) { try { await navigator.share({ files: [file], text: text + ' ' + GAME_URL() }); return; } catch (e) { if (e?.name === 'AbortError') return; } }
   }
-  const link = chain.hello && await fetch('/card', { method: 'POST', headers: { 'content-type': 'image/png' }, body: blob, signal: AbortSignal.timeout?.(5000) }).then(r => r.ok ? r.json() : null).then(j => j?.url).catch(() => null);
+  const link = chain.hello && await fetch('/card?title=' + encodeURIComponent(head), { method: 'POST', headers: { 'content-type': 'image/png' }, body: blob, signal: AbortSignal.timeout?.(5000) }).then(r => r.ok ? r.json() : null).then(j => j?.url).catch(() => null);
   if (link) {
     if (!postX(link)) return toast('Your PnL card has its own link now. Open X to post it.', 'ok', { title: 'PnL card ready', action: 'Open X', run: () => postX(link), ms: 15000 });
     return toast('X is open with your post. Your PnL card shows as its picture, and the link opens Dive.', 'ok', { title: 'PnL card attached', action: 'Save image', run: save, ms: 10000 });
