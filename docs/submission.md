@@ -1,6 +1,6 @@
 # Solana Blitz v11: submission answers
 
-Copy each field into the Proof of Work form at https://build.magicblock.app/?stage=blitz#submit (log in with Telegram; the form also asks for your name, email, country, role, X account and a wallet for prizes). The game is live at https://dive-c2i5.onrender.com (Render's free tier: the first visit after 15 quiet minutes takes about a minute to wake it).
+Copy each field into the Proof of Work form at https://build.magicblock.app/?stage=blitz#submit (log in with Telegram; the form also asks for your name, email, country, role, X account and a wallet for prizes). The game is live at https://dive-c2i5.onrender.com, kept awake until 29 Dec 2026, 15:00 IST (after that Render's free tier sleeps after 15 quiet minutes, and the next visit takes about a minute).
 
 ## Project name
 
@@ -43,4 +43,4 @@ The program on devnet. Its transactions show tables opening, delegating to Magic
 
 ## Additional information
 
-Play it first: one click at https://dive-c2i5.onrender.com, no wallet needed (the free server takes about a minute to wake after a quiet spell). Every round settles on devnet, and `docs/proof.md` lists each one with its table and payout on the explorer. The rules live in one Rust library shared by the program, the bots and the browser replay; `npm run parity` checks them against the JavaScript reference over thousands of rounds, and `npm test` plays thousands of bot rounds to keep the dive from paying too well. Devnet test tokens only: no real money, by design.
+Play it first: one click at https://dive-c2i5.onrender.com, no wallet needed. Every round settles on devnet, and `docs/proof.md` lists each one with its table and payout on the explorer. The rules live in one Rust library shared by the program, the bots and the browser replay; `npm run parity` checks them against the JavaScript reference over thousands of rounds, and `npm test` plays thousands of bot rounds to keep the dive from paying too well. Devnet test tokens only: no real money, by design.

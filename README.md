@@ -9,7 +9,7 @@ An entry for **Solana Blitz v11** (MagicBlock), theme *Play the Market: Entertai
 [![The pitch: a real devnet round in 104 seconds, with sound and captions](docs/media/dive-poster.jpg)](docs/media/dive-demo.mp4)
 
 - **Watch:** [the pitch](docs/media/dive-demo.mp4): a phone joining with a wallet, a real devnet round with a dive and a call, the payout on Solana, and how MagicBlock keeps the bets secret. 104 seconds, with sound and captions that work on mute.
-- **Play:** https://dive-c2i5.onrender.com (the first visit after a quiet spell takes about a minute to wake the free server), or run the keeper (below). One click, no wallet needed. Or connect your own (Phantom, Solflare, Backpack, set to devnet): it approves the 10 DIVE entry once a round and the payout lands in it. DIVE is the game's devnet test token, named and with a logo so wallets show it. Bots, labelled as bots, fill any empty seat.
+- **Play:** https://dive-c2i5.onrender.com (kept awake until 29 Dec 2026; after that the free server takes about a minute to wake after a quiet spell), or run the keeper (below). One click, no wallet needed. Or connect your own (Phantom, Solflare, Backpack, set to devnet): it approves the 10 DIVE entry once a round and the payout lands in it. DIVE is the game's devnet test token, named and with a logo so wallets show it. Bots, labelled as bots, fill any empty seat.
 - **Proof:** [docs/proof.md](docs/proof.md) lists every devnet round, with links to its table and payout on the explorer.
 - **How it's built:** [docs/project-guide.md](docs/project-guide.md) covers every technology used and why.
 - **Program:** [`7zZyyVkyvWXLHQfah1sbQK6tTKETEoKPzUekEUNu79C`](https://explorer.solana.com/address/7zZyyVkyvWXLHQfah1sbQK6tTKETEoKPzUekEUNu79C?cluster=devnet) on devnet.
