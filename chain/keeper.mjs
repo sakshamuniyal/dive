@@ -18,6 +18,15 @@ const PORT = +process.env.PORT || 5174, MAX_TABLES = +process.env.TABLES || 4, L
 // Every table and every new seat costs the host a little test SOL, so each address gets PER_IP of those an
 // hour and at most 2 live tables, and new tables wait while the host is below LOW_SOL.
 const PER_IP = +process.env.PER_IP || 30, LOW_SOL = 0.2e9;
+// Render's free plan stops a service after 15 minutes with no visits from outside, and the next visitor waits about a
+// minute. So a keeper with a public address visits itself through it every 9 minutes, which counts as a visit: Render
+// sets RENDER_EXTERNAL_URL, or set KEEP_AWAKE to the address on another host (KEEP_AWAKE=0 turns it off).
+// It stops at KEEP_AWAKE_UNTIL (by default 29 Dec 2026, 15:00 IST, a week after it was turned on), and after that
+// the free plan sleeps as usual. A fixed time, so a redeploy doesn't start the week again. A whole week takes 168 of
+// the 750 free hours a Render workspace gets in a month.
+const AWAKE = process.env.KEEP_AWAKE === '0' ? null : process.env.KEEP_AWAKE || process.env.RENDER_EXTERNAL_URL || null;
+const AWAKE_UNTIL = Date.parse(process.env.KEEP_AWAKE_UNTIL || '2026-12-29T15:00:00+05:30');
+const awake = () => !!AWAKE && Date.now() < AWAKE_UNTIL;
 const files = { '/': [path.join(HERE, '../web/index.html'), 'text/html; charset=utf-8'], '/rules.wasm': [path.join(HERE, 'target/wasm32-unknown-unknown/release/dive_rules_wasm.wasm'), 'application/wasm'],
   '/demo.mp4': [path.join(HERE, '../docs/media/dive-demo.mp4'), 'video/mp4'],
   '/icon.png': [path.join(HERE, '../docs/media/dive-token.png'), 'image/png'], '/favicon.ico': [path.join(HERE, '../docs/media/dive-token.png'), 'image/png'] };
@@ -139,7 +148,7 @@ async function begin(x, why) {
 }
 
 const api = {
-  hello: () => ({ program: DIVE.toBase58(), tee: TEE, base: BASE, host: host.publicKey.toBase58(), mint: mint.toBase58(), entry: ENTRY, seats: SEATS }),
+  hello: () => ({ program: DIVE.toBase58(), tee: TEE, base: BASE, host: host.publicKey.toBase58(), mint: mint.toBase58(), entry: ENTRY, seats: SEATS, awake: awake() }),
 
   // one person and five bots
   async play({ key, wallet }, ip) {
@@ -346,3 +355,11 @@ const server = http.createServer(async (req, res) => {
 }).listen(PORT, () => console.log(`Keeper on http://localhost:${PORT}  (program ${DIVE.toBase58()}, host ${host.publicKey.toBase58()})`));
 const sweeping = () => sweep().catch(e => console.log('sweep: ' + (e.message || e.name)));
 setTimeout(sweeping, 5000); setInterval(sweeping, 10 * 60_000);
+if (awake()) {
+  console.log(`keeping awake until ${new Date(AWAKE_UNTIL).toISOString()}: a visit to ${AWAKE} every 9 minutes`);
+  const visits = setInterval(() => {
+    if (!awake()) { clearInterval(visits); return console.log('keeping awake: the week is over, so the free plan may sleep again'); }
+    if (!stopping) fetch(new URL('/api/hello', AWAKE), { headers: { 'user-agent': 'dive-keep-awake' }, signal: AbortSignal.timeout(30_000) })
+      .then(r => r.ok || console.log('keep awake: ' + r.status), e => console.log('keep awake: ' + (e.message || e.name)));
+  }, 9 * 60_000);
+}
