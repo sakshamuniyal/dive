@@ -267,7 +267,7 @@ input[type=text]{background:#062b30;border:1.5px solid var(--line);border-radius
 <p class="best" id="best"></p>
 <div class="awards" id="awards"></div>
 <p class="note" id="proof" hidden></p>
-<div class="row"><button class="go" id="again">Play again</button><button class="alt" id="share">Share PnL</button><button class="alt" id="home">Back to rules</button></div>
+<div class="row"><button class="go" id="again">Play again</button><button class="alt" id="share">Share on X</button><button class="alt" id="home">Back to rules</button></div>
 <h3>Everyone’s round</h3>
 <div class="res" id="res"></div>
 <details id="more"><summary>How your round added up</summary><table class="sums" id="sums"><tbody></tbody></table></details>
@@ -704,14 +704,26 @@ function drawCard() {
   x.fillStyle = '#a9d0cc'; x.font = '600 26px Barlow,sans-serif'; x.fillText(GAME_URL().replace(/^https?:\/\//, '').replace(/\/$/, '') + '  ·  long, short, or rug yourself', 66, 600);
   return c;
 }
+// Share on X. A post link can't carry a picture, so a phone hands the card, the text and the link to X through its share sheet,
+// and a computer copies the card and opens X with the text and link filled in, ready for Ctrl+V
 async function shareCard() {
   if (!view?.res || view.me < 0) return;
   const v = view, text = `${v.res.pay[v.me].toFixed(2)}x on Dive: ${tier(v.res.pay[v.me], rankOf(v))}. Six climbers, one cliff, and you can short yourself. Free on Solana devnet.`, url = GAME_URL();
-  const blob = await new Promise(r => drawCard().toBlob(r, 'image/png')); if (!blob) return toast('Your browser couldn’t draw the card.', 'err');
-  const file = new File([blob], 'dive-pnl.png', { type: 'image/png' });
-  if (navigator.canShare?.({ files: [file] })) { try { await navigator.share({ files: [file], text: text + ' ' + url }); return; } catch (e) { if (e?.name === 'AbortError') return; } }
-  const a = el('a'); a.href = URL.createObjectURL(blob); a.download = 'dive-pnl.png'; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
-  toast('Saved as dive-pnl.png. Attach it to your post.', 'ok', { title: 'PnL card saved', action: 'Post on X', run: () => open('https://x.com/intent/post?text=' + encodeURIComponent(text) + '&url=' + encodeURIComponent(url), '_blank', 'noopener'), ms: 10000 });
+  const png = new Promise(r => drawCard().toBlob(r, 'image/png'));
+  const save = async () => { const b = await png; if (!b) return; const a = el('a'); a.href = URL.createObjectURL(b); a.download = 'dive-pnl.png'; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); };
+  const postX = () => { const w = open('https://x.com/intent/post?text=' + encodeURIComponent(text) + '&url=' + encodeURIComponent(url), '_blank'); if (w) w.opener = null; return !!w; };
+  if (matchMedia('(pointer: coarse)').matches && navigator.canShare) {
+    const blob = await png; if (!blob) return toast('Your browser couldn’t draw the card.', 'err');
+    const file = new File([blob], 'dive-pnl.png', { type: 'image/png' });
+    if (navigator.canShare({ files: [file] })) { try { await navigator.share({ files: [file], text: text + ' ' + url }); return; } catch (e) { if (e?.name === 'AbortError') return; } }
+  }
+  let copied = false;
+  try { await navigator.clipboard.write([new ClipboardItem({ 'image/png': png.then(b => b || Promise.reject(0)) })]); copied = true; } catch { await save(); }
+  if (!await png) return toast('Your browser couldn’t draw the card.', 'err');
+  const paste = /Mac|iPhone|iPad/.test(navigator.platform) ? '⌘V' : 'Ctrl+V', opened = postX();
+  if (!opened) return toast(copied ? `Your PnL card is copied. Open X, then press ${paste} in the post to add it.` : 'Saved as dive-pnl.png. Open X and attach it to your post.', 'ok', { title: copied ? 'PnL card copied' : 'PnL card saved', action: 'Open X', run: postX, ms: 15000 });
+  if (copied) toast(`X is open with your post and the link. Press ${paste} in the post to add your PnL card.`, 'ok', { title: 'PnL card copied', action: 'Save image', run: save, ms: 15000 });
+  else toast('Saved as dive-pnl.png. Attach it to the post X just opened.', 'ok', { title: 'PnL card saved', ms: 10000 });
 }
 $('share').onclick = shareCard;
 
