@@ -1,6 +1,6 @@
 # Solana Blitz v11: submission answers
 
-Copy each field into the Proof of Work form. The game is live at https://dive-c2i5.onrender.com (Render's free tier: the first visit after 15 quiet minutes takes about a minute to wake it).
+Copy each field into the Proof of Work form at https://build.magicblock.app/?stage=blitz#submit (log in with Telegram; the form also asks for your name, email, country, role, X account and a wallet for prizes). The game is live at https://dive-c2i5.onrender.com (Render's free tier: the first visit after 15 quiet minutes takes about a minute to wake it).
 
 ## Project name
 
@@ -28,7 +28,7 @@ https://github.com/sakshamuniyal/dive
 
 https://dive-c2i5.onrender.com/demo.mp4
 
-The 82-second captioned video of a real devnet round, served by the game's own site. A YouTube link works too, if you upload `docs/media/dive-demo.mp4` there.
+A 104-second pitch with sound and captions, served by the game's own site: a phone joining with a wallet, a real devnet round (a dive nobody called, a dive caught, the bell), the replay check and the payout on Solana Explorer, how MagicBlock's private rollup keeps the bets secret, and tables with friends. A YouTube link works too, if you upload `docs/media/dive-demo.mp4` there.
 
 ## Explorer link (integration proof)
 
@@ -40,3 +40,7 @@ The program on devnet. Its transactions show tables opening, delegating to Magic
 
 - `7zZyyVkyvWXLHQfah1sbQK6tTKETEoKPzUekEUNu79C`: the Dive program (devnet)
 - `GGGvegH1B3GSkJRuicgYeHsdhoh6hA46c15CVenrtWPo`: the hosted keeper's wallet, which opens tables and pays their fees
+
+## Additional information
+
+Play it first: one click at https://dive-c2i5.onrender.com, no wallet needed (the free server takes about a minute to wake after a quiet spell). Every round settles on devnet, and `docs/proof.md` lists each one with its table and payout on the explorer. The rules live in one Rust library shared by the program, the bots and the browser replay; `npm run parity` checks them against the JavaScript reference over thousands of rounds, and `npm test` plays thousands of bot rounds to keep the dive from paying too well. Devnet test tokens only: no real money, by design.

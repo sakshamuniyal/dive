@@ -1,0 +1,413 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<!-- The pitch video, one frame at a time. render.mjs serves the repo, sets window.DATA and calls render(t) for every frame.
+     Everything on screen is a function of t, so any frame can be drawn on its own and in any order. -->
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1920px;height:1080px;overflow:hidden;background:#041d21}
+body{font:500 30px/1.3 B,sans-serif;color:#f0fbf7}
+#v{position:relative;width:1920px;height:1080px;overflow:hidden;background:radial-gradient(1400px 900px at 70% 0%,#0c434a 0%,#062b30 55%,#041d21 100%)}
+#v::before{content:'';position:absolute;inset:0;background-image:linear-gradient(#ffffff08 1px,transparent 1px),linear-gradient(90deg,#ffffff08 1px,transparent 1px);background-size:64px 64px}
+.L{position:absolute;inset:0;opacity:0}
+em{font-style:normal;color:#ffd23f}
+em.c{color:#ff8f78} em.m{color:#8fe3d2}
+.bc{font-family:BC;font-weight:800;letter-spacing:.005em}
+/* header band */
+#head{position:absolute;left:192px;top:34px;width:1536px;height:160px}
+#kick{font:700 24px/1 BC2,sans-serif;letter-spacing:.16em;color:#ffd23f;text-transform:uppercase}
+#h1{margin-top:12px;font:800 66px/1.02 BC,sans-serif}
+#sub{margin-top:10px;font:500 29px/1.25 B,sans-serif;color:#a9d0cc;max-width:1500px}
+/* footage window */
+.panel{position:absolute;left:192px;top:204px;width:1536px;height:864px;border-radius:22px;overflow:hidden;background:#062b30;box-shadow:0 30px 80px #0009,0 0 0 2px #ffffff12}
+.cam{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0}
+.cam img{display:block;width:1920px;height:1080px}
+.ring{position:absolute;border:5px solid #ffd23f;border-radius:16px;box-shadow:0 0 0 6px #ffd23f33,0 0 40px #ffd23f88;opacity:0}
+.ff{position:absolute;right:22px;top:20px;padding:8px 16px;border-radius:12px;background:#000a;font:800 34px/1 BC,sans-serif;color:#ffd23f;opacity:0}
+/* hook */
+#hookbg{position:absolute;inset:-60px;width:2040px;height:1200px;object-fit:cover;filter:blur(16px) brightness(.38) saturate(1.2)}
+.line{position:absolute;left:0;right:0;text-align:center;font:800 150px/1 BC,sans-serif;opacity:0}
+#logo{position:absolute;left:0;right:0;top:300px;display:flex;flex-direction:column;align-items:center;opacity:0}
+#logo .mark{display:flex;align-items:center;gap:40px}
+#logo img{width:190px;height:190px}
+#logo .word{font:800 250px/1 BC,sans-serif}
+#logo .tag{margin-top:24px;font:500 46px/1 B,sans-serif;color:#a9d0cc}
+#logo .tag2{margin-top:22px;font:700 30px/1 BC2,sans-serif;letter-spacing:.16em;color:#ffd23f;text-transform:uppercase}
+/* phone */
+.phone{position:absolute;padding:14px;border-radius:58px;background:#020f11;box-shadow:0 30px 80px #000a,inset 0 0 0 3px #ffffff1c}
+.phone .scr{position:relative;overflow:hidden;border-radius:44px;background:#062b30}
+.phone .scr img{display:block;width:100%;height:100%}
+.tap{position:absolute;width:90px;height:90px;margin:-45px 0 0 -45px;border-radius:50%;border:6px solid #ffd23f;opacity:0}
+#steps{position:absolute;left:880px;top:236px;width:880px}
+.step{display:flex;gap:28px;height:158px;opacity:.3}
+.step .n{flex:none;width:64px;height:64px;border-radius:50%;display:grid;place-items:center;font:800 36px/1 BC,sans-serif;background:#0b3a40;box-shadow:inset 0 0 0 3px #1f5f66;color:#a9d0cc}
+.step .t{font:800 48px/1.05 BC,sans-serif}
+.step .s{margin-top:8px;font:500 28px/1.25 B,sans-serif;color:#a9d0cc}
+.step.on .n{background:#ffd23f;color:#062b30;box-shadow:none}
+.step.on .t{color:#ffd23f}
+.step.done .n{background:#8fe3d2;color:#062b30;box-shadow:none}
+/* pnl card */
+#card{position:absolute;left:360px;top:262px;width:1200px;height:568px;border-radius:26px;overflow:hidden;box-shadow:0 40px 100px #000c,0 0 0 2px #ffffff18}
+#card img{display:block;width:1200px;height:630px}
+/* diagram */
+.box{position:absolute;border-radius:26px;background:#0b3a40cc;box-shadow:inset 0 0 0 2px #1f5f66,0 24px 60px #0007;padding:26px 30px;opacity:0}
+.box h3{font:800 44px/1 BC,sans-serif;display:flex;align-items:center;gap:16px}
+.box h3 small{font:700 22px/1 BC2,sans-serif;letter-spacing:.14em;color:#a9d0cc;text-transform:uppercase}
+.box .tagline{margin-top:8px;font:500 24px/1.2 B,sans-serif;color:#a9d0cc}
+.item{margin-top:22px;display:flex;gap:18px;opacity:0}
+.item>i{flex:none;width:54px;height:54px;border-radius:14px;display:grid;place-items:center;background:#062b30;box-shadow:inset 0 0 0 2px #1f5f66;font:800 30px/1 BC,sans-serif;font-style:normal;color:#ffd23f}
+.item b{display:block;font:800 36px/1.05 BC,sans-serif}
+.item span{display:block;margin-top:4px;font:500 24px/1.25 B,sans-serif;color:#a9d0cc}
+.arrow{position:absolute;opacity:0}
+.arrow .lbl{position:absolute;left:0;right:0;text-align:center;font:700 26px/1 BC2,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#f0fbf7}
+.chip{position:absolute;top:0;height:120px;border-radius:20px;background:#0b3a40;box-shadow:inset 0 0 0 2px #1f5f66;padding:18px 22px;opacity:0}
+.chip b{display:block;font:800 32px/1.05 BC,sans-serif}
+.chip span{display:block;margin-top:6px;font:500 22px/1.2 B,sans-serif;color:#a9d0cc}
+.chip.win{background:#ffd23f;box-shadow:none;color:#062b30}
+.chip.win span{color:#0b3a40}
+.dot{display:inline-block!important;width:16px;height:16px;border-radius:50%;background:#8fe3d2;margin:0 0 4px 6px;opacity:.25}
+.chev{position:absolute;top:34px;width:72px;text-align:center;font:800 44px/1 BC,sans-serif;color:#5aa6aa;opacity:0}
+/* friends */
+.flbl{position:absolute;top:986px;width:560px;text-align:center;font:800 40px/1.1 BC,sans-serif;opacity:0}
+.flbl span{display:block;margin-top:6px;font:500 26px/1.2 B,sans-serif;color:#a9d0cc}
+.urlfix{position:absolute;background:#062b30;overflow:hidden;white-space:nowrap;color:#f0fbf7;font-family:Arial,sans-serif}
+/* end card */
+#cta{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;opacity:0}
+#cta .mark{display:flex;align-items:center;gap:30px}
+#cta img{width:130px;height:130px}
+#cta .word{font:800 170px/1 BC,sans-serif}
+#cta .url{margin-top:44px;font:800 80px/1 BC,sans-serif;color:#ffd23f}
+#cta .gh{margin-top:24px;font:500 40px/1 B,sans-serif;color:#f0fbf7}
+#cta .by{margin-top:56px;font:700 30px/1 BC2,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#a9d0cc}
+#cta .fine{margin-top:18px;font:500 24px/1 B,sans-serif;color:#7fa9a5}
+#black{position:absolute;inset:0;background:#000;opacity:0}
+</style></head>
+<body><div id="v">
+  <!-- hook -->
+  <div class="L" id="sHook"><img id="hookbg" alt=""><div class="line" id="l1" style="top:400px">6 climbers. 60 seconds.</div>
+    <div class="line" id="l2" style="top:400px">Every climber is a <em>stock</em>.</div>
+    <div class="line" id="l3" style="top:330px"><em class="c">Short</em> yourself.</div><div class="line" id="l4" style="top:500px">Then let go.</div>
+    <div id="logo"><div class="mark"><img src="/docs/media/dive-token.png" alt=""><div class="word">Dive</div></div><div class="tag">long, short, or rug yourself</div><div class="tag2">A 60-second party game on Solana · MagicBlock</div></div></div>
+  <!-- phone onboarding -->
+  <div class="L" id="sPhone"><div class="phone" id="ph" style="left:300px;top:212px"><div class="scr" style="width:379px;height:820px"><img id="phimg" alt=""><div class="tap" id="tap"></div><div class="ff" id="phff" style="right:14px;top:84px;font-size:28px"></div></div></div>
+    <div id="steps"></div></div>
+  <!-- desk footage, results, explorer -->
+  <div class="L" id="sDesk"><div class="panel"><div class="cam" id="dcam"><img id="dimg" alt=""></div><div id="drings"></div><div class="ff" id="dff"></div></div></div>
+  <div class="L" id="sCard"><div id="card"><img src="/video-work/dive-pnl.png" alt=""></div></div>
+  <div class="L" id="sEx"><div class="panel"><div class="cam" id="ecam"><img src="/video-work/explorer.png" alt=""></div><div id="erings"></div></div></div>
+  <!-- under the hood -->
+  <div class="L" id="sHood">
+    <div class="box" id="bSol" style="left:192px;top:236px;width:560px;height:560px"><h3>Solana devnet</h3><div class="tagline">Where the money is</div>
+      <div class="item" id="a1"><i>$</i><div><b>Vault</b><span>Every 10 DIVE entry. Never delegated, never leaves Solana.</span></div></div>
+      <div class="item" id="a2"><i>T</i><div><b>Table</b><span>Public: heights, prices, who fell.</span></div></div>
+      <div class="item" id="a3"><i>✓</i><div><b>payout</b><span>Splits the vault by chips. Anyone can send it. It pays once.</span></div></div></div>
+    <div class="box" id="bMB" style="left:1088px;top:236px;width:640px;height:560px"><h3>MagicBlock <small>private rollup · TEE</small></h3><div class="tagline">Where the secrets are</div>
+      <div class="item" id="b1"><i>6</i><div><b>Six private Seats</b><span>Chips, bets, salt. Only your key can read yours.</span></div></div>
+      <div class="item" id="b2"><i>?</i><div><b>Sealed seed</b><span>Nobody can read it until the bell.</span></div></div>
+      <div class="item" id="b3"><i>⏱</i><div><b>Hydra crank<span style="display:inline;margin-left:10px" id="dots"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span></span></b><span>Ticks the clock 4 times a second, not the host.</span></div></div>
+      <div class="item" id="b4"><i>⚄</i><div><b>VRF + every salt</b><span>Random slips no one can pick, not even the VRF.</span></div></div></div>
+    <div class="arrow" id="arD" style="left:770px;top:330px;width:300px;height:80px"><div class="lbl" style="top:0">Delegate the table</div><svg width="300" height="40" style="position:absolute;top:40px"><line id="lnD" x1="6" y1="20" x2="280" y2="20" stroke="#8fe3d2" stroke-width="6" stroke-dasharray="18 12" stroke-linecap="round"/><path d="M270 6 290 20 270 34" fill="none" stroke="#8fe3d2" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+    <div class="arrow" id="arC" style="left:770px;top:600px;width:300px;height:80px"><div class="lbl" style="top:0">Commit at the bell</div><svg width="300" height="40" style="position:absolute;top:40px"><line id="lnC" x1="20" y1="20" x2="294" y2="20" stroke="#ffd23f" stroke-width="6" stroke-dasharray="18 12" stroke-linecap="round"/><path d="M30 6 10 20 30 34" fill="none" stroke="#ffd23f" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+    <div style="position:absolute;left:192px;top:832px;width:1536px;height:120px">
+      <div class="chip" id="c1" style="left:0;width:330px"><b>At the bell</b><span>The seed and every move go public</span></div>
+      <div class="chip" id="c2" style="left:402px;width:330px"><b>Your browser replays it</b><span>Same Rust rules, as WebAssembly</span></div>
+      <div class="chip" id="c3" style="left:804px;width:330px"><b>Same result?</b><span>Checked against the program</span></div>
+      <div class="chip win" id="c4" style="left:1206px;width:330px"><b>Paid out on Solana</b><span>One ordinary transaction</span></div>
+      <div class="chev" id="v1" style="left:330px">›</div><div class="chev" id="v2" style="left:732px">›</div><div class="chev" id="v3" style="left:1134px">›</div></div>
+  </div>
+  <!-- friends -->
+  <div class="L" id="sFr">
+    <div class="phone" id="fp1" style="left:356px;top:222px"><div class="scr" style="width:540px;height:757px"><img src="/video-work/friends/fv-ana-lobby.png" alt="" style="height:auto"><div class="urlfix" id="urlfix"></div></div></div>
+    <div class="phone" id="fp2" style="left:996px;top:222px"><div class="scr" style="width:540px;height:757px"><img src="/video-work/friends/fv-ben-invite-wallet.png" alt="" style="height:auto"></div></div>
+  </div>
+  <div class="L" id="sCta"><div id="cta"><div class="mark"><img src="/docs/media/dive-token.png" alt=""><div class="word">Dive</div></div>
+    <div class="url">dive-c2i5.onrender.com</div><div class="gh">github.com/sakshamuniyal/dive</div>
+    <div class="by">Built for Solana Blitz v11 on MagicBlock</div><div class="fine">Solana devnet and free test tokens only. Nothing here is real money.</div></div></div>
+  <div id="head"><div id="kick"></div><div id="h1"></div><div id="sub"></div></div>
+  <div id="black"></div>
+</div>
+<script>
+const $ = id => document.getElementById(id);
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const seg = (t, a, b) => clamp((t - a) / (b - a));
+const eo = x => 1 - Math.pow(1 - x, 3), eio = x => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2, back = x => 1 + 2.4 * Math.pow(x - 1, 3) + 1.4 * Math.pow(x - 1, 2);
+// in at a, out at b, with fades
+const inout = (t, a, b, fi = .3, fo = .3) => Math.min(seg(t, a, a + fi), 1 - seg(t, b - fo, b));
+const css = (el, o) => { for (const k in o) el.style[k] = o[k]; };
+
+/* ---------- footage: a take's frames, its events, and a map from video time to take time ---------- */
+function take(d) {
+  const T0 = d.frames[0].t, fr = d.frames.map(f => [f.t - T0, f.f]), ev = d.events.map(e => ({ ...e, t: e.t - T0 }));
+  const at = s => { let lo = 0, hi = fr.length - 1; while (lo < hi) { const m = (lo + hi + 1) >> 1; if (fr[m][0] <= s) lo = m; else hi = m - 1; } return fr[lo][1]; };
+  const gaps = []; for (let i = 1; i < fr.length; i++) if (fr[i][0] - fr[i - 1][0] > .35) gaps.push([fr[i - 1][0] + .03, fr[i][0] - .01]);
+  const E = (name, re) => ev.find(e => e.name === name && (!re || re.test(e.say || '')));
+  return { fr, ev, at, gaps, E, dir: d.dir };
+}
+// windows play at their own speed, the time between them is skipped through fast. A stall in the recording before `still`
+// is skipped too; after it (the results screen) a gap only means nothing changed, so it plays.
+function plan(tk, start, wins, still = Infinity) {
+  wins = wins.filter(w => w).sort((a, b) => a[0] - b[0]);
+  const parts = []; let prev = null;
+  for (const w of wins) {
+    if (prev && w[0] > prev) { const len = w[0] - prev; parts.push([prev, w[0], len / clamp(len / 3.6, .7, 4.2)]); }
+    if (prev && w[0] < prev) w[0] = prev;
+    if (w[1] > w[0]) parts.push([w[0], w[1], w[2] || 1]); prev = Math.max(prev ?? -1e9, w[1]);
+  }
+  // split out recording stalls
+  const pieces = [];
+  for (const [a, b, sp] of parts) {
+    let x = a;
+    for (const [g0, g1] of tk.gaps) if (g1 > x && g0 < b && g0 < still) { const s0 = Math.max(x, g0), s1 = Math.min(b, g1); if (s0 > x) pieces.push([x, s0, sp]); pieces.push([s0, s1, Math.max(sp, (s1 - s0) / .12)]); x = s1; }
+    if (b > x) pieces.push([x, b, sp]);
+  }
+  const map = []; let o = start;
+  for (const [a, b, sp] of pieces) { map.push({ o0: o, o1: o + (b - a) / sp, s0: a, s1: b, sp }); o += (b - a) / sp; }
+  const src = t => { if (t <= map[0].o0) return map[0].s0; for (const m of map) if (t <= m.o1) return m.s0 + (t - m.o0) * m.sp; return map.at(-1).s1; };
+  const out = s => { if (s <= map[0].s0) return map[0].o0; for (const m of map) if (s <= m.s1) return m.o0 + (s - m.s0) / m.sp; return map.at(-1).o1; };
+  const speed = t => { for (const m of map) if (t <= m.o1) return t >= m.o0 && m.s1 - m.s0 > .3 ? m.sp : 1; return 1; };
+  return { src, out, speed, end: o };
+}
+// a camera that eases between keyframes [t, cx, cy, zoom], in frame pixels
+function camera(keys) {
+  keys = keys.sort((a, b) => a[0] - b[0]);
+  return t => {
+    let i = keys.findIndex(k => k[0] > t); if (i < 0) return keys.at(-1).slice(1); if (i === 0) return keys[0].slice(1);
+    const a = keys[i - 1], b = keys[i], p = eio(seg(t, a[0], b[0]));
+    return [a[1] + (b[1] - a[1]) * p, a[2] + (b[2] - a[2]) * p, Math.exp(Math.log(a[3]) + (Math.log(b[3]) - Math.log(a[3])) * p)];
+  };
+}
+function place(cam, rings, ringsEl, t, W = 1920, H = 1080, PW = 1536, PH = 864) {
+  let [cx, cy, z] = cam(t); const s = PW / W * z;
+  cx = clamp(cx, W / 2 / z, W - W / 2 / z); cy = clamp(cy, H / 2 / z, H - H / 2 / z);
+  const tx = PW / 2 - cx * s, ty = PH / 2 - cy * s;
+  ringsEl.innerHTML = '';
+  for (const r of rings) { const a = inout(t, r.a, r.b, .25, .3); if (a <= 0) continue;
+    const d = document.createElement('div'); d.className = 'ring'; const pad = 8, pulse = 1 + .03 * Math.sin((t - r.a) * 9);
+    css(d, { left: (r.x * s + tx - pad) + 'px', top: (r.y * s + ty - pad) + 'px', width: (r.w * s + pad * 2) + 'px', height: (r.h * s + pad * 2) + 'px', opacity: a, transform: `scale(${pulse})`, borderColor: r.c || '#ffd23f' });
+    ringsEl.appendChild(d); }
+  return `translate(${tx}px,${ty}px) scale(${s})`;
+}
+const pending = [];
+function show(img, url) { if (img.dataset.u !== url) { img.dataset.u = url; img.src = url; } pending.push(img.decode().catch(() => {})); }
+
+/* ---------- the edit ---------- */
+let SC = [], CAPS = [], CUES = [], DUR = 0, D, P, dmap, pmap, dcam, drings, ecam, erings, steps;
+function build() {
+  const cfg = DATA.cfg; D = take(DATA.desk); P = take(DATA.phone);
+  const k = (n, re) => D.E(n, re)?.t;
+  const go = k('go'), long = k('long'), short = k('short'), pl = k('plan'), armed = k('armed') ?? pl + 1.3, dive = k('dive'), fell = k('say', /^You fell/) ?? dive + 1,
+    closed = k('closed'), call = k('call'), bell = k('bell'), end = k('end'), proof = k('proof') ?? end + 3;
+  const res = D.fr.find(f => f[0] > end + .02)?.[0] ?? end + 1;   // the first frame of the results screen
+
+  // 1. the hook
+  let t = 0; const hook = { a: 0, b: 8.6 }; t = hook.b;
+  // 2. a phone getting in
+  const pk = (n, re) => P.E(n, re)?.t;
+  const pa = pk('apein'), pplay = pk('play'), pgo = pk('go'), plong = pk('long') ?? pgo + 3;
+  pmap = plan(P, t - .2, [[.6, pa + .7, 1.35], [pplay - .3, pgo + .4, 1.5], [pgo + .4, plong + 1.5, 1]]);
+  const phone = { a: t - .2, b: pmap.end }; t = phone.b;
+  // 3. the round on a desktop, then the results screen
+  // short and plan dive come a second apart, so that stretch plays at half speed to give each caption time
+  const slow = [Math.min(short, pl) - .6, Math.max(short, pl) + 1.0];
+  const wins = [[go - .7, slow[0]], [slow[0], slow[1], .55], [slow[1], Math.max(pl + 1.8, armed + 1.6)], [dive - 1.3, fell + 3.6], [closed - .8, closed + 1.8], call && [call - 1.3, call + 2.6], [bell - .9, res], [res, proof + 2.6]];
+  dmap = plan(D, t - .2, wins, end);
+  const soon = call && call - fell < 6, after = call && call < closed ? call + 2.6 : fell + 3.6;
+  const desk = { a: t - .2, b: dmap.end }; t = desk.b;
+  const o = s => dmap.out(s), po = s => pmap.out(s);
+  // 4. the PnL card, then the payout on the explorer
+  const card = { a: t - .2, b: t + 4.4 }; t = card.b;
+  const ex = { a: t - .2, b: t + 4.8 }; t = ex.b;
+  // 5. under the hood
+  const hood = { a: t - .2, b: t + 17.5 }; t = hood.b;
+  // 6. friends
+  const fr = { a: t - .2, b: t + 7.4 }; t = fr.b;
+  // 7. the end card
+  const cta = { a: t - .2, b: t + 7.4 }; t = cta.b; DUR = t;
+  SC = { hook, phone, desk, card, ex, hood, fr, cta };
+
+  // captions: [video time, kicker, headline, sub]
+  const endE = D.E('end'), ptk = m => m?.b ? `“${m.b}”` : '';
+  CAPS = [
+    [hook.a, null],
+    [phone.a + .1, 'Get in', 'From a link to the cliff in <em>under a minute</em>', 'On a phone, with your own wallet or none at all. Free DIVE test tokens on Solana devnet.'],
+    [o(go - .7), 'Play · 60 seconds', 'Every climber is a <em>stock</em>', 'Their price follows their height. Hold to climb, push to climb faster.'],
+    [o(long - .35), 'Play · 60 seconds', '<em class="m">Long</em> the ones who’ll make it', `Every button says what it pays: ${ptk(D.E('long'))}.`],
+    [o(short - .35), 'Play · 60 seconds', '<em class="c">Short</em> the ones who’ll slip', 'Every bet stays secret until the bell.'],
+    [o(pl - .35), 'Play · 60 seconds', 'Or short <em>yourself</em>…', 'Plan dive: short your own stock while it still looks steady.'],
+    [o(dive - 1.1), 'Play · 60 seconds', '…then <em class="c">let go</em>', 'Hold Dive and fall on purpose.'],
+    [o(fell + .3), 'Play · 60 seconds', 'That’s a <em>dive</em>', 'To everyone else it looks like a slip. Your short pays unless someone calls it.'],
+    [o(after), 'Play · 60 seconds', 'Climb, trade, bluff', 'Prices move with every fill. Whispers flag the whales.'],
+    [o(closed - .8), 'Play · 60 seconds', 'Market <em>closed</em>', '15 seconds before the bell, every bet freezes.'],
+    call && [o(call - (soon ? .5 : 1.3)), 'Play · 60 seconds', 'Slip or rug? <em>5 seconds</em> to call it', `Call a dive right and win up to 100 chips. Call wrong and pay 100.`],
+    [o(closed + 1.8), 'Play · 60 seconds', 'Hang on till the <em>bell</em>', 'No more bets. A fall can still be called for 5 seconds.'],
+    [o(bell - .9), 'Play · 60 seconds', 'The <em>bell</em>', 'Every hand flips open. A dive nobody called is a RUG.'],
+    [o(res), 'Get paid', `<em>${endE.head.split(' · ')[0]}</em> on your entry · ${endE.head.split(' · ')[1]}`, endE.sub],
+    [o(proof - .2), 'Get paid', 'Checked, then paid on <em>Solana</em>', 'Your browser replays the round in WebAssembly. It matched, so the payout went to your wallet.'],
+    [card.a + .1, 'Get paid', 'Post your <em>PnL</em>', 'One tap draws a card with your multiplier, tier and chips. The game’s link rides along.'],
+    [ex.a + .1, 'Get paid', 'Every payout is a Solana <em>transaction</em>', 'Success, finalized, on devnet. Every round is logged with explorer links.'],
+    [hood.a + .1, 'Under the hood', 'Secret bets need a <em>private</em> rollup', 'Six players, four ticks a second: about 1,700 transactions a round, with no fees and no pop-ups.'],
+    [fr.a + .1, 'With friends', 'Send a link. <em>Bots</em> fill the empty seats.', 'Up to six people at a table. Each one can bring a devnet wallet.'],
+    [cta.a + .1, null]
+  ].filter(Boolean).sort((a, b) => a[0] - b[0]);
+
+  // the desk camera and rings. Cards sit at 200 + 174.6 i CSS pixels, scaled 4/3 into the frame
+  const cx = i => (200 + 174.6 * i) * 4 / 3, CW = 167 * 4 / 3, me = cfg.me, L = me === 0 ? 1 : 0, S = me === 5 ? 4 : 5, Cd = cfg.called;
+  // close on your climber, your card and the Dive button at the bottom left
+  const span = cx(me) + CW - 267, mz = Math.min(1.28, 1920 / (span + 90)), full = [960, 540, 1], cards = [960, 700, 1.22], meCol = [clamp((267 + cx(me) + CW) / 2, 240 + 960 / mz, Math.max(240 + 960 / mz, 1680 - 960 / mz)), 620, mz];
+  dcam = camera([
+    [o(go - .7), ...full], [o(long - .9), ...full], [o(long - .2), ...cards], [o(pl - .6), ...cards], [o(pl + .2), ...meCol], [o(pl + 1.8), ...meCol], [o(pl + 2.3), ...full],
+    [o(dive - 1.6), ...full], [o(dive - .9), ...meCol],
+    ...(soon && Cd != null ? [[o(fell + 1.6), ...meCol], [o(call - .3), cx(Cd) + CW / 2, 600, 1.25], [o(call + 2.2), cx(Cd) + CW / 2, 600, 1.25], [o(call + 2.8), ...full]]
+      : [[o(fell + 2.8), ...meCol], [o(fell + 3.5), ...full], ...(call && Cd != null ? [[o(call - 1.4), ...full], [o(call - .6), cx(Cd) + CW / 2, 600, 1.25], [o(call + 2.2), cx(Cd) + CW / 2, 600, 1.25], [o(call + 2.8), ...full]] : [])]),
+    [o(bell - .9), ...full], [o(res - .05), ...full], [o(res), 760, 330, 1.5], [o(proof - .4), 760, 330, 1.5], [o(proof + .4), 960, 300, 1.45], [desk.b, 960, 300, 1.45]
+  ]);
+  const y4 = v => v * 4 / 3;
+  drings = [
+    { a: o(long - .3), b: o(long + 1.4), x: cx(L) + 13, y: y4(594), w: y4(146), h: y4(44), c: '#8fe3d2' },
+    { a: o(short - .3), b: o(short + 1.2), x: cx(S) + 13, y: y4(642), w: y4(146), h: y4(44), c: '#ff8f78' },
+    { a: o(pl - .3), b: o(pl + 1.0), x: cx(me) + 13, y: y4(642), w: y4(146), h: y4(44), c: '#ff8f78' },
+    { a: o(armed - .1), b: o(armed + 1.5), x: y4(200), y: y4(704), w: y4(344), h: y4(64) },
+    { a: o(dive - .9), b: o(dive + .9), x: y4(200), y: y4(704), w: y4(344), h: y4(64) },
+    ...(call && Cd != null ? [{ a: o(call - .3), b: o(call + 2.2), x: cx(Cd), y: y4(385), w: CW, h: y4(310) }] : []),
+    { a: o(proof + .1), b: o(proof + 2.0), x: y4(490), y: y4(62), w: y4(460), h: y4(88), c: '#8fe3d2' }
+  ];
+  ecam = camera([[ex.a, 960, 540, 1], [ex.a + 1.0, 960, 540, 1], [ex.a + 2.2, 880, 400, 1.55], [ex.b, 900, 400, 1.6]]);
+  erings = [{ a: ex.a + 2.4, b: ex.b - .2, x: 640, y: 302, w: 260, h: 84, c: '#8fe3d2' }];
+
+  // the phone checklist
+  const w = re => P.E('wait', re)?.t;
+  steps = [
+    [pk('walletlist') - .2, pk('connected') + .3, 'Connect a wallet', 'Phantom, Solflare, Backpack. Or none: the page makes a key.'],
+    [pa, w(/rollup/), 'Ape in: one approval', 'Your 10 DIVE entry goes into a vault on Solana.'],
+    [w(/rollup/), w(/salt/), 'Onto MagicBlock’s private rollup', 'Your bets stay sealed in a TEE until the bell.'],
+    [w(/salt/), pplay, 'Dice from VRF and your salt', 'Not even the host knows the seed.'],
+    [pplay, pgo, 'GO', 'Moves sign themselves every 250 ms: no pop-ups, no fees.']
+  ].map(s => [po(s[0]), po(s[1]), s[2], s[3]]);
+  $('steps').innerHTML = steps.map((s, i) => `<div class="step"><div class="n">${i + 1}</div><div><div class="t">${s[2]}</div><div class="s">${s[3]}</div></div></div>`).join('');
+
+  // sounds: [video time, name]
+  const ov = (s, n) => [o(s), n];
+  CUES = [[.35, 'tick'], [2.75, 'tick'], [5.0, 'bet'], [5.9, 'bet'], [6.6, 'go'], [6.75, 'stamp'],
+    [po(pk('connected')) - .05, 'bet'], [po(pa) - .05, 'bet'], [po(w(/rollup/)), 'tick'], [po(w(/salt/)), 'tick'], [po(pgo), 'go'], [po(plong ?? pgo + 3), 'bet'],
+    ov(go, 'go'), ov(long, 'bet'), ov(short, 'bet'), ov(pl, 'bet'), ov(armed, 'tick'), ov(fell - .05, 'fall'), ov(fell + .9, 'cash'), ov(closed, 'close'),
+    ...(call ? [ov(call - .9, 'fall'), ov(call, 'call')] : []), ov(bell, 'bell'), ov(res, 'stamp'), ov(proof + .05, 'cash'),
+    [card.a + .3, 'stamp'], [ex.a + 2.4, 'summit'],
+    ...[.5, 1.0, 1.5, 2.6, 3.4, 4.2, 5.0, 6.0, 7.0, 8.6, 9.4, 10.6, 11.4, 12.2, 13.0].map(x => [hood.a + x, 'tick']),
+    [fr.a + .5, 'bet'], [fr.a + 1.4, 'bet'], [cta.a + .4, 'summit'], [cta.b - 1.9, 'bell']];
+  // the beat: [from, to, bpm, level]
+  window.BEAT = [[.3, o(closed), 118, .8], [o(closed), o(bell), 132, 1], [o(bell) + .9, hood.a, 118, .8], [hood.a, cta.b - 1.4, 118, .65]];
+  window.CUES = CUES; window.DUR = DUR;
+  // url in the invite box: the still was taken on a local keeper
+  const f = $('urlfix'), sc = 540 / 1000; css(f, { left: 62 * sc + 'px', top: 898 * sc + 'px', width: 574 * sc + 'px', height: 76 * sc + 'px', lineHeight: 76 * sc + 'px', paddingLeft: 18 * sc + 'px' });
+  const m = document.createElement('canvas').getContext('2d'); m.font = '100px Arial'; const fs = 100 * 534 / m.measureText('http://localhost:5188/?t=1797895449063').width * sc;
+  f.style.fontSize = fs + 'px'; f.textContent = 'https://dive-c2i5.onrender.com/?t=1797895449063';
+}
+
+function caption(t) {
+  let c = null, i = -1; for (let j = 0; j < CAPS.length; j++) if (CAPS[j][0] <= t) { c = CAPS[j]; i = j; }
+  const head = $('head');
+  if (!c || !c[1]) { head.style.opacity = 0; return; }
+  const p = eo(seg(t, c[0], c[0] + .45)), sameKick = i > 0 && CAPS[i - 1][1] === c[1];
+  $('kick').textContent = c[1]; $('h1').innerHTML = c[2]; $('sub').innerHTML = c[3];
+  head.style.opacity = 1;
+  css($('kick'), { opacity: sameKick ? 1 : p });
+  css($('h1'), { opacity: p, transform: `translateY(${(1 - p) * 22}px)` });
+  const q = eo(seg(t, c[0] + .12, c[0] + .6)); css($('sub'), { opacity: q, transform: `translateY(${(1 - q) * 16}px)` });
+}
+const vis = (id, sc, t, fi = .35, fo = .35) => { const a = inout(t, sc.a, sc.b + fo * .5, fi, fo); $(id).style.opacity = a; $(id).style.display = a > 0 ? '' : 'none'; return a > 0; };
+
+async function render(t) {
+  pending.length = 0;
+  caption(t);
+  // 1. hook
+  const H = SC.hook;
+  if (vis('sHook', H, t, .01, .45)) {
+    show($('hookbg'), D.dir + D.at(D.E('go').t + 1.5 + t));
+    const pop = (id, a, b) => { const p = inout(t, a, b, .35, .25), e = back(seg(t, a, a + .45)); css($(id), { opacity: p, transform: `translateY(${(1 - e) * 40}px) scale(${.92 + .08 * e})` }); };
+    pop('l1', .3, 2.6); pop('l2', 2.7, 4.9); pop('l3', 5.0, 6.45); pop('l4', 5.9, 6.45);
+    const lp = inout(t, 6.55, 9.2, .4, .01), le = back(seg(t, 6.55, 7.1)); css($('logo'), { opacity: lp, transform: `scale(${.85 + .15 * le})` });
+  }
+  // 2. phone
+  if (vis('sPhone', SC.phone, t)) {
+    const s = pmap.src(t); show($('phimg'), P.dir + P.at(s));
+    const sp = pmap.speed(t), ff = $('phff'); ff.textContent = '▶▶ ' + Math.round(sp) + '×'; ff.style.opacity = sp > 1.8 ? 1 : 0;
+    const taps = [[P.E('connected').t - .25, 184, 1526], [P.E('apein').t - .2, 310, 1182]], k = 379 / 780; let tp = null;
+    for (const [a, x, y] of taps) if (s >= a && s < a + .5) tp = [seg(s, a, a + .5), x * k, y * k];
+    if (tp) css($('tap'), { opacity: 1 - tp[0], left: tp[1] + 'px', top: tp[2] + 'px', transform: `scale(${.5 + tp[0] * .9})` }); else $('tap').style.opacity = 0;
+    const els = $('steps').children;
+    steps.forEach((st, i) => { const el = els[i], on = t >= st[0], done = t >= st[1]; el.className = 'step' + (done ? ' done' : on ? ' on' : ''); el.querySelector('.n').textContent = done ? '✓' : i + 1;
+      const p = eo(seg(t, st[0], st[0] + .35)); css(el, { opacity: on ? .35 + .65 * p : .3, transform: `translateX(${on ? (1 - p) * 18 : 0}px)` }); });
+  }
+  // 3. desk
+  if (vis('sDesk', SC.desk, t)) {
+    show($('dimg'), D.dir + D.at(dmap.src(t)));
+    $('dcam').style.transform = place(dcam, drings, $('drings'), t);
+    const sp = dmap.speed(t), ff = $('dff'); ff.textContent = '▶▶ ' + Math.round(sp) + '×'; ff.style.opacity = sp > 1.8 ? 1 : 0;
+  }
+  // 4. card and explorer
+  if (vis('sCard', SC.card, t)) { const p = back(seg(t, SC.card.a + .1, SC.card.a + .8)); css($('card'), { transform: `translateY(${(1 - p) * 60}px) rotate(${(1 - p) * -3}deg) scale(${.9 + .1 * p})` }); }
+  if (vis('sEx', SC.ex, t)) $('ecam').style.transform = place(ecam, erings, $('erings'), t);
+  // 5. under the hood
+  if (vis('sHood', SC.hood, t)) {
+    const h0 = SC.hood.a, rv = (id, x, dy = 20) => { const p = eo(seg(t, h0 + x, h0 + x + .5)); css($(id), { opacity: p, transform: `translateY(${(1 - p) * dy}px)` }); };
+    rv('bSol', .3); rv('a1', .9); rv('a2', 1.5); rv('arD', 2.6, 0); rv('bMB', 3.2); rv('b1', 4.0); rv('b2', 4.9); rv('b3', 5.8); rv('b4', 6.9); rv('arC', 8.6, 0); rv('a3', 9.3);
+    rv('c1', 10.6); rv('v1', 11.2, 0); rv('c2', 11.4); rv('v2', 12.0, 0); rv('c3', 12.2); rv('v3', 12.8, 0); rv('c4', 13.0);
+    $('lnD').style.strokeDashoffset = -(t - h0) * 60; $('lnC').style.strokeDashoffset = (t - h0) * 60;
+    const k = Math.floor((t - h0) * 4) % 4; [...$('dots').children].forEach((d, i) => d.style.opacity = i === k && t > h0 + 5.8 ? 1 : .25);
+  }
+  // 6. friends
+  if (vis('sFr', SC.fr, t)) { const f0 = SC.fr.a; for (const [id, x] of [['fp1', .3], ['fp2', 1.2]]) { const p = back(seg(t, f0 + x, f0 + x + .6)); css($(id), { opacity: clamp(p), transform: `translateY(${(1 - p) * 60}px)` }); } }
+  // 7. end card
+  if (vis('sCta', SC.cta, t, .45, .01)) { const c0 = SC.cta.a, p = back(seg(t, c0 + .2, c0 + .8)); css($('cta'), { opacity: clamp(p * 1.4), transform: `scale(${.92 + .08 * p})` }); }
+  $('black').style.opacity = seg(t, DUR - .6, DUR);
+  await Promise.all(pending);
+}
+
+/* ---------- sound: the game's own synth, rendered offline ---------- */
+async function renderAudio() {
+  const SR = 44100, ac = new OfflineAudioContext(2, Math.ceil(SR * DUR), SR);
+  const comp = ac.createDynamicsCompressor(); comp.threshold.value = -14; comp.ratio.value = 4; comp.attack.value = .004; comp.release.value = .18;
+  const master = ac.createGain(); master.gain.value = .95; master.connect(comp).connect(ac.destination);
+  master.gain.setValueAtTime(.95, DUR - 1.6); master.gain.linearRampToValueAtTime(0, DUR - .05);
+  const noise = ac.createBuffer(1, SR * .2, SR), nd = noise.getChannelData(0); let seed = 7; for (let i = 0; i < nd.length; i++) { seed = (seed * 16807) % 2147483647; nd[i] = seed / 1073741823.5 - 1; }
+  const tone = (at, f, to, len, type = 'sine', vol = .12) => { const o = ac.createOscillator(), g = ac.createGain(); o.type = type; o.frequency.setValueAtTime(f, at); o.frequency.exponentialRampToValueAtTime(Math.max(30, to), at + len);
+    g.gain.setValueAtTime(vol, at); g.gain.exponentialRampToValueAtTime(.001, at + len); o.connect(g).connect(master); o.start(at); o.stop(at + len + .02); };
+  const hiss = (at, len, vol, freq, type = 'highpass', to) => { const s = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain(); s.buffer = noise; f.type = type; f.frequency.setValueAtTime(freq, at); if (to) f.frequency.exponentialRampToValueAtTime(to, at + len);
+    g.gain.setValueAtTime(vol, at); g.gain.exponentialRampToValueAtTime(.001, at + len); s.connect(f).connect(g).connect(master); s.start(at); s.stop(at + len + .02); };
+  const sfx = {
+    fall: a => { hiss(a, .7, .12, 2400, 'bandpass', 300); tone(a, 880, 140, .8, 'triangle', .14); tone(a + .74, 90, 40, .3, 'sine', .34); },
+    bet: a => { tone(a, 620, 940, .06, 'square', .035); tone(a + .05, 1250, 1250, .05, 'triangle', .04); },
+    tick: a => { tone(a, 1250, 1250, .05, 'triangle', .035); },
+    close: a => { tone(a, 660, 660, .5, 'triangle', .14); tone(a + .25, 660, 660, .5, 'triangle', .14); },
+    bell: a => { for (let i = 0; i < 3; i++) tone(a + i * .16, 988, 980, .6, 'triangle', .16); },
+    stamp: a => { tone(a, 160, 55, .18, 'square', .1); hiss(a, .12, .08, 900, 'lowpass'); },
+    call: a => { tone(a, 300, 900, .14, 'sawtooth', .06); },
+    cash: a => { tone(a, 1046, 1046, .08, 'square', .05); tone(a + .08, 1568, 1568, .22, 'square', .05); tone(a + .16, 2093, 2093, .25, 'triangle', .04); },
+    summit: a => { [523, 659, 784, 1046].forEach((f, i) => tone(a + i * .07, f, f, .18, 'square', .045)); },
+    go: a => { tone(a, 392, 784, .25, 'sawtooth', .05); hiss(a, .3, .06, 1200, 'highpass', 6000); }
+  };
+  for (const [a, n] of CUES) if (a > 0 && a < DUR) sfx[n](a);
+  const riff = [55, 0, 0, 55, 0, 65.4, 0, 49, 55, 0, 0, 55, 0, 73.4, 65.4, 0];
+  for (const [a, b, bpm, lv] of BEAT) {
+    const step = 60 / bpm / 2, late = bpm > 125; let k = 0;
+    for (let x = a; x < b - .05; x += step, k++) { const i = k % 16;
+      if (i % 2 === 0) tone(x, 140, 42, .16, 'sine', (late ? .2 : .17) * lv); else hiss(x, .035, (late ? .035 : .025) * lv, 8000);
+      if (late && i % 8 === 4) hiss(x, .12, .06 * lv, 1500, 'bandpass');
+      if (riff[i]) tone(x, riff[i] * (late ? 1.06 : 1), riff[i], .22, 'triangle', .07 * lv); }
+  }
+  const buf = await ac.startRendering(), L = buf.getChannelData(0), R = buf.getChannelData(1), n = L.length;
+  let peak = 0; for (let i = 0; i < n; i++) peak = Math.max(peak, Math.abs(L[i]), Math.abs(R[i]));
+  const g = peak > 0 ? .89 / peak : 1, out = new DataView(new ArrayBuffer(44 + n * 4));
+  const w = (o, s) => [...s].forEach((c, i) => out.setUint8(o + i, c.charCodeAt(0)));
+  w(0, 'RIFF'); out.setUint32(4, 36 + n * 4, true); w(8, 'WAVE'); w(12, 'fmt '); out.setUint32(16, 16, true); out.setUint16(20, 1, true); out.setUint16(22, 2, true);
+  out.setUint32(24, SR, true); out.setUint32(28, SR * 4, true); out.setUint16(32, 4, true); out.setUint16(34, 16, true); w(36, 'data'); out.setUint32(40, n * 4, true);
+  for (let i = 0; i < n; i++) { out.setInt16(44 + i * 4, clamp(L[i] * g, -1, 1) * 32767, true); out.setInt16(46 + i * 4, clamp(R[i] * g, -1, 1) * 32767, true); }
+  window.WAV = new Uint8Array(out.buffer); return { bytes: window.WAV.length, peak };
+}
+window.wavChunk = (i, size) => { let s = ''; const c = window.WAV.subarray(i, i + size); for (let k = 0; k < c.length; k += 8192) s += String.fromCharCode(...c.subarray(k, k + 8192)); return btoa(s); };
+
+window.init = async () => {
+  for (const [fam, file, wt] of [['BC', 'bc800', 800], ['BC2', 'bc700', 700], ['B', 'b500', 500]]) { const f = new FontFace(fam, `url(/video-work/font/${file}.ttf)`, { weight: String(wt) }); await f.load(); document.fonts.add(f); }
+  build(); await Promise.all([...document.images].map(i => i.decode().catch(() => {}))); return { dur: DUR, scenes: SC };
+};
+window.render = render; window.renderAudio = renderAudio;
+</script></body></html>

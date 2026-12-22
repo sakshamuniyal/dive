@@ -17,7 +17,7 @@ Read `docs/design.md` before any on-chain work. It holds the full rules, why eac
 - `chain/program`: the on-chain program. `chain/client`: deploy, round runner and shared JS helpers. `chain/results`: logged devnet rounds.
 - `test/parity.js`: plays bot rounds on the Rust rules and on `src/engine.js` and checks they agree.
 - `web/`: built output. Never edit it by hand.
-- `Dockerfile`, `docs/hosting.md`: the keeper as a container, and how to host it. `docs/proof.md`: every devnet round with explorer links. `docs/media/`: the demo video. `scripts/video/`: re-records it.
+- `Dockerfile`, `docs/hosting.md`: the keeper as a container, and how to host it. `docs/proof.md`: every devnet round with explorer links. `docs/media/`: the demo video. `scripts/video/`: re-records it (`record.mjs` films a round, `render.mjs` builds the video from `stage.html`).
 
 ## Commands
 

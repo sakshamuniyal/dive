@@ -6,9 +6,9 @@ Six climbers race up a cliff. Everyone secretly backs and shorts everyone else's
 
 An entry for **Solana Blitz v11** (MagicBlock), theme *Play the Market: Entertainment Finance*. It runs on Solana devnet and MagicBlock's private rollup, with test tokens only.
 
-[![A real round on devnet: 82 seconds, captioned, works on mute](docs/media/dive-poster.jpg)](docs/media/dive-demo.mp4)
+[![The pitch: a real devnet round in 104 seconds, with sound and captions](docs/media/dive-poster.jpg)](docs/media/dive-demo.mp4)
 
-- **Watch:** [a real round on devnet](docs/media/dive-demo.mp4), 82 seconds with captions, made to work on mute.
+- **Watch:** [the pitch](docs/media/dive-demo.mp4): a phone joining with a wallet, a real devnet round with a dive and a call, the payout on Solana, and how MagicBlock keeps the bets secret. 104 seconds, with sound and captions that work on mute.
 - **Play:** https://dive-c2i5.onrender.com (the first visit after a quiet spell takes about a minute to wake the free server), or run the keeper (below). One click, no wallet needed. Or connect your own (Phantom, Solflare, Backpack, set to devnet): it approves the 10 DIVE entry once a round and the payout lands in it. DIVE is the game's devnet test token, named and with a logo so wallets show it. Bots, labelled as bots, fill any empty seat.
 - **Proof:** [docs/proof.md](docs/proof.md) lists every devnet round, with links to its table and payout on the explorer.
 - **How it's built:** [docs/project-guide.md](docs/project-guide.md) covers every technology used and why.

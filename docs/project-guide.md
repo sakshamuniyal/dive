@@ -93,7 +93,7 @@ A round, start to finish:
 | `npm run parity` | The Rust rules (as WebAssembly) against the JavaScript engine, over thousands of rounds. |
 | `cargo test` | The rules library, and a test that pins the account byte layout the JavaScript clients read. |
 | Headless Chromium over the DevTools protocol | End-to-end rounds through the real page: solo, two browsers at one friends table, at phone sizes. |
-| ffmpeg | The captioned demo video, made from a recorded real round (`scripts/video/`). |
+| Headless Chromium and ffmpeg | The pitch video (`scripts/video/`): `record.mjs` films real devnet rounds, `stage.html` lays out each frame from the footage and its event log, `render.mjs` draws every frame, renders the game's own synth offline for the soundtrack, and encodes it. |
 
 ## What you can check, and what you have to trust
 
